@@ -1,0 +1,968 @@
+# Arbor Project Plan
+
+## Executive Summary
+
+Arbor is a lightweight C# ↔ DOM framework for desktop applications that use a WebView for rendering HTML, CSS, and SVG.
+
+The framework aims to provide the convenience that jQuery historically provided for browser applications, but from C#. Instead of exposing only a low-level message bridge between C# and JavaScript, Arbor should expose a simple DOM manipulation API that allows applications to set text, replace HTML, manipulate attributes, modify CSS classes, and handle browser events directly from C#.
+
+Example:
+
+```csharp
+ui["#status"].Text = "Connected";
+
+ui["#saveButton"].AddClass("disabled");
+
+ui["#board"].Html = RenderBoard(game);
+
+ui["#piece42"]
+    .SetAttribute("transform", transform);
+```
+
+Arbor is intentionally command-oriented rather than state-oriented.
+
+Current experience from Photino prototypes suggests that explicit update methods are easy to understand and sufficiently powerful:
+
+```csharp
+UpdateBoard();
+
+UpdateSidebar();
+
+UpdateStatus();
+```
+
+Each update method regenerates the necessary HTML or SVG and replaces the affected DOM region. This approach avoids the complexity of virtual DOMs, diffing systems, reactive state propagation, and component frameworks while remaining practical for real applications.
+
+The first version should optimize for:
+
+- HTML, CSS, and SVG as the UI technology.
+- C# as the primary application language.
+- A small and understandable implementation.
+- Cross-platform operation on Windows and macOS.
+- Minimal framework concepts.
+- Direct DOM manipulation.
+- Event handling from C#.
+- Full support for replacing HTML and SVG fragments.
+
+Open questions such as source-generated typed APIs, batching strategies, host implementations, and higher-level state synchronization should be informed by experience from the prototype rather than assumptions made in advance.
+
+The primary objective of the prototype is to determine how far a simple command-based model can scale before more advanced abstractions become necessary.
+
+---
+
+# Vision
+
+Arbor should provide a modern desktop application development model based on:
+
+- C# for application logic.
+- HTML for structure.
+- CSS for styling.
+- SVG for rich graphics.
+- Platform-native WebViews for rendering.
+
+Applications should not need:
+
+- XAML.
+- Component frameworks.
+- Virtual DOMs.
+- Reactive state systems.
+- Large frontend toolchains.
+- Significant JavaScript code.
+
+Arbor should make WebView applications feel natural to .NET developers.
+
+---
+
+# Guiding Principles
+
+## Favor Explicitness
+
+Prefer:
+
+```csharp
+UpdateBoard();
+```
+
+over:
+
+```csharp
+StateHasChanged();
+```
+
+The code responsible for state changes should also be responsible for updating the UI.
+
+---
+
+## Favor Simplicity
+
+Add abstractions only when practical experience demonstrates a need.
+
+Do not adopt patterns solely because other UI frameworks use them.
+
+---
+
+## HTML Is a Feature
+
+The framework should embrace:
+
+```csharp
+ui["#content"].Html = RenderView(model);
+```
+
+Replacing a DOM subtree with newly rendered HTML or SVG is a valid and encouraged technique.
+
+---
+
+## SVG Is First-Class
+
+SVG should not require a separate rendering system.
+
+SVG is simply DOM.
+
+Existing APIs should work seamlessly for:
+
+- diagrams
+- games
+- editors
+- dashboards
+- visualizations
+
+---
+
+## Command API First
+
+The command API is the foundation.
+
+Any future state binding or synchronization systems must be layered on top of the command API rather than replacing it.
+
+---
+
+# Non-Goals
+
+The framework is not:
+
+- A replacement for Blazor.
+- A React-like framework.
+- A virtual DOM implementation.
+- A component framework.
+- A frontend build system.
+- An SPA framework.
+- An MVVM framework.
+- A reactive state management framework.
+
+The browser DOM remains the rendering model.
+
+---
+
+# High-Level Architecture
+
+```text
+Application
+    │
+    ▼
+Arbor API
+    │
+    ▼
+Command Queue
+    │
+    ▼
+Bridge Protocol
+    │
+    ▼
+Host Abstraction
+    │
+    ▼
+Platform WebView
+    │
+    ▼
+Browser DOM
+```
+
+Applications interact only with Arbor APIs.
+
+The framework translates those API calls into operations executed against the browser DOM.
+
+---
+
+# Core Concepts
+
+## IWebViewHost
+
+Arbor depends on a minimal hosting abstraction.
+
+Initial candidate:
+
+```csharp
+public interface IWebViewHost
+{
+    Task ExecuteScriptAsync(string script);
+
+    Task<T?> EvaluateScriptAsync<T>(string script);
+
+    event EventHandler<MessageReceivedEventArgs>
+        MessageReceived;
+}
+```
+
+Additional APIs should be introduced only when required.
+
+The host abstraction should remain as small as possible.
+
+---
+
+## IDom
+
+Primary application entry point.
+
+```csharp
+public interface IDom
+{
+    DomElement this[string selector] { get; }
+
+    DomElement Query(string selector);
+}
+```
+
+Example:
+
+```csharp
+ui["#counter"].Text = "42";
+
+ui.Query(".player").AddClass("active");
+```
+
+---
+
+## DomElement
+
+Represents a DOM selector.
+
+Initial API:
+
+```csharp
+public sealed class DomElement
+{
+    public string? Text { get; set; }
+
+    public string? Html { get; set; }
+
+    public bool Hidden { get; set; }
+
+    public bool Enabled { get; set; }
+
+    public void AddClass(string name);
+
+    public void RemoveClass(string name);
+
+    public void ToggleClass(string name);
+
+    public void SetAttribute(
+        string name,
+        string value);
+
+    public Task<string?>
+        GetAttributeAsync(string name);
+}
+```
+
+The initial implementation may assume selectors resolve to a single element.
+
+Collection APIs may be added later.
+
+---
+
+# HTML Support
+
+Applications must be able to replace arbitrary HTML.
+
+Example:
+
+```csharp
+ui["#content"].Html =
+    RenderPage(model);
+```
+
+Equivalent browser operation:
+
+```javascript
+element.innerHTML = html;
+```
+
+The framework should not sanitize HTML.
+
+Applications remain responsible for content safety.
+
+---
+
+# SVG Support
+
+SVG is a primary scenario.
+
+Examples:
+
+```csharp
+ui["#board"].Html = svgMarkup;
+```
+
+```csharp
+ui["#piece"]
+    .SetAttribute(
+        "transform",
+        transform);
+```
+
+```csharp
+ui["#piece"]
+    .AddClass("selected");
+```
+
+No SVG-specific APIs should be required.
+
+The existing DOM abstraction should be sufficient.
+
+---
+
+# Events
+
+Arbor must support browser events.
+
+Example:
+
+```csharp
+ui["#saveButton"].OnClick += HandleSave;
+```
+
+Alternative:
+
+```csharp
+ui["#saveButton"]
+    .On("click", HandleSave);
+```
+
+Initial event support:
+
+- click
+- input
+- change
+- keydown
+- keyup
+
+Events originate in the browser and are forwarded to C#.
+
+---
+
+# Lightweight JavaScript Runtime
+
+A small JavaScript runtime should be injected automatically.
+
+Responsibilities:
+
+- selector resolution
+- command execution
+- event registration
+- event forwarding
+- batching support
+
+The implementation should remain small and understandable.
+
+Prefer hundreds of lines over thousands.
+
+---
+
+# Bridge Protocol
+
+The protocol is an internal implementation detail but should remain explicit and inspectable.
+
+Example command:
+
+```json
+{
+  "op": "text",
+  "selector": "#status",
+  "value": "Connected"
+}
+```
+
+Example command batch:
+
+```json
+[
+  {
+    "op": "text",
+    "selector": "#a",
+    "value": "A"
+  },
+  {
+    "op": "text",
+    "selector": "#b",
+    "value": "B"
+  }
+]
+```
+
+The protocol should remain simple enough to debug manually.
+
+---
+
+# Open Design Question 1
+
+## Strongly Typed API vs jQuery-like API
+
+Should the public API prioritize:
+
+```csharp
+ui["#saveButton"].AddClass("disabled");
+```
+
+or
+
+```csharp
+ui.Id("saveButton").Disabled = true;
+```
+
+or
+
+```csharp
+ui.SaveButton.Disabled = true;
+```
+
+Questions:
+
+- How much compile-time safety is desirable?
+- Is a selector-based API already sufficient?
+- Would source generation provide value?
+- Can generated wrappers coexist with selector-based APIs?
+
+Initial implementation should remain selector-based.
+
+---
+
+# Open Design Question 2
+
+## Batching and Async Model
+
+Every DOM operation potentially crosses a process boundary.
+
+Naive implementation:
+
+```csharp
+ui["#a"].Text = "A";
+
+ui["#b"].Text = "B";
+
+ui["#c"].Text = "C";
+```
+
+Potential batching:
+
+```csharp
+using (ui.Batch())
+{
+    ui["#a"].Text = "A";
+
+    ui["#b"].Text = "B";
+
+    ui["#c"].Text = "C";
+}
+```
+
+Questions:
+
+- Should batching be explicit or automatic?
+- Should updates flush every frame?
+- Should property setters queue work?
+- Should APIs be asynchronous?
+- How should failures be reported?
+
+The implementation phase should include a design proposal before finalizing the API.
+
+---
+
+# Open Design Question 3
+
+## Command API vs State Synchronization
+
+The current prototype direction assumes a command-oriented model.
+
+Example:
+
+```csharp
+ui["#status"].Text = status;
+
+ui["#board"].Html =
+    RenderBoard(boardState);
+
+ui["#details"].Html =
+    RenderDetails(selection);
+```
+
+The application owns all state.
+
+When state changes, the application explicitly updates DOM regions.
+
+Typical structure:
+
+```csharp
+UpdateBoard();
+
+UpdateSidebar();
+
+UpdateStatus();
+```
+
+Current observations from Photino experiments:
+
+- The C# code already knows which state drives which UI region.
+- Rendering functions are easy to understand.
+- Update methods are easy to locate and debug.
+- No virtual DOM is required.
+- No diffing algorithm is required.
+- HTML and SVG generation remain ordinary C# code.
+- The mental model remains imperative and explicit.
+
+Example:
+
+```csharp
+void UpdateBoard()
+{
+    ui["#board"].Html =
+        RenderBoard(game);
+}
+```
+
+Future possibilities may include:
+
+```csharp
+ui.Bind(
+    "#status",
+    vm => vm.Status);
+```
+
+or:
+
+```csharp
+ui.Update(viewModel);
+```
+
+Questions:
+
+- Is explicit DOM manipulation sufficient as applications grow?
+- At what scale would synchronization become beneficial?
+- Can synchronization be layered on top of commands?
+- Should commands remain the fundamental primitive?
+
+The prototype should be built around the command API.
+
+The purpose of the prototype is to gather evidence.
+
+State synchronization should not be implemented until experience demonstrates a need.
+
+---
+
+# Demo Application Requirements
+
+A demo application is required throughout development.
+
+## Counter Demo
+
+Demonstrates:
+
+- text updates
+- button events
+- bidirectional communication
+
+Example:
+
+```csharp
+count++;
+
+ui["#count"].Text =
+    count.ToString();
+```
+
+---
+
+## Theme Toggle Demo
+
+Demonstrates:
+
+```csharp
+ui["body"]
+    .ToggleClass("dark");
+```
+
+Focus:
+
+- CSS class management
+- simple UI state updates
+
+---
+
+## SVG Board Demo
+
+Create a chessboard using SVG.
+
+Requirements:
+
+- SVG generated from C#
+- Click handling through Arbor
+- Piece movement through DOM updates
+- Selection highlighting with CSS classes
+
+No canvas.
+
+Pure SVG.
+
+Demonstrates:
+
+- SVG rendering
+- event handling
+- attribute updates
+- larger-scale UI updates
+
+---
+
+# Phased Roadmap
+
+## Phase 0 - Architecture Spike
+
+### Goal
+
+Validate the basic architecture.
+
+### Deliverables
+
+- Repository setup.
+- Solution structure.
+- Photino-based prototype host.
+- C# → JavaScript communication.
+- JavaScript → C# communication.
+
+Example:
+
+```csharp
+await host.ExecuteScriptAsync(
+    "document.body.innerHTML='Hello';");
+```
+
+### Success Criteria
+
+- C# can call JavaScript.
+- JavaScript can call C#.
+- Works on Windows and macOS.
+
+Photino is a prototype vehicle only.
+
+It is not yet considered a long-term dependency.
+
+---
+
+## Phase 0.5 - Host Abstraction Investigation
+
+### Goal
+
+Determine whether Arbor can completely decouple itself from Photino.
+
+### Questions
+
+- What is the smallest useful host abstraction?
+- Does Arbor need functionality beyond:
+  - script execution
+  - script evaluation
+  - message passing
+- Can native platform WebViews satisfy Arbor directly?
+
+### Candidate Future Hosts
+
+Windows:
+
+```text
+WebView2
+```
+
+macOS:
+
+```text
+WKWebView
+```
+
+### Deliverable
+
+Document a stable `IWebViewHost` abstraction.
+
+### Success Criteria
+
+If the abstraction is sufficiently small, Arbor should target native platform WebViews directly.
+
+Photino should then be treated as an optional implementation rather than a core dependency.
+
+---
+
+## Phase 1 - Minimal Command Framework
+
+### Goal
+
+Build the smallest useful Arbor implementation.
+
+### Scope
+
+Support:
+
+- Text updates
+- HTML updates
+- CSS class manipulation
+
+No events.
+
+No batching.
+
+### Success Criteria
+
+Build simple applications with no application-side JavaScript.
+
+---
+
+## Phase 2 - Events
+
+### Goal
+
+Support practical interaction.
+
+### Scope
+
+Add:
+
+- click
+- input
+- change
+- keydown
+- keyup
+
+### Success Criteria
+
+Interactive applications work entirely through Arbor APIs.
+
+---
+
+## Phase 3 - SVG First-Class Support
+
+### Goal
+
+Validate SVG as a primary rendering technology.
+
+### Success Criteria
+
+Implement the SVG chessboard demo.
+
+No SVG-specific Arbor APIs should be required.
+
+---
+
+## Phase 4 - Protocol Stabilization
+
+### Goal
+
+Review lessons from previous phases.
+
+### Deliverables
+
+- protocol specification
+- error handling strategy
+- serialization strategy
+
+### Success Criteria
+
+Stable protocol suitable for long-term use.
+
+---
+
+## Phase 5 - Batching Prototype
+
+### Goal
+
+Determine whether batching provides meaningful value.
+
+### Questions
+
+- explicit batching
+- automatic batching
+- frame-based flushing
+- performance gains
+
+### Success Criteria
+
+Use measurement rather than assumptions.
+
+---
+
+## Phase 6 - Real Application Validation
+
+### Goal
+
+Validate Arbor with a non-trivial application.
+
+### Candidate Applications
+
+- chess GUI
+- Amazons GUI
+- diagram editor
+- SVG editor
+- finance UI
+- property editor
+
+### Success Criteria
+
+Document strengths and weaknesses discovered through actual usage.
+
+This is the most important phase.
+
+Most future design decisions should be based on the outcome.
+
+---
+
+## Phase 7 - Evaluate Typed APIs
+
+### Goal
+
+Determine whether selector-based APIs remain sufficient.
+
+### Investigate
+
+- source generators
+- typed wrappers
+- compile-time validation
+
+### Success Criteria
+
+Evidence-based recommendation.
+
+---
+
+## Phase 8 - Evaluate State Synchronization
+
+### Goal
+
+Answer Open Design Question 3.
+
+Current assumption:
+
+```csharp
+UpdateBoard();
+
+UpdateSidebar();
+
+UpdateStatus();
+```
+
+remains sufficient.
+
+### Success Criteria
+
+Either:
+
+- command APIs remain primary
+
+or
+
+- a higher-level synchronization layer is justified
+
+Commands remain the foundation in either case.
+
+---
+
+## Phase 9 - Native Hosts
+
+### Goal
+
+Implement platform-native hosts.
+
+Potential packages:
+
+```text
+Arbor.WebView2
+Arbor.WkWebView
+```
+
+Optional:
+
+```text
+Arbor.Photino
+```
+
+### Success Criteria
+
+Arbor.Core operates independently of Photino.
+
+Photino becomes optional.
+
+---
+
+## Phase 10 - Version 1.0 Review
+
+### Goal
+
+Consolidate lessons learned.
+
+Review:
+
+- API design
+- protocol
+- batching
+- hosting
+- SVG support
+- state synchronization
+- typed APIs
+
+### Deliverables
+
+- 1.0 specification
+- architecture documentation
+- demo applications
+
+### Success Criteria
+
+- Small API surface.
+- Clear mental model.
+- Practical usefulness.
+- Evidence-based design decisions.
+
+---
+
+# Expected Package Structure
+
+Long-term target:
+
+```text
+Arbor.Core
+
+Arbor.WebView2
+
+Arbor.WkWebView
+```
+
+Optional:
+
+```text
+Arbor.Photino
+```
+
+Photino should be retained only if it continues to provide unique value after the native host architecture has been proven.
+
+---
+
+# Success Criteria
+
+The project is successful if:
+
+- Developers can build desktop applications using HTML, CSS, SVG, and C#.
+- Routine DOM manipulation requires no JavaScript.
+- SVG works naturally.
+- Event handling feels natural.
+- HTML and SVG replacement are easy and encouraged.
+- The framework remains small and understandable.
+- The mental model remains explicit and imperative.
+- The command API remains pleasant to use.
+- The framework does not require a virtual DOM.
+- The framework does not require state synchronization.
+- Windows and macOS are supported.
+- Architectural decisions are driven by prototype experience rather than assumptions.

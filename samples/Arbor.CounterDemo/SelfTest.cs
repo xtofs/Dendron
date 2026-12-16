@@ -1,0 +1,92 @@
+using Arbor.Photino;
+
+namespace Arbor.CounterDemo;
+
+/// <summary>
+/// `--selftest`: drives the real window with synthetic DOM events, checks the result
+/// and closes it. Uses raw script access, which the application itself never does.
+/// </summary>
+internal sealed class SelfTest
+{
+    private readonly ArborWindow _app;
+    private readonly List<string> _errors = [];
+    private int _failures;
+
+    public SelfTest(ArborWindow app)
+    {
+        _app = app;
+        app.Ui.Error += message => { lock (_errors) _errors.Add(message); };
+        app.Ui.Ready += () => _ = Task.Run(RunAsync);
+        _ = Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ => { Console.WriteLine("FAIL timeout"); Environment.Exit(1); });
+    }
+
+    private async Task RunAsync()
+    {
+        try
+        {
+            await Expect("ready: initial text", "text('#status')", "Connected");
+            await Expect("enabled=false", "$('#reset').disabled", "true");
+
+            await Do("$('#increment').click(); $('#increment').click()");
+            await Expect("click: two increments", "text('#count')", "2");
+            await Expect("enabled=true", "$('#reset').disabled", "false");
+
+            await Do("$('#theme').click()");
+            await Expect("toggle class on body", "document.body.className", "dark");
+
+            await Do("$('#name').value = 'Ada \"<x>\" ♞'; fire('#name', new Event('input', {bubbles: true}))");
+            await Expect("input: value round trip, quotes and unicode", "text('#greeting')", "Hello, Ada \"<x>\" ♞");
+
+            await Do("fire('#name', new KeyboardEvent('keydown', {key: 'a', bubbles: true}))");
+            await Do("fire('#name', new KeyboardEvent('keyup', {key: 'b', bubbles: true}))");
+            await Expect("keydown", "text('#keydown')", "a");
+            await Expect("keyup", "text('#keyup')", "b");
+
+            await Do("$('#details').click()");
+            await Expect("change: html and unhide", "$('#info').hidden + ' ' + $('#info b').tagName", "false B");
+
+            Check("getAttribute", await _app.Ui["#name"].GetAttributeAsync("placeholder"), "Your name");
+            Check("getAttribute missing", await _app.Ui["#name"].GetAttributeAsync("nope"), null);
+            Check("no errors so far", Errors(), "");
+
+            _app.Ui["#missing"].Text = "x";
+            await Task.Delay(200);
+            Check("missing selector is reported", Errors(), "text: No element matches '#missing'");
+
+            Console.WriteLine(_failures == 0 ? "PASS" : $"FAIL ({_failures})");
+            Environment.ExitCode = _failures == 0 ? 0 : 1;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"FAIL {ex}");
+            Environment.ExitCode = 1;
+        }
+        // Not _app.Close(): on macOS that ends the process with exit code 0.
+        Environment.Exit(Environment.ExitCode);
+    }
+
+    private string Errors() { lock (_errors) return string.Join("; ", _errors); }
+
+    private const string Helpers =
+        "const $ = s => document.querySelector(s), text = s => $(s).textContent, fire = (s, e) => $(s).dispatchEvent(e);";
+
+    // Runs a script, then gives the event -> C# -> command round trip time to finish.
+    private async Task Do(string script)
+    {
+        await _app.Host.EvaluateScriptAsync<object>($"{{ {Helpers} {script}; }} null");
+        await Task.Delay(200);
+    }
+
+    private async Task Expect(string name, string expression, string expected)
+    {
+        await Task.Delay(100);
+        Check(name, await _app.Host.EvaluateScriptAsync<string>($"{{ {Helpers} String({expression}) }}"), expected);
+    }
+
+    private void Check(string name, string? actual, string? expected)
+    {
+        var ok = actual == expected;
+        if (!ok) _failures++;
+        Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {name}{(ok ? "" : $": expected '{expected}', got '{actual}'")}");
+    }
+}

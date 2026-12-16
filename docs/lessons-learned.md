@@ -1,0 +1,33 @@
+# Lessons learned
+
+## Host (macOS, Photino.NET 4.0.16)
+
+- No script evaluation API; see host-investigation.md.
+- Closing the window ends the process with exit code 0 inside `WaitForClose()`. Code after
+  `Run()` does not run. A native host should not inherit this; if Photino stays, applications
+  may need a `Closing` event.
+- Each launch logs an `NSMapGet ... map table argument is NULL` warning from native code.
+  Nothing visibly fails.
+
+## SVG
+
+- No SVG-specific API was needed, as hoped. `innerHTML` on a node inside `<svg>` parses as SVG.
+- The `hidden` attribute does nothing on SVG elements by default. The runtime adds a CSS rule.
+- `dominant-baseline: central` misplaces fallback-font glyphs in WebKit; position by baseline.
+- Text drawn over a target swallows clicks unless it has `pointer-events: none`.
+
+## Command model (early evidence for Phase 8)
+
+- The chess demo needs no synchronization: a move is two or three commands, a new game is one
+  `Html` replacement.
+- The awkward part is transient UI state. Selection had to remember which elements it had
+  marked in order to unmark them. Re-rendering the board instead would be simpler but would
+  lose the piece's CSS move transition.
+- Both demos are far too small to say where the model stops scaling. That is Phase 6's job.
+
+## Not verified
+
+- Windows.
+- Physical mouse and keyboard input: the self-tests dispatch synthetic DOM events (the chess
+  test also hit-tests one square).
+- WebView2 and WKWebView hosts.
