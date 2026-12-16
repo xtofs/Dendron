@@ -110,7 +110,7 @@ Each `ArborWindow` also takes a `FileInfo`, so `IWebViewHost` did not change.
 | Host | Loaded with |
 | --- | --- |
 | WKWebView | `loadFileURL:allowingReadAccessToURL:`, limited to the page's folder |
-| WebView2 | `Navigate` to the `file:` URL (not yet run on Windows) |
+| WebView2 | `Navigate` to the `file:` URL (both self-tests pass, 2026-12-16) |
 | Photino | the folder is copied, the runtime added to the copy, then `Load` |
 
 A virtual host name on WebView2 would give the page a normal web origin. It was not used, so

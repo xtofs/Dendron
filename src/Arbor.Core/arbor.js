@@ -1,7 +1,7 @@
 // Arbor runtime: resolves selectors, executes commands, forwards events.
 // Host-neutral: the host defines window.arborHost.post(string).
 (() => {
-  const PROTOCOL = 1; // must match Protocol.Version
+  const PROTOCOL = 2; // must match Protocol.Version
   const listeners = new Map(); // event type -> Set of selectors
 
   const post = message => window.arborHost.post(JSON.stringify(message));
@@ -27,6 +27,7 @@
   const ops = {
     text:        c => find(c.selector).textContent = c.value,
     html:        c => find(c.selector).innerHTML = c.value,
+    value:       c => find(c.selector).value = c.value,
     addClass:    c => find(c.selector).classList.add(c.name),
     removeClass: c => find(c.selector).classList.remove(c.name),
     toggleClass: c => find(c.selector).classList.toggle(c.name),
@@ -65,6 +66,7 @@
           value: typeof e.target.value === 'string' ? e.target.value : null,
           checked: typeof e.target.checked === 'boolean' ? e.target.checked : null,
           key: e.key ?? null,
+          clientX: e.clientX ?? null, clientY: e.clientY ?? null,
           data: { ...element.dataset },
           ctrlKey: !!e.ctrlKey, shiftKey: !!e.shiftKey, altKey: !!e.altKey, metaKey: !!e.metaKey,
         },

@@ -50,8 +50,16 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
 - Photino prints a `SetLogVerbosity` line at startup, which showed that an earlier run had used
   the old host. The self-tests now print the host's name first.
 
+## Phase 7
+
+- A self-test in a real window also gets the real mouse and keyboard. A mouse resting over the
+  window moved shapes by fractions of a pixel mid-test. The diagram tests now drop trusted
+  input.
+- `:focus` in a selector does not match while the window is unfocused.
+
 ## Not verified
 
+- Diagram editor: a real drag, the Delete key and the colour picker by hand, and Windows.
 - Developer tools: opening the inspector itself on macOS, and everything about them on Windows.
 - Page reload: not supported. The native hosts remove it from the menu; `location.reload()` from
   script, and Photino's menu, are not guarded.

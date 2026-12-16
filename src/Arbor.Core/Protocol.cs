@@ -7,7 +7,7 @@ namespace Arbor;
 internal static class Protocol
 {
     /// <summary>Must match PROTOCOL in arbor.js.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -23,6 +23,7 @@ internal static class Protocol
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "op")]
 [JsonDerivedType(typeof(SetText), "text")]
 [JsonDerivedType(typeof(SetHtml), "html")]
+[JsonDerivedType(typeof(SetValue), "value")]
 [JsonDerivedType(typeof(AddClass), "addClass")]
 [JsonDerivedType(typeof(RemoveClass), "removeClass")]
 [JsonDerivedType(typeof(ToggleClass), "toggleClass")]
@@ -39,6 +40,7 @@ internal abstract record Command(string Selector)
 
 internal sealed record SetText(string Selector, string Value) : Command(Selector);
 internal sealed record SetHtml(string Selector, string Value) : Command(Selector);
+internal sealed record SetValue(string Selector, string Value) : Command(Selector);
 internal sealed record AddClass(string Selector, string Name) : Command(Selector);
 internal sealed record RemoveClass(string Selector, string Name) : Command(Selector);
 internal sealed record ToggleClass(string Selector, string Name) : Command(Selector);

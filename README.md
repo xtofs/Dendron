@@ -21,6 +21,9 @@ Phase 6 (native hosts): `Arbor.WkWebView` works on macOS and `Arbor.WebView2` on
 where both demos' self-tests pass and the basics have been checked by hand
 ([details](docs/host-investigation.md)).
 
+Phase 7 (real application): a diagram editor, checked on macOS only so far
+([findings](docs/phase-7.md)).
+
 ## Run
 
 Needs the .NET 10 SDK or later.
@@ -33,11 +36,16 @@ dotnet run --project samples/Arbor.CounterDemo
 dotnet run --project samples/Arbor.SvgChessDemo
 ```
 
+```bash
+dotnet run --project samples/Arbor.DiagramDemo
+```
+
 The samples use `Arbor.WkWebView` on macOS and `Arbor.WebView2` on Windows; add `-- --photino`
 to use Photino instead. WebView2 needs the WebView2 Runtime, which Windows 11 includes.
 
-Add `-- --selftest` to either demo: it opens the window, drives it, prints the checks and exits
-with 0 or 1. Don't click in the window while it runs.
+Add `-- --selftest` to a demo: it opens the window, drives it, prints the checks and exits
+with 0 or 1. Don't click in the window while it runs. The diagram editor
+also takes `-- --measure`, which times drags and re-renders.
 
 ## Layout
 
@@ -48,7 +56,7 @@ with 0 or 1. Don't click in the window while it runs.
 | `src/Arbor.WebView2` | `ArborWindow` on WebView2 in a plain Win32 window |
 | `src/Arbor.Photino` | `ArborWindow` on Photino |
 | `src/Shared` | script execution over string messages, compiled into each host |
-| `samples` | Counter/theme demo and SVG chessboard; their HTML and CSS are in each `ui` folder |
+| `samples` | Counter/theme demo, SVG chessboard and diagram editor; their HTML and CSS are in each `ui` folder |
 | `samples/Arbor.BatchBenchmark` | Phase 5 measurements |
 | `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [batching](docs/batching.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
 
@@ -83,7 +91,7 @@ tools or a menu, loses everything C# rendered into the page.
 ## Using it
 
 - `ui["selector"]` acts on the **first** match of a CSS selector.
-- `Text`, `Html`, `Hidden`, `Enabled` are write-only. `GetAttributeAsync` reads an attribute
+- `Text`, `Html`, `Value`, `Hidden`, `Enabled` are write-only. `GetAttributeAsync` reads an attribute
   (only after `Ready`).
 - `OnClick`, `OnInput`, `OnChange`, `OnKeyDown`, `OnKeyUp`, or `On(type, handler)`.
   For async handlers use `On(type, async e => ...)`, not `+=` (which would be `async void`).

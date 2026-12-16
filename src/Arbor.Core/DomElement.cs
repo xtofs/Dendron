@@ -31,6 +31,13 @@ public sealed class DomElement
         set => _dom.Send(new SetHtml(Selector, value ?? ""));
     }
 
+    /// <summary>What a form control currently shows, which the value attribute no longer
+    /// changes once the user has typed in it.</summary>
+    public string? Value
+    {
+        set => _dom.Send(new SetValue(Selector, value ?? ""));
+    }
+
     public bool Hidden
     {
         set => _dom.Send(new ToggleAttribute(Selector, "hidden", value));

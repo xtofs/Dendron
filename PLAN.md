@@ -437,6 +437,36 @@ Questions:
 
 Initial implementation should remain selector-based.
 
+### The problem
+
+The compiler sees a selector, an attribute name or a `data-*` key as ordinary text. What can go
+wrong, with the diagram editor ([findings](docs/phase-7.md)) as the example:
+
+| Weak spot | In the editor | When it shows |
+| --- | --- | --- |
+| Selector or id misspelled, or renamed on one side only | ids such as `#shape3` are built by hand in both the markup and the updates | At run time, as `noMatch` through `Dom.Error`, without a C# stack trace. A handler for a selector that matches nothing is silent |
+| Selector valid but not meaning what was intended | `body:not(:has(input:focus))` never matched in an unfocused window | Silently, as wrong behaviour |
+| Values are strings | `int.Parse(e.Data["shape"])`; numbers formatted by hand, independently of the culture | At run time, or silently as a broken attribute |
+| Every event has every field | `ClientX`, `Key` and `Value` are all nullable; the kind of target is unknown | Silently |
+
+No misspelled selector turned up while building the editor. The investigation has to establish
+how large the problem is, not only how to solve it.
+
+### Potential solutions
+
+They can be combined, and each must coexist with selectors.
+
+| Approach | Would catch | Would not catch | Cost |
+| --- | --- | --- | --- |
+| Conventions in the application: one method per id, constants for class names | One-sided renames in code | Mismatches with the HTML file | None to the framework |
+| Typed values: `SetAttribute` overloads for numbers, typed reading of `Data`, separate pointer and keyboard events | Formatting and parsing errors, reading a field the event does not have | Wrong selectors | Small, but widens the API |
+| Source generator reading `ui/index.html`, giving `ui.SaveButton` | Misspelled or removed ids, at compile time | Elements rendered from C#, such as `#shape3` | A generator to build and maintain; needs pages in files |
+| Analyzer checking selector literals against the page | The same, keeping today's syntax | Selectors built at run time | Similar; only warns |
+| Typed handle for rendered elements, one object giving both the id in the markup and the selector | Markup and updates drifting apart | Anything written only in HTML or CSS | Small; relates to the interpolation handler in [TODO.md](TODO.md) |
+| Development-time check: report selectors that match nothing | Typos, including in handlers | Elements that appear later | Runtime only; no new API |
+
+None of these would have caught the `:focus` selector above.
+
 ---
 
 # Open Design Question 2
@@ -853,7 +883,8 @@ Most future design decisions should be based on the outcome.
 
 ### Goal
 
-Determine whether selector-based APIs remain sufficient.
+Determine whether selector-based APIs remain sufficient. The problem and candidate solutions are
+described under Open Design Question 1.
 
 ### Investigate
 

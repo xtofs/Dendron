@@ -1,4 +1,4 @@
-# Arbor protocol, version 1
+# Arbor protocol, version 2
 
 The messages between `Arbor.Core` and `arbor.js`. It is internal: applications use the C# API.
 The C# types are in `src/Arbor.Core/Protocol.cs`.
@@ -13,7 +13,8 @@ A host must provide:
 
 ## Version
 
-`Protocol.Version` in C# and `PROTOCOL` in `arbor.js` are both `1`. The page sends its number in
+`Protocol.Version` in C# and `PROTOCOL` in `arbor.js` are both `2`.
+Version 2 added the `value` command, and `clientX` and `clientY` on events. The page sends its number in
 `ready`. On a mismatch the library reports a `Protocol` error and sends nothing.
 
 Bump both for any change the other side would get wrong, including a new `op` or message type.
@@ -27,6 +28,7 @@ A command is one script, `arbor.apply(<command>)`.
 | --- | --- | --- |
 | `text` | `value` | `textContent = value` |
 | `html` | `value` | `innerHTML = value` |
+| `value` | `value` | the `value` property, what a form control shows |
 | `addClass`, `removeClass`, `toggleClass` | `name` | `classList` |
 | `setAttr` | `name`, `value` (string) | `setAttribute` |
 | `toggleAttr` | `name`, `value` (bool) | adds or removes the attribute |
@@ -53,14 +55,15 @@ need not agree on how script exceptions surface.
 `type` must be the first property.
 
 ```json
-{"type":"ready","version":1}
+{"type":"ready","version":2}
 {"type":"error","code":"noMatch","message":"No element matches '#x'","op":"text","selector":"#x"}
 {"type":"event","event":{"type":"click","selector":".square","id":"e2","value":null,
- "checked":null,"key":null,"data":{"square":"52"},
+ "checked":null,"key":null,"clientX":212,"clientY":540,"data":{"square":"52"},
  "ctrlKey":false,"shiftKey":false,"altKey":false,"metaKey":false}}
 ```
 
 - `value` is set only when the event target's `value` is a string; `checked` only when boolean.
+- `clientX` and `clientY` are numbers for mouse and pointer events and `null` otherwise.
 - `op` and `selector` are absent from an error that did not come from a command.
 - Error codes sent by the page: `noMatch`, `invalidSelector`, `commandFailed`.
 
@@ -92,4 +95,4 @@ need not agree on how script exceptions surface.
 
 ## Batching
 
-Not in version 1. See [batching.md](batching.md) for the measurements and the proposed change.
+Not in the protocol. See [batching.md](batching.md) for the measurements and the proposed change.
