@@ -13,8 +13,10 @@ internal static class Render
 
         for (var square = 0; square < 64; square++)
         {
-            var shade = (square / 8 + square % 8) % 2 == 0 ? "light" : "dark";
-            svg.Append($"""<rect id="{Game.Name(square)}" class="square {shade}" data-square="{square}" x="{square % 8 * Size}" y="{square / 8 * Size}" width="{Size}" height="{Size}"/>""");
+            // column, row
+            var (file, rank) = (square % 8, square / 8);
+            var shade = (rank + file) % 2 == 0 ? "light" : "dark";
+            svg.Append($"""<rect id="{Game.Name(square)}" class="square {shade}" data-square="{square}" x="{file * Size}" y="{rank * Size}" width="{Size}" height="{Size}"/>""");
         }
 
         foreach (var piece in game.Pieces.Where(p => !p.Captured))
