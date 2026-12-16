@@ -1,4 +1,3 @@
-using System.Net;
 using Arbor;
 using Arbor.Samples;
 
@@ -34,7 +33,7 @@ internal static class Program
         page.Details.OnChange += e =>
         {
             page.Info.Hidden = e.Checked != true;
-            page.Info.Html = $"Running on <b>{WebUtility.HtmlEncode(Environment.OSVersion.ToString())}</b>";
+            page.Info.Html = $"Running on <b>{Environment.OSVersion}</b>";
         };
 
         ui.Ready += () =>

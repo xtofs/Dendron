@@ -244,7 +244,7 @@ public sealed class DomElement
 {
     public string? Text { set; }
 
-    public string? Html { set; }
+    public Html? Html { set; }
 
     public bool Hidden { set; }
 
@@ -291,6 +291,10 @@ element.innerHTML = html;
 ```
 
 The framework should not sanitize HTML.
+
+Since 2026-12-16 `Html` is a type that an interpolated string builds, escaping the values put into
+it ([docs/html-handler.md](docs/html-handler.md)). That is escaping, not sanitizing: the markup
+itself is still the application's responsibility.
 
 Applications remain responsible for content safety.
 
@@ -464,7 +468,7 @@ They can be combined, and each must coexist with selectors.
 | Typed values: `SetAttribute` overloads for numbers, typed reading of `Data`, separate pointer and keyboard events | Formatting and parsing errors, reading a field the event does not have | Wrong selectors | Small, but widens the API |
 | Source generator reading `ui/index.html`, giving `ui.SaveButton` | Misspelled or removed ids, at compile time | Elements rendered from C#, such as `#shape3` | A generator to build and maintain; needs pages in files |
 | Analyzer checking selector literals against the page | The same, keeping today's syntax | Selectors built at run time | Similar; only warns |
-| Typed handle for rendered elements, one object giving both the id in the markup and the selector | Markup and updates drifting apart | Anything written only in HTML or CSS | Small; relates to the interpolation handler in [TODO.md](TODO.md) |
+| Typed handle for rendered elements, one object giving both the id in the markup and the selector | Markup and updates drifting apart | Anything written only in HTML or CSS | Small; relates to the [HTML handler](docs/html-handler.md) |
 | Development-time check: report selectors that match nothing | Typos, including in handlers | Elements that appear later | Runtime only; no new API |
 
 None of these would have caught the `:focus` selector above.

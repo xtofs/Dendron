@@ -3,7 +3,7 @@
   Runs the checks that need Windows and records the outcome in test-results/windows.txt.
 
 .DESCRIPTION
-  Builds the solution (Release), runs each demo's self-test and the diagram editor's timings,
+  Builds the solution (Release), runs the unit tests, each demo's self-test and the diagram editor's timings,
   writes everything to test-results/windows.txt, then commits that one file and pushes it.
   Keep the windows that open visible, and leave the mouse and keyboard alone while it runs.
 
@@ -80,6 +80,11 @@ Add-Lines @('', '## build')
 $build = dotnet build Arbor.sln -c Release --nologo 2>&1 | ForEach-Object { "$_" }
 if ($LASTEXITCODE -eq 0) {
     Add-Lines ($build | Select-String -Pattern 'Warning\(s\)|Error\(s\)|: warning ' | ForEach-Object { $_.Line.Trim() })
+
+    Add-Lines @('', '## unit tests')
+    $tests = dotnet test tests/Arbor.Core.Tests -c Release --no-build --nologo 2>&1 | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) { $failed.Add('unit tests'); Add-Lines $tests }
+    else { Add-Lines ($tests | Select-String -Pattern 'Passed!' | ForEach-Object { $_.Line.Trim() -replace ' - [^ ]+\.dll.*$', '' }) }
 
     foreach ($demo in 'CounterDemo', 'SvgChessDemo', 'DiagramDemo') {
         Invoke-Demo $demo '--selftest' 90

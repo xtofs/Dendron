@@ -54,7 +54,7 @@ internal sealed class SelfTest
             await Expect("handlers survive re-render", "count('.selected')", "2");
 
             // innerHTML on a node inside the SVG must parse as SVG, not HTML.
-            _app.Ui["#piece0"].Html = """<circle id="dot" cx="50" cy="50" r="10"/>""";
+            _app.Ui["#piece0"].Html = $"""<circle id="dot" cx="50" cy="50" r="10"/>""";
             await Expect("Html inside <svg>", "$('#dot').namespaceURI", "http://www.w3.org/2000/svg");
 
             string errors;

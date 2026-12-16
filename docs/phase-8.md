@@ -108,5 +108,5 @@ yet either way.
 - Ten mistakes chosen by hand, one of each kind; they say which kinds go unnoticed, not how
   often they happen. No misspelled selector turned up while building the editor.
 - Three small applications by the framework's own author.
-- The interpolated HTML handler in [TODO.md](../TODO.md) overlaps with rendered ids and was not
+- The interpolated [HTML handler](html-handler.md) overlaps with rendered ids and was not
   investigated here.

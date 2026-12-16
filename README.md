@@ -61,7 +61,8 @@ also takes `-- --measure`, which times drags and re-renders.
 | `src/Shared` | script execution over string messages, compiled into each host |
 | `samples` | Counter/theme demo, SVG chessboard and diagram editor; their HTML and CSS are in each `ui` folder |
 | `samples/Arbor.BatchBenchmark` | Phase 5 measurements |
-| `experiments/typed-api` | Phase 8 prototypes, not part of the solution |
+| `tests` | Unit tests: `dotnet test tests/Arbor.Core.Tests` |
+| `experiments` | Prototypes behind [typed APIs](docs/phase-8.md) and the [HTML handler](docs/html-handler.md), not part of the solution |
 | `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [batching](docs/batching.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
 
 ## Pages in files
@@ -113,4 +114,7 @@ tools or a menu, loses everything C# rendered into the page.
   For async handlers use `On(type, async e => ...)`, not `+=` (which would be `async void`).
 - Render the initial UI in `ui.Ready`. Commands issued earlier are held until then.
 - Subscribe to `ui.Error` to see failed commands and handler exceptions (default: stderr).
-- `Html` is not sanitized. Encode anything you did not generate.
+- `Html` takes an interpolated string and escapes its values: `ui["#x"].Html = $"<b>{name}</b>";`.
+  They are safe as element text and in quoted attributes, not in `<script>`, `<style>`, URLs,
+  event attributes or unquoted attributes. Nothing is sanitized: `Html.Raw(markup)` goes in as
+  it is ([details](docs/html-handler.md)).

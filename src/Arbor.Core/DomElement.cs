@@ -25,10 +25,13 @@ public sealed class DomElement
         set => _dom.Send(new SetText(Selector, value ?? ""));
     }
 
-    /// <summary>Replaces the element's content. Not sanitized.</summary>
-    public string? Html
+    /// <summary>
+    /// Replaces the element's content. Write <c>$"..."</c> to have values escaped, or use
+    /// <see cref="Arbor.Html.Raw"/> for markup that is already safe.
+    /// </summary>
+    public Html? Html
     {
-        set => _dom.Send(new SetHtml(Selector, value ?? ""));
+        set => _dom.Send(new SetHtml(Selector, value?.ToString() ?? ""));
     }
 
     /// <summary>What a form control currently shows, which the value attribute no longer
