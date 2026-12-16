@@ -16,6 +16,17 @@
 - `dominant-baseline: central` misplaces fallback-font glyphs in WebKit; position by baseline.
 - Text drawn over a target swallows clicks unless it has `pointer-events: none`.
 
+## Protocol (found in Phase 4)
+
+Phases 1–3 passed their tests and still had these faults, all now covered by the counter self-test:
+
+- A click on an `<li>` was lost: its `value` is a number and the message did not deserialize.
+- One invalid selector silently stopped every handler of that event type.
+- A throwing handler skipped the handlers after it.
+- Read errors carried whatever exception the host produced.
+
+Happy-path demos do not exercise the protocol. Phase 6 should be expected to find more.
+
 ## Command model (early evidence for Phase 8)
 
 - The chess demo needs no synchronization: a move is two or three commands, a new game is one
@@ -25,9 +36,14 @@
   lose the piece's CSS move transition.
 - Both demos are far too small to say where the model stops scaling. That is Phase 6's job.
 
+## Windows (reported by the project owner, 2026-12-15)
+
+- Both self-tests pass, and real mouse clicks work in the chess demo.
+- First impression: the initial render feels slower than on macOS. Not measured, cause unknown.
+
 ## Not verified
 
-- Windows.
-- Physical mouse and keyboard input: the self-tests dispatch synthetic DOM events (the chess
+- Page reload.
+- Physical keyboard input, and physical mouse input on macOS: the self-tests dispatch synthetic DOM events (the chess
   test also hit-tests one square).
 - WebView2 and WKWebView hosts.

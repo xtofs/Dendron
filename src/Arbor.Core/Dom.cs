@@ -12,13 +12,11 @@ namespace Arbor;
 /// </remarks>
 public sealed class Dom : IDom
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
     private readonly IWebViewHost _host;
     private readonly Channel<string> _inbox = Channel.CreateUnbounded<string>();
     private readonly Lock _gate = new();
     private readonly Dictionary<(string Type, string Selector), List<(Delegate Key, Func<DomEvent, Task> Run)>> _handlers = [];
-    private List<string>? _beforeReady = []; // null once the page is ready
+    private List<Command>? _beforeReady = []; // null once the page is ready
 
     public Dom(IWebViewHost host)
     {
@@ -30,28 +28,39 @@ public sealed class Dom : IDom
     /// <summary>The page has loaded. Render the initial UI here.</summary>
     public event Action? Ready;
 
-    /// <summary>A command failed in the page, or a handler threw. Defaults to stderr.</summary>
-    public event Action<string>? Error;
+    /// <summary>A command failed, or a handler threw. Defaults to stderr.</summary>
+    public event Action<DomError>? Error;
 
     public DomElement this[string selector] => new(this, selector);
 
     public DomElement Query(string selector) => this[selector];
 
-    internal void Send(object command)
+    internal void Send(Command command)
     {
-        var script = $"arbor.apply({JsonSerializer.Serialize(command, Json)})";
         lock (_gate)
         {
             if (_beforeReady is null)
-                Execute(script);
+                Execute(command);
             else
-                _beforeReady.Add(script);
+                _beforeReady.Add(command);
         }
     }
 
-    internal Task<string?> GetAttributeAsync(string selector, string name) =>
-        _host.EvaluateScriptAsync<string>(
-            $"arbor.getAttribute({JsonSerializer.Serialize(selector)}, {JsonSerializer.Serialize(name)})");
+    internal async Task<string?> GetAttributeAsync(string selector, string name)
+    {
+        lock (_gate)
+        {
+            if (_beforeReady is not null)
+                throw new InvalidOperationException("The page cannot be read before Ready.");
+        }
+
+        var result = await _host.EvaluateScriptAsync<ReadResult>(Protocol.ReadAttribute(selector, name))
+            ?? throw new DomException(new(DomErrorCode.Protocol, "The read returned nothing.", "getAttribute", selector));
+
+        return result.Error is { } error
+            ? throw new DomException(new(error.Code, error.Message, "getAttribute", selector))
+            : result.Value;
+    }
 
     internal void AddHandler(string type, string selector, Delegate key, Func<DomEvent, Task> run)
     {
@@ -60,7 +69,7 @@ public sealed class Dom : IDom
             if (!_handlers.TryGetValue((type, selector), out var list))
             {
                 _handlers[(type, selector)] = list = [];
-                if (_beforeReady is null) Execute(Listen("listen", type, selector));
+                if (_beforeReady is null) Execute(new Listen(selector, type));
             }
             list.Add((key, run));
         }
@@ -77,25 +86,42 @@ public sealed class Dom : IDom
             if (list.Count > 0) return;
 
             _handlers.Remove((type, selector));
-            if (_beforeReady is null) Execute(Listen("unlisten", type, selector));
+            if (_beforeReady is null) Execute(new Unlisten(selector, type));
         }
     }
 
-    private static string Listen(string op, string type, string selector) =>
-        $"arbor.apply({JsonSerializer.Serialize(new { op, @event = type, selector }, Json)})";
-
     // Fire and forget: property setters cannot await. Page-side failures come back as messages.
-    private void Execute(string script) =>
-        _host.ExecuteScriptAsync(script).ContinueWith(
-            t => Report(t.Exception!.GetBaseException().Message),
-            TaskContinuationOptions.OnlyOnFaulted);
-
-    private void Report(string message)
+    private void Execute(Command command)
     {
-        if (Error is null)
-            Console.Error.WriteLine($"Arbor: {message}");
-        else
-            Error(message);
+        void Failed(Exception ex) =>
+            Report(new(DomErrorCode.Host, ex.Message, command.Op, command.Selector, ex));
+
+        try
+        {
+            _host.ExecuteScriptAsync(Protocol.Apply(command)).ContinueWith(
+                t => Failed(t.Exception!.GetBaseException()),
+                TaskContinuationOptions.OnlyOnFaulted);
+        }
+        catch (Exception ex)
+        {
+            Failed(ex);
+        }
+    }
+
+    // Must not throw: an exception here would end the dispatch loop.
+    private void Report(DomError error)
+    {
+        try
+        {
+            if (Error is null)
+                Console.Error.WriteLine($"Arbor: {error}");
+            else
+                Error(error);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Arbor: {error}{Environment.NewLine}The Error handler threw: {ex}");
+        }
     }
 
     private async Task PumpAsync()
@@ -104,40 +130,49 @@ public sealed class Dom : IDom
         {
             try
             {
-                await DispatchAsync(message);
+                await DispatchAsync(JsonSerializer.Deserialize<PageMessage>(message, Protocol.Json)!);
             }
             catch (Exception ex)
             {
-                Report(ex.ToString());
+                Report(new(DomErrorCode.Protocol, $"Unreadable message from the page: {message}", Exception: ex));
             }
         }
     }
 
-    private async Task DispatchAsync(string message)
+    private async Task DispatchAsync(PageMessage message)
     {
-        using var document = JsonDocument.Parse(message);
-        var root = document.RootElement;
-
-        switch (root.GetProperty("type").GetString())
+        switch (message)
         {
-            case "ready":
+            case ReadyMessage ready when ready.Version != Protocol.Version:
+                Report(new(DomErrorCode.Protocol,
+                    $"The page runtime speaks protocol {ready.Version}, this library {Protocol.Version}."));
+                break;
+
+            case ReadyMessage:
                 OnPageReady();
                 break;
 
-            case "error":
-                Report(root.GetProperty("message").GetString()!);
+            case ErrorMessage error:
+                Report(new(error.Code, error.Message, error.Op, error.Selector));
                 break;
 
-            case "event":
-                var type = root.GetProperty("event").GetString()!;
-                var e = root.Deserialize<DomEvent>(Json)! with { Type = type };
-
+            case EventMessage { Event: var e }:
                 (Delegate, Func<DomEvent, Task> Run)[] handlers;
                 lock (_gate)
-                    handlers = _handlers.TryGetValue((type, e.Selector), out var list) ? [.. list] : [];
+                    handlers = _handlers.TryGetValue((e.Type, e.Selector), out var list) ? [.. list] : [];
 
+                // One failing handler must not stop the others.
                 foreach (var handler in handlers)
-                    await handler.Run(e);
+                {
+                    try
+                    {
+                        await handler.Run(e);
+                    }
+                    catch (Exception ex)
+                    {
+                        Report(new(DomErrorCode.HandlerFailed, ex.Message, e.Type, e.Selector, ex));
+                    }
+                }
                 break;
         }
     }
@@ -146,14 +181,27 @@ public sealed class Dom : IDom
     {
         lock (_gate)
         {
+            var held = _beforeReady ?? [];
+            _beforeReady = null;
+
             // Also covers a reloaded page, which has lost its listeners.
             foreach (var (type, selector) in _handlers.Keys)
-                Execute(Listen("listen", type, selector));
+                Execute(new Listen(selector, type));
 
-            foreach (var script in _beforeReady ?? [])
-                Execute(script);
-            _beforeReady = null;
+            foreach (var command in held)
+                Execute(command);
         }
-        Ready?.Invoke();
+
+        foreach (var handler in Ready?.GetInvocationList() ?? [])
+        {
+            try
+            {
+                ((Action)handler)();
+            }
+            catch (Exception ex)
+            {
+                Report(new(DomErrorCode.HandlerFailed, ex.Message, "ready", Exception: ex));
+            }
+        }
     }
 }

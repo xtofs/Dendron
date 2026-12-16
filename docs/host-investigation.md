@@ -26,7 +26,7 @@ as planned because native WebViews offer script execution directly.
 | Need | WebView2 | WKWebView |
 | --- | --- | --- |
 | Execute script | `ExecuteScriptAsync` | `evaluateJavaScript:completionHandler:` |
-| Evaluate with result | returns JSON; script errors need `ExecuteScriptWithResultAsync` | completion handler, or reply by message |
+| Evaluate with result | returns JSON (reads report errors in the result, so this is enough) | completion handler, or reply by message |
 | Page → C# | `chrome.webview.postMessage` + `WebMessageReceived` | `messageHandlers.<name>.postMessage` + `WKScriptMessageHandler` |
 | Inject runtime | `AddScriptToExecuteOnDocumentCreatedAsync` | `WKUserScript` at document start |
 | Threading | UI (STA) thread only | main thread only |
@@ -44,4 +44,5 @@ as planned because native WebViews offer script execution directly.
 
 - run scripts in call order and accept calls from any thread;
 - define `window.arborHost.post(string)` before `ArborRuntime.Script` runs;
-- fail or cancel pending evaluations when the window closes.
+- fail or cancel pending evaluations when the window closes;
+- ideally, report exceptions from `ExecuteScriptAsync` scripts as protocol `error` messages.

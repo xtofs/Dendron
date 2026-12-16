@@ -3,7 +3,7 @@
 | Decision | Gain | Cost |
 | --- | --- | --- |
 | `Text`/`Html`/`Hidden`/`Enabled` are write-only (PLAN.md first showed `get; set;`; changed with the project owner's agreement, 2026-12-15) | No blocking round trip, no UI-thread deadlock, no C# copy of DOM state | Cannot read them back. Add `GetTextAsync` and friends if an application needs it. |
-| Setters are fire-and-forget | Reads like the plan's examples | Failures arrive later through `Dom.Error`, without a C# stack trace |
+| Setters are fire-and-forget | Reads like the plan's examples | Failures arrive later through `Dom.Error` with `op` and selector, but no C# stack trace |
 | Single element per selector | Matches the plan's initial assumption | `ui.Query(".player").AddClass(...)` changes only the first player |
 | Delegated events | Survive `Html` replacement; no re-wiring | `focus`, `mouseenter` and other non-delegating cases need thought if added |
 | Handlers run sequentially off the UI thread | No races between handlers | One slow handler queues the rest |

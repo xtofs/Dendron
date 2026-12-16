@@ -15,7 +15,7 @@ internal sealed class SelfTest
     public SelfTest(ArborWindow app)
     {
         _app = app;
-        app.Ui.Error += message => { lock (_errors) _errors.Add(message); };
+        app.Ui.Error += message => { lock (_errors) _errors.Add(message.ToString()); };
         app.Ui.Ready += () => _ = Task.Run(RunAsync);
         _ = Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ => { Console.WriteLine("FAIL timeout"); Environment.Exit(1); });
     }
@@ -51,7 +51,9 @@ internal sealed class SelfTest
 
             _app.Ui["#missing"].Text = "x";
             await Task.Delay(200);
-            Check("missing selector is reported", Errors(), "text: No element matches '#missing'");
+            Check("missing selector is reported", Errors(), "NoMatch [text '#missing']: No element matches '#missing'");
+
+            await ProtocolEdgeCases();
 
             Console.WriteLine(_failures == 0 ? "PASS" : $"FAIL ({_failures})");
             Environment.ExitCode = _failures == 0 ? 0 : 1;
@@ -64,6 +66,46 @@ internal sealed class SelfTest
         // Not _app.Close(): on macOS that ends the process with exit code 0.
         Environment.Exit(Environment.ExitCode);
     }
+
+    // Each of these was a real failure or host-specific behaviour before protocol version 1.
+    private async Task ProtocolEdgeCases()
+    {
+        var ui = _app.Ui;
+        var seen = new List<string>();
+        lock (_errors) _errors.Clear();
+
+        ui["##bad"].OnClick += _ => { };
+        ui["#status"].OnClick += _ => throw new InvalidOperationException("boom");
+        ui["#status"].OnClick += _ => seen.Add("second handler");
+        await Task.Delay(200);
+
+        await Do("$('#status').click()");
+        Check("a throwing handler does not stop the next", string.Join(",", seen), "second handler");
+        Check("invalid selector and handler failure are reported",
+            string.Join(",", Codes()), "InvalidSelector,HandlerFailed");
+
+        ui["#numbered"].OnClick += e => seen.Add($"li value={e.Value ?? "null"}");
+        await Do("document.body.insertAdjacentHTML('beforeend', '<ul><li id=numbered>x</li></ul>'); $('#numbered').click()");
+        Check("click on an element with a numeric value", seen[^1], "li value=null");
+
+        Check("read of a missing element", await ReadError("#missing"), "NoMatch");
+        Check("read with an invalid selector", await ReadError("##bad"), "InvalidSelector");
+    }
+
+    private async Task<string> ReadError(string selector)
+    {
+        try
+        {
+            await _app.Ui[selector].GetAttributeAsync("id");
+            return "no error";
+        }
+        catch (DomException ex)
+        {
+            return ex.Error.Code.ToString();
+        }
+    }
+
+    private string[] Codes() { lock (_errors) return [.. _errors.Select(e => e.Split(' ', ':')[0])]; }
 
     private string Errors() { lock (_errors) return string.Join("; ", _errors); }
 

@@ -1,13 +1,26 @@
 // Arbor runtime: resolves selectors, executes commands, forwards events.
 // Host-neutral: the host defines window.arborHost.post(string).
 (() => {
+  const PROTOCOL = 1; // must match Protocol.Version
   const listeners = new Map(); // event type -> Set of selectors
 
   const post = message => window.arborHost.post(JSON.stringify(message));
 
+  // Not `code`: DOMException already has a numeric property of that name.
+  const fail = (arborCode, message) => Object.assign(new Error(message), { arborCode });
+  const describe = error => ({ code: error.arborCode ?? 'commandFailed', message: error.message });
+
+  function query(selector) {
+    try {
+      return document.querySelector(selector);
+    } catch {
+      throw fail('invalidSelector', `'${selector}' is not a valid selector`);
+    }
+  }
+
   function find(selector) {
-    const element = document.querySelector(selector);
-    if (!element) throw new Error(`No element matches '${selector}'`);
+    const element = query(selector);
+    if (!element) throw fail('noMatch', `No element matches '${selector}'`);
     return element;
   }
 
@@ -26,6 +39,7 @@
   // One capturing listener per event type on the document, so handlers keep
   // working after the DOM below them is replaced.
   function listen(type, selector) {
+    query(selector); // an invalid selector would break dispatch for every other one
     if (!listeners.has(type)) {
       listeners.set(type, new Set());
       document.addEventListener(type, forward, true);
@@ -43,14 +57,17 @@
     for (const [selector, element] of matches) {
       post({
         type: 'event',
-        event: e.type,
-        selector,
-        id: element.id || null,
-        value: e.target.value ?? null,
-        checked: e.target.checked ?? null,
-        key: e.key ?? null,
-        data: { ...element.dataset },
-        ctrlKey: !!e.ctrlKey, shiftKey: !!e.shiftKey, altKey: !!e.altKey, metaKey: !!e.metaKey,
+        event: {
+          type: e.type,
+          selector,
+          id: element.id || null,
+          // <li>, <progress> and others have a numeric `value`; only form text counts.
+          value: typeof e.target.value === 'string' ? e.target.value : null,
+          checked: typeof e.target.checked === 'boolean' ? e.target.checked : null,
+          key: e.key ?? null,
+          data: { ...element.dataset },
+          ctrlKey: !!e.ctrlKey, shiftKey: !!e.shiftKey, altKey: !!e.altKey, metaKey: !!e.metaKey,
+        },
       });
     }
   }
@@ -58,12 +75,20 @@
   window.arbor = {
     apply(command) {
       try {
+        if (!Object.hasOwn(ops, command.op)) throw fail('commandFailed', 'Unknown command');
         ops[command.op](command);
       } catch (error) {
-        post({ type: 'error', message: `${command.op}: ${error.message}` });
+        post({ type: 'error', ...describe(error), op: command.op, selector: command.selector });
       }
     },
-    getAttribute: (selector, name) => find(selector).getAttribute(name),
+    // Reads report failure in their result, so every host behaves the same.
+    getAttribute(selector, name) {
+      try {
+        return { value: find(selector).getAttribute(name) };
+      } catch (error) {
+        return { error: describe(error) };
+      }
+    },
   };
 
   const ready = () => {
@@ -71,7 +96,7 @@
     const style = document.createElement('style');
     style.textContent = 'svg[hidden], svg [hidden] { display: none; }';
     document.head.append(style);
-    post({ type: 'ready' });
+    post({ type: 'ready', version: PROTOCOL });
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);

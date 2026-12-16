@@ -12,8 +12,8 @@ app.Run(); // call from an [STAThread] Main
 
 ## Status
 
-Roadmap phases 0–3 (see [PLAN.md](PLAN.md)) are implemented and checked on macOS (Apple silicon).
-**Windows has not been run.** Phase 4 onwards is not started.
+Roadmap phases 0–4 (see [PLAN.md](PLAN.md)) are implemented and checked on macOS (Apple silicon).
+Both demos' self-tests also pass on Windows. Phase 5 onwards is not started.
 
 ## Run
 
@@ -37,7 +37,7 @@ with 0 or 1. Don't click in the window while it runs.
 | `src/Arbor.Core` | `Dom`, `DomElement`, `IWebViewHost`, the JavaScript runtime (`arbor.js`) |
 | `src/Arbor.Photino` | `ArborWindow` and the Photino implementation of `IWebViewHost` |
 | `samples` | Counter/theme demo and SVG chessboard |
-| `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
+| `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
 
 ## Using it
 
@@ -47,4 +47,5 @@ with 0 or 1. Don't click in the window while it runs.
 - `OnClick`, `OnInput`, `OnChange`, `OnKeyDown`, `OnKeyUp`, or `On(type, handler)`.
   For async handlers use `On(type, async e => ...)`, not `+=` (which would be `async void`).
 - Render the initial UI in `ui.Ready`. Commands issued earlier are held until then.
+- Subscribe to `ui.Error` to see failed commands and handler exceptions (default: stderr).
 - `Html` is not sanitized. Encode anything you did not generate.

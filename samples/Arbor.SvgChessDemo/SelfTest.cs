@@ -12,7 +12,7 @@ internal sealed class SelfTest
     public SelfTest(ArborWindow app)
     {
         _app = app;
-        app.Ui.Error += message => { lock (_errors) _errors.Add(message); };
+        app.Ui.Error += message => { lock (_errors) _errors.Add(message.ToString()); };
         app.Ui.Ready += () => _ = Task.Run(RunAsync);
         _ = Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ => { Console.WriteLine("FAIL timeout"); Environment.Exit(1); });
     }

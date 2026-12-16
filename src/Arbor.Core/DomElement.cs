@@ -22,38 +22,40 @@ public sealed class DomElement
 
     public string? Text
     {
-        set => _dom.Send(new { op = "text", selector = Selector, value = value ?? "" });
+        set => _dom.Send(new SetText(Selector, value ?? ""));
     }
 
     /// <summary>Replaces the element's content. Not sanitized.</summary>
     public string? Html
     {
-        set => _dom.Send(new { op = "html", selector = Selector, value = value ?? "" });
+        set => _dom.Send(new SetHtml(Selector, value ?? ""));
     }
 
     public bool Hidden
     {
-        set => _dom.Send(new { op = "toggleAttr", selector = Selector, name = "hidden", value });
+        set => _dom.Send(new ToggleAttribute(Selector, "hidden", value));
     }
 
     public bool Enabled
     {
-        set => _dom.Send(new { op = "toggleAttr", selector = Selector, name = "disabled", value = !value });
+        set => _dom.Send(new ToggleAttribute(Selector, "disabled", !value));
     }
 
     public void AddClass(string name) =>
-        _dom.Send(new { op = "addClass", selector = Selector, name });
+        _dom.Send(new Arbor.AddClass(Selector, name));
 
     public void RemoveClass(string name) =>
-        _dom.Send(new { op = "removeClass", selector = Selector, name });
+        _dom.Send(new Arbor.RemoveClass(Selector, name));
 
     public void ToggleClass(string name) =>
-        _dom.Send(new { op = "toggleClass", selector = Selector, name });
+        _dom.Send(new Arbor.ToggleClass(Selector, name));
 
     public void SetAttribute(string name, string value) =>
-        _dom.Send(new { op = "setAttr", selector = Selector, name, value });
+        _dom.Send(new Arbor.SetAttribute(Selector, name, value));
 
     /// <summary>Returns null if the element has no such attribute.</summary>
+    /// <exception cref="DomException">No element matches, or the selector is invalid.</exception>
+    /// <exception cref="InvalidOperationException">The page is not ready yet.</exception>
     public Task<string?> GetAttributeAsync(string name) => _dom.GetAttributeAsync(Selector, name);
 
     // Events. Handlers are stored on the Dom, so ui["#x"].OnClick += h works even

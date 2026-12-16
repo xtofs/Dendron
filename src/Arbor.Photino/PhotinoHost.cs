@@ -22,7 +22,7 @@ internal sealed class PhotinoHost : IWebViewHost
               if (id) send('r', JSON.stringify({ id, result: result ?? null }));
             } catch (error) {
               if (id) send('r', JSON.stringify({ id, error: String(error) }));
-              else window.arborHost.post(JSON.stringify({ type: 'error', message: String(error) }));
+              else window.arborHost.post(JSON.stringify({ type: 'error', code: 'commandFailed', message: String(error) }));
             }
           });
         })();

@@ -1,37 +1,88 @@
-# Protocol (internal, not stable until Phase 4)
+# Arbor protocol, version 1
+
+The messages between `Arbor.Core` and `arbor.js`. It is internal: applications use the C# API.
+The C# types are in `src/Arbor.Core/Protocol.cs`.
+
+## Transport requirements
+
+A host must provide:
+
+- scripts executed in the order they were sent, callable from any thread;
+- `EvaluateScriptAsync` returning the script's result as JSON;
+- `window.arborHost.post(string)`, defined before the runtime runs, delivering strings in order.
+
+## Version
+
+`Protocol.Version` in C# and `PROTOCOL` in `arbor.js` are both `1`. The page sends its number in
+`ready`. On a mismatch the library reports a `Protocol` error and sends nothing.
+
+Bump both for any change the other side would get wrong, including a new `op` or message type.
+Receivers ignore unknown fields, so adding an optional field needs no bump.
 
 ## C# → page
 
-Each command is one script: `arbor.apply(<command>)`.
+A command is one script, `arbor.apply(<command>)`.
 
-| `op` | Other fields |
-| --- | --- |
-| `text`, `html` | `selector`, `value` |
-| `addClass`, `removeClass`, `toggleClass` | `selector`, `name` |
-| `setAttr` | `selector`, `name`, `value` (string) |
-| `toggleAttr` (used by `Hidden`, `Enabled`) | `selector`, `name`, `value` (bool) |
-| `listen`, `unlisten` | `selector`, `event` |
+| `op` | Fields besides `selector` | Effect on the first match |
+| --- | --- | --- |
+| `text` | `value` | `textContent = value` |
+| `html` | `value` | `innerHTML = value` |
+| `addClass`, `removeClass`, `toggleClass` | `name` | `classList` |
+| `setAttr` | `name`, `value` (string) | `setAttribute` |
+| `toggleAttr` | `name`, `value` (bool) | adds or removes the attribute |
+| `listen`, `unlisten` | `event` | starts or stops forwarding; matches any element |
 
 ```json
-{"op":"text","selector":"#status","value":"Connected"}
+{"op":"text","value":"Connected","selector":"#status"}
 ```
 
-Reads use `EvaluateScriptAsync` with `arbor.getAttribute(selector, name)`.
+Field order in commands is not significant.
+
+A read is an evaluation, `arbor.getAttribute(selector, name)`, returning one of:
+
+```json
+{"value":"Your name"}
+{"error":{"code":"noMatch","message":"No element matches '#x'"}}
+```
+
+`value` is `null` if the element lacks the attribute. Reads never throw in the page, so hosts
+need not agree on how script exceptions surface.
 
 ## Page → C#
 
+`type` must be the first property.
+
 ```json
-{"type":"ready"}
-{"type":"error","message":"text: No element matches '#missing'"}
-{"type":"event","event":"click","selector":".square","id":"e2","value":null,"checked":null,
- "key":null,"data":{"square":"52"},"ctrlKey":false,"shiftKey":false,"altKey":false,"metaKey":false}
+{"type":"ready","version":1}
+{"type":"error","code":"noMatch","message":"No element matches '#x'","op":"text","selector":"#x"}
+{"type":"event","event":{"type":"click","selector":".square","id":"e2","value":null,
+ "checked":null,"key":null,"data":{"square":"52"},
+ "ctrlKey":false,"shiftKey":false,"altKey":false,"metaKey":false}}
 ```
 
-On `ready`, `Dom` sends `listen` for every registration, then held commands, then raises `Ready`.
+- `value` is set only when the event target's `value` is a string; `checked` only when boolean.
+- `op` and `selector` are absent from an error that did not come from a command.
+- Error codes sent by the page: `noMatch`, `invalidSelector`, `commandFailed`.
 
-## Photino framing
+## Ordering and lifecycle
 
-Photino carries only strings, so `PhotinoHost` adds a layer that Arbor.Core never sees:
+- Commands run in the order sent. A read sees the commands sent before it.
+- Before `ready`, the library holds commands. Reads throw instead.
+- On `ready` it sends every `listen`, then the held commands, then raises `Ready`.
+- A second `ready` (page reload) registers listeners again and raises `Ready` again. Commands
+  sent while the page is reloading are lost.
+- After the window closes, commands are dropped and pending reads are cancelled.
+
+## Serialization
+
+- `System.Text.Json`, web defaults (camelCase). Records with a type discriminator
+  (`op` outbound, `type` inbound); enum values as camelCase strings.
+- The default encoder escapes `<`, `>`, `&`, U+2028 and U+2029, so JSON can be placed directly
+  inside a script.
+- Reflection-based. Trimmed or AOT publishing is untested; moving to a source-generated
+  `JsonSerializerContext` would be the fix and does not change the wire format.
+
+## Host framing (Photino only, not part of the protocol)
 
 | Direction | Frame |
 | --- | --- |
@@ -39,7 +90,6 @@ Photino carries only strings, so `PhotinoHost` adds a layer that Arbor.Core neve
 | page → C#, application message | `m` + JSON |
 | page → C#, evaluation result | `r{"id":1,"result":...}` or `r{"id":1,"error":"..."}` |
 
-## Errors
+## Batching
 
-Commands are fire-and-forget. A selector that matches nothing, or a handler that throws, raises
-`Dom.Error` (stderr if unhandled). Dispatch continues.
+Not in version 1. Phase 5 can add it as a new message without changing the commands.
