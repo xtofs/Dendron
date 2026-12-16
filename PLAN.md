@@ -242,13 +242,13 @@ Initial API:
 ```csharp
 public sealed class DomElement
 {
-    public string? Text { get; set; }
+    public string? Text { set; }
 
-    public string? Html { get; set; }
+    public string? Html { set; }
 
-    public bool Hidden { get; set; }
+    public bool Hidden { set; }
 
-    public bool Enabled { get; set; }
+    public bool Enabled { set; }
 
     public void AddClass(string name);
 
@@ -264,6 +264,8 @@ public sealed class DomElement
         GetAttributeAsync(string name);
 }
 ```
+
+Properties are write-only. A synchronous getter would have to block on the WebView, which can deadlock the UI thread. Reads are asynchronous, as with `GetAttributeAsync`.
 
 The initial implementation may assume selectors resolve to a single element.
 
