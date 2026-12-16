@@ -1,0 +1,99 @@
+﻿# Windows test run, 2026-12-16 11:03
+commit 5be796a on main, 0 uncommitted change(s)
+Microsoft Windows NT 10.0.26300.0, AMD64, .NET SDK 11.0.100
+
+## build
+0 Warning(s)
+0 Error(s)
+
+## CounterDemo --selftest
+host Arbor.WebView2.ArborWindow
+ok   ready: initial text
+ok   stylesheet loaded from app.css
+ok   enabled=false
+ok   click: two increments
+ok   enabled=true
+ok   toggle class on body
+ok   input: value round trip, quotes and unicode
+ok   keydown
+ok   keyup
+ok   change: html and unhide
+ok   getAttribute
+ok   getAttribute missing
+ok   no errors so far
+ok   missing selector is reported
+ok   a throwing handler does not stop the next
+ok   invalid selector and handler failure are reported
+ok   click on an element with a numeric value
+ok   read of a missing element
+ok   read with an invalid selector
+PASS
+exit code 0
+
+## SvgChessDemo --selftest
+host Arbor.WebView2.ArborWindow
+ok   svg elements are in the SVG namespace
+ok   64 squares, 32 pieces
+ok   status
+ok   a click on a piece reaches its square
+ok   stylesheet loaded from app.css
+ok   selection class
+ok   selected fill
+ok   move via transform
+ok   selection cleared
+ok   turn passes
+ok   captured piece is hidden
+ok   move list
+ok   new game re-renders
+ok   handlers survive re-render
+ok   Html inside <svg>
+ok   no errors
+PASS
+exit code 0
+
+## DiagramDemo --selftest
+host Arbor.WebView2.ArborWindow
+ok   stylesheet loaded from app.css
+ok   nothing selected
+ok   two shapes, the new one selected
+ok   shapes are SVG
+ok   panel shows the selection
+ok   a press on a shape reaches it
+ok   drag moves the shape
+ok   drag selects and updates the panel
+ok   no movement after release
+ok   connect draws a link
+ok   connect mode ends
+ok   the link follows
+ok   label reaches the canvas as text
+ok   typing x moves shape and link
+ok   typing width resizes
+ok   half typed number is ignored
+ok   colour
+ok   panel follows the selection after typing
+ok   a press on the background deselects
+ok   model kept the edits
+ok   Backspace in an input deletes no shape
+ok   Delete key removes shape and link
+ok   Delete button
+ok   no errors
+ok   a failing command spares the rest of its batch
+ok   and is reported
+PASS
+exit code 0
+
+## DiagramDemo --measure
+host Arbor.WebView2.ArborWindow
+drag, 1 link(s): median 2 ms, p95 3 ms, max 6 ms (n=100)
+drag, 1 link(s), a move every 8 ms: median 3 ms, p95 5 ms, max 5 ms (n=200); 0 of 188 frames with canvas, links and panel out of step
+drag, 20 link(s): median 2 ms, p95 4 ms, max 12 ms (n=100)
+drag, 20 link(s), a move every 8 ms: median 3 ms, p95 7 ms, max 10 ms (n=200); 0 of 188 frames with canvas, links and panel out of step
+add a shape to 50: median 9 ms, p95 14 ms, max 14 ms (n=20)
+drag among 50: median 2 ms, p95 5 ms, max 6 ms (n=100)
+add a shape to 200: median 21 ms, p95 26 ms, max 26 ms (n=20)
+drag among 200: median 2 ms, p95 6 ms, max 7 ms (n=100)
+add a shape to 1000: median 97 ms, p95 137 ms, max 137 ms (n=20)
+drag among 1000: median 3 ms, p95 16 ms, max 22 ms (n=100)
+exit code 0
+
+RESULT: passed
