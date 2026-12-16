@@ -137,7 +137,26 @@ frame: three runs on macOS on either host, and one on Windows (0 of 189 with one
 with 20). On Windows the median from a move to the moved shape, with moves every 8 ms, went
 from 2 to 3 ms; the other timings did not change noticeably.
 
+### Windows, Release with batching
+
+A later run by `scripts/test-windows.ps1` (2026-12-16, commit 5be796a, without Photino;
+[full output](../test-results/windows.txt), which later runs overwrite). The Windows columns
+above are from the earlier Debug run without batching.
+
+| | Earlier run | This run |
+| --- | --- | --- |
+| Drag, median (1 link) | 1 ms | 2 ms |
+| Drag among 1000 shapes, 95th percentile | 7 ms | 16 ms |
+| Add a shape to 50 (median) | 7 ms | 9 ms |
+| Add a shape to 200 (median) | 15 ms | 21 ms |
+| Add a shape to 1000 (median / worst) | 56 / 71 ms | 97 / 137 ms |
+
+No frame was half updated. The timings are slower, at 1000 shapes markedly so: dragging there no
+longer has room to spare within a 16 ms frame, and adding a shape takes about six frames. The
+cause is unknown, and one run cannot separate batching, the build and other load on the machine.
+This does not change the answers for drawings of a size a person makes.
+
 ### Not checked
 
 A real mouse drag, the Delete key and the colour picker by hand; whether pressing the canvas
-takes focus from an input; a Release build on Windows.
+takes focus from an input.
