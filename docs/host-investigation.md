@@ -5,8 +5,8 @@
 `IWebViewHost` as proposed in PLAN.md is enough for Phases 1–3. Nothing was added to it.
 Arbor.Core has no Photino reference, so targeting native WebViews looks feasible.
 
-The WebView2 and WKWebView notes below come from knowledge of their APIs.
-**Neither bridge has been prototyped.**
+**Update, Phase 6:** `Arbor.WkWebView` is built and needed no change to `IWebViewHost`
+(see the end of this page). The WebView2 notes still come from knowledge of its API only.
 
 ## What Photino showed
 
@@ -46,3 +46,15 @@ as planned because native WebViews offer script execution directly.
 - define `window.arborHost.post(string)` before `ArborRuntime.Script` runs;
 - fail or cancel pending evaluations when the window closes;
 - ideally, report exceptions from `ExecuteScriptAsync` scripts as protocol `error` messages.
+
+## Phase 6: what the WKWebView host showed
+
+- Objective-C runtime P/Invoke works from plain `net10.0`: no `macos` workload, no NuGet package.
+- No Objective-C blocks were needed. Results return as messages, using the same framing as
+  Photino (`src/Shared/ScriptChannel.cs`).
+- Each `objc_msgSend` argument shape needs its own declaration (arm64 is not variadic there).
+- The runtime is injected with `WKUserScript`, so the HTML is left untouched.
+- Scripts are queued to the main thread with `dispatch_async_f`, so setters never block.
+- `IArborWindow` (`Ui`, `Host`, `Run`) was added to Arbor.Core so applications can swap hosts.
+- An application needs a menu: without an Edit menu, Cmd+C and Cmd+V do nothing.
+- Closing the window stops the run loop, so `Run()` returns (with Photino it does not).

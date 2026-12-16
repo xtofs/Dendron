@@ -797,7 +797,34 @@ Use measurement rather than assumptions.
 
 ---
 
-## Phase 6 - Real Application Validation
+## Phase 6 - Native Hosts
+
+### Goal
+
+Implement platform-native hosts.
+
+Potential packages:
+
+```text
+Arbor.WebView2
+Arbor.WkWebView
+```
+
+Optional:
+
+```text
+Arbor.Photino
+```
+
+### Success Criteria
+
+Arbor.Core operates independently of Photino.
+
+Photino becomes optional.
+
+---
+
+## Phase 7 - Real Application Validation
 
 ### Goal
 
@@ -822,7 +849,7 @@ Most future design decisions should be based on the outcome.
 
 ---
 
-## Phase 7 - Evaluate Typed APIs
+## Phase 8 - Evaluate Typed APIs
 
 ### Goal
 
@@ -840,7 +867,7 @@ Evidence-based recommendation.
 
 ---
 
-## Phase 8 - Evaluate State Synchronization
+## Phase 9 - Evaluate State Synchronization
 
 ### Goal
 
@@ -869,33 +896,6 @@ or
 - a higher-level synchronization layer is justified
 
 Commands remain the foundation in either case.
-
----
-
-## Phase 9 - Native Hosts
-
-### Goal
-
-Implement platform-native hosts.
-
-Potential packages:
-
-```text
-Arbor.WebView2
-Arbor.WkWebView
-```
-
-Optional:
-
-```text
-Arbor.Photino
-```
-
-### Success Criteria
-
-Arbor.Core operates independently of Photino.
-
-Photino becomes optional.
 
 ---
 

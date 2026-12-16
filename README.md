@@ -3,6 +3,8 @@
 A small, command-oriented C# ↔ DOM framework for desktop WebView applications.
 
 ```csharp
+using Arbor.WkWebView; // or Arbor.Photino
+
 var app = new ArborWindow("Hello", 500, 300, """<button id="go">Go</button><div id="status"></div>""");
 
 app.Ui["#go"].OnClick += _ => app.Ui["#status"].Text = "Clicked";
@@ -12,8 +14,12 @@ app.Run(); // call from an [STAThread] Main
 
 ## Status
 
-Roadmap phases 0–4 (see [PLAN.md](PLAN.md)) are implemented and checked on macOS (Apple silicon).
-Both demos' self-tests also pass on Windows. Phase 5 onwards is not started.
+Roadmap phases 0–5 (see [PLAN.md](PLAN.md)) are done. Phase 5 measured batching and deferred it
+([details](docs/batching.md)).
+
+Phase 6 (native hosts) is half done: `Arbor.WkWebView` works on macOS; `Arbor.WebView2` is not
+written, so Windows uses Photino. Both demos' self-tests passed on Windows with the Phase 4 code;
+the changes since have not been run there.
 
 ## Run
 
@@ -27,7 +33,9 @@ dotnet run --project samples/Arbor.CounterDemo
 dotnet run --project samples/Arbor.SvgChessDemo
 ```
 
-Add `-- --selftest` to either: it opens the window, drives it, prints the checks and exits
+On macOS the samples use `Arbor.WkWebView`; add `-- --photino` to use Photino instead.
+
+Add `-- --selftest` to either demo: it opens the window, drives it, prints the checks and exits
 with 0 or 1. Don't click in the window while it runs.
 
 ## Layout
@@ -35,9 +43,12 @@ with 0 or 1. Don't click in the window while it runs.
 | Path | Contents |
 | --- | --- |
 | `src/Arbor.Core` | `Dom`, `DomElement`, `IWebViewHost`, the JavaScript runtime (`arbor.js`) |
-| `src/Arbor.Photino` | `ArborWindow` and the Photino implementation of `IWebViewHost` |
+| `src/Arbor.WkWebView` | `ArborWindow` on the native macOS WebView, no third-party packages |
+| `src/Arbor.Photino` | `ArborWindow` on Photino |
+| `src/Shared` | script execution over string messages, compiled into both hosts |
 | `samples` | Counter/theme demo and SVG chessboard |
-| `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
+| `samples/Arbor.BatchBenchmark` | Phase 5 measurements |
+| `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [batching](docs/batching.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
 
 ## Using it
 

@@ -9,6 +9,8 @@
 | Handlers run sequentially off the UI thread | No races between handlers | One slow handler queues the rest |
 | Commands held until ready | Safe to call from `Main` | Reads are not held; use them after `Ready` |
 | Scripts evaluated with `eval` in the Photino shim | Needed for execute/evaluate | A page Content-Security-Policy without `unsafe-eval` breaks it |
-| Runtime inlined into the HTML | No server or files | Applies to the loaded page only; navigating elsewhere loses Arbor |
+| WKWebView through runtime P/Invoke, not the `macos` workload | Plain `net10.0`, no dependencies | Hand-written declarations; a wrong one crashes instead of failing to compile |
+| One window per process in `Arbor.WkWebView` | Simple callbacks and shutdown | Needs rework for multi-window applications |
+| Runtime inlined into the HTML (Photino only) | No server or files | Applies to the loaded page only; navigating elsewhere loses Arbor |
 
 Not addressed, on purpose: batching, typed APIs, state synchronization.

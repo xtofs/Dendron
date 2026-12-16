@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Arbor.Photino\Arbor.Photino.csproj" />
+    <ProjectReference Include="..\..\src\Arbor.WkWebView\Arbor.WkWebView.csproj" />
+    <Compile Include="..\Shared\SampleWindow.cs" Link="SampleWindow.cs" />
   </ItemGroup>
 
   <PropertyGroup>

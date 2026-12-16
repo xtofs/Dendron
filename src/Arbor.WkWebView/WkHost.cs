@@ -1,0 +1,150 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Arbor.Hosting;
+using static Arbor.WkWebView.ObjC;
+
+namespace Arbor.WkWebView;
+
+/// <summary>
+/// IWebViewHost over WKWebView. Results come back as messages rather than through
+/// evaluateJavaScript's completion handler, which would need an Objective-C block.
+/// </summary>
+internal sealed class WkHost : IWebViewHost
+{
+    private static readonly string Shim = ScriptChannel.Shim(
+        send: "text => window.webkit.messageHandlers.arbor.postMessage(text)",
+        receive: "run => window.arborHostRun = run");
+
+    // One window per process, so the Objective-C callbacks can find it here.
+    private static WkHost? _current;
+
+    private readonly ScriptChannel _channel;
+    private readonly nint _application;
+    private readonly nint _window;
+    private readonly nint _webView;
+    private bool _closed; // main thread only
+
+    public WkHost(nint application, string title, int width, int height)
+    {
+        if (_current is not null) throw new InvalidOperationException("Only one window per process is supported.");
+
+        _application = application;
+        _channel = new ScriptChannel(envelope => OnMainThread(() =>
+            Send(_webView!, Sel("evaluateJavaScript:completionHandler:"), ObjC.String($"arborHostRun({envelope})"), 0)));
+
+        var target = Send(Send(CreateDelegateClass(), Sel("alloc")), Sel("init"));
+
+        var configuration = New("WKWebViewConfiguration");
+        var content = Send(configuration, Sel("userContentController"));
+        Send(content, Sel("addScriptMessageHandler:name:"), target, ObjC.String("arbor"));
+
+        // Injected at document start into every page this view loads.
+        var script = Send(Send(Class("WKUserScript"), Sel("alloc")),
+            Sel("initWithSource:injectionTime:forMainFrameOnly:"),
+            ObjC.String($"{Shim}\n{ArborRuntime.Script}"), 0, (byte)1);
+        Send(content, Sel("addUserScript:"), script);
+
+        var frame = new Rect(0, 0, width, height);
+        _webView = Send(Send(Class("WKWebView"), Sel("alloc")), Sel("initWithFrame:configuration:"), frame, configuration);
+
+        const nint titled = 1, closable = 2, miniaturizable = 4, resizable = 8, buffered = 2;
+        _window = Send(Send(Class("NSWindow"), Sel("alloc")), Sel("initWithContentRect:styleMask:backing:defer:"),
+            frame, titled | closable | miniaturizable | resizable, buffered, (byte)0);
+        Send(_window, Sel("setReleasedWhenClosed:"), 0);
+        Send(_window, Sel("setTitle:"), ObjC.String(title));
+        Send(_window, Sel("setContentView:"), _webView);
+        Send(_window, Sel("setDelegate:"), target);
+        Send(_window, Sel("center"));
+
+        _current = this;
+    }
+
+    public event EventHandler<MessageReceivedEventArgs>? MessageReceived;
+
+    public Task ExecuteScriptAsync(string script) => _channel.ExecuteAsync(script);
+
+    public Task<T?> EvaluateScriptAsync<T>(string script) => _channel.EvaluateAsync<T>(script);
+
+    public void Load(string html) =>
+        Send(_webView, Sel("loadHTMLString:baseURL:"), ObjC.String(html), 0);
+
+    public void Show()
+    {
+        Send(_window, Sel("makeKeyAndOrderFront:"), 0);
+        Send(_window, Sel("makeFirstResponder:"), _webView);
+    }
+
+    public void RequestClose() => OnMainThread(() => Send(_window, Sel("performClose:"), 0));
+
+    private void Received(string message)
+    {
+        if (_channel.Receive(message) is { } received)
+            MessageReceived?.Invoke(this, new MessageReceivedEventArgs(received));
+    }
+
+    private void Closed()
+    {
+        _closed = true;
+        _channel.Close();
+
+        // stop: takes effect after the next event, so post an empty one.
+        Send(_application, Sel("stop:"), 0);
+        const nint applicationDefined = 15;
+        var wake = SendEvent(Class("NSEvent"),
+            Sel("otherEventWithType:location:modifierFlags:timestamp:windowNumber:context:subtype:data1:data2:"),
+            applicationDefined, default, 0, 0, 0, 0, 0, 0, 0);
+        Send(_application, Sel("postEvent:atStart:"), wake, 1);
+    }
+
+    // Queued even when already on the main thread, so that call order is kept.
+    private unsafe void OnMainThread(Action action)
+    {
+        Action guarded = () => { if (!_closed) action(); };
+        dispatch_async_f(MainQueue, GCHandle.ToIntPtr(GCHandle.Alloc(guarded)), &Invoke);
+    }
+
+    [UnmanagedCallersOnly]
+    private static void Invoke(nint context)
+    {
+        var handle = GCHandle.FromIntPtr(context);
+        var action = (Action)handle.Target!;
+        handle.Free();
+        Guard(action);
+    }
+
+    // The window delegate and script message handler, one object for both.
+    private static unsafe nint CreateDelegateClass()
+    {
+        var cls = objc_allocateClassPair(Class("NSObject"), "ArborWindowDelegate", 0);
+        class_addMethod(cls, Sel("userContentController:didReceiveScriptMessage:"),
+            (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&DidReceiveScriptMessage, "v@:@@");
+        class_addMethod(cls, Sel("windowWillClose:"),
+            (nint)(delegate* unmanaged<nint, nint, nint, void>)&WindowWillClose, "v@:@");
+        objc_registerClassPair(cls);
+        return cls;
+    }
+
+    [UnmanagedCallersOnly]
+    private static void DidReceiveScriptMessage(nint self, nint selector, nint controller, nint message) =>
+        Guard(() =>
+        {
+            if (Text(Send(message, Sel("body"))) is { } body) _current?.Received(body);
+        });
+
+    [UnmanagedCallersOnly]
+    private static void WindowWillClose(nint self, nint selector, nint notification) =>
+        Guard(() => _current?.Closed());
+
+    // An exception that reaches native code would kill the process.
+    private static void Guard(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Arbor.WkWebView: {ex}");
+        }
+    }
+}

@@ -5,7 +5,7 @@ namespace Arbor.Photino;
 
 /// <summary>A desktop window showing one HTML page, driven through <see cref="Ui"/>.</summary>
 /// <remarks>Create and run it on an [STAThread] Main; Windows requires that.</remarks>
-public sealed partial class ArborWindow
+public sealed partial class ArborWindow : IArborWindow
 {
     private readonly PhotinoWindow _window;
 

@@ -1,15 +1,13 @@
-using Arbor.Photino;
-
 namespace Arbor.SvgChessDemo;
 
 /// <summary>`--selftest`: clicks through a short game in the real window, checks the DOM and closes.</summary>
 internal sealed class SelfTest
 {
-    private readonly ArborWindow _app;
+    private readonly IArborWindow _app;
     private readonly List<string> _errors = [];
     private int _failures;
 
-    public SelfTest(ArborWindow app)
+    public SelfTest(IArborWindow app)
     {
         _app = app;
         app.Ui.Error += message => { lock (_errors) _errors.Add(message.ToString()); };
@@ -68,7 +66,7 @@ internal sealed class SelfTest
             Console.WriteLine($"FAIL {ex}");
             Environment.ExitCode = 1;
         }
-        // Not _app.Close(): on macOS that ends the process with exit code 0.
+        // Not closing the window: Photino on macOS would then end the process with exit code 0.
         Environment.Exit(Environment.ExitCode);
     }
 

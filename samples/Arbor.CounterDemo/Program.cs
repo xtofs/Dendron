@@ -1,6 +1,6 @@
 using System.Net;
 using Arbor;
-using Arbor.Photino;
+using Arbor.Samples;
 
 namespace Arbor.CounterDemo;
 
@@ -9,7 +9,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        var app = new ArborWindow("Arbor Counter", 520, 520, Page.Html);
+        var app = SampleWindow.Create(args, "Arbor Counter", 520, 520, Page.Html);
         var ui = app.Ui;
         var count = 0;
 
@@ -43,6 +43,6 @@ internal static class Program
         };
 
         if (args.Contains("--selftest")) _ = new SelfTest(app);
-        app.Run(); // on macOS the process ends inside this call
+        app.Run(); // with Photino on macOS, the process ends inside this call
     }
 }

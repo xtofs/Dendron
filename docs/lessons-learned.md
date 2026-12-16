@@ -9,6 +9,11 @@
 - Each launch logs an `NSMapGet ... map table argument is NULL` warning from native code.
   Nothing visibly fails.
 
+## Host (macOS, WKWebView)
+
+- Both demos passed unchanged on the native host, apart from how the window is created.
+- Closing returns from `Run()`, pending reads are cancelled and exit codes work.
+
 ## SVG
 
 - No SVG-specific API was needed, as hoped. `innerHTML` on a node inside `<svg>` parses as SVG.
@@ -25,16 +30,16 @@ Phases 1–3 passed their tests and still had these faults, all now covered by t
 - A throwing handler skipped the handlers after it.
 - Read errors carried whatever exception the host produced.
 
-Happy-path demos do not exercise the protocol. Phase 6 should be expected to find more.
+Happy-path demos do not exercise the protocol. Phase 7 should be expected to find more.
 
-## Command model (early evidence for Phase 8)
+## Command model (early evidence for Phase 9)
 
 - The chess demo needs no synchronization: a move is two or three commands, a new game is one
   `Html` replacement.
 - The awkward part is transient UI state. Selection had to remember which elements it had
   marked in order to unmark them. Re-rendering the board instead would be simpler but would
   lose the piece's CSS move transition.
-- Both demos are far too small to say where the model stops scaling. That is Phase 6's job.
+- Both demos are far too small to say where the model stops scaling. That is Phase 7's job.
 
 ## Windows (reported by the project owner, 2026-12-15)
 
@@ -46,4 +51,5 @@ Happy-path demos do not exercise the protocol. Phase 6 should be expected to fin
 - Page reload.
 - Physical keyboard input, and physical mouse input on macOS: the self-tests dispatch synthetic DOM events (the chess
   test also hit-tests one square).
-- WebView2 and WKWebView hosts.
+- WebView2 host (not written).
+- WKWebView: keyboard shortcuts and the menu, typing by hand, and Intel Macs.
