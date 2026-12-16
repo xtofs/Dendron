@@ -45,7 +45,7 @@ internal sealed class WkHost : IWebViewHost
         Send(content, Sel("addUserScript:"), script);
 
         var frame = new Rect(0, 0, width, height);
-        _webView = Send(Send(Class("WKWebView"), Sel("alloc")), Sel("initWithFrame:configuration:"), frame, configuration);
+        _webView = Send(Send(CreateWebViewClass(), Sel("alloc")), Sel("initWithFrame:configuration:"), frame, configuration);
 
         const nint titled = 1, closable = 2, miniaturizable = 4, resizable = 8, buffered = 2;
         _window = Send(Send(Class("NSWindow"), Sel("alloc")), Sel("initWithContentRect:styleMask:backing:defer:"),
@@ -123,6 +123,43 @@ internal sealed class WkHost : IWebViewHost
         objc_registerClassPair(cls);
         return cls;
     }
+
+    // A WKWebView that can edit its context menu just before it opens.
+    private static unsafe nint CreateWebViewClass()
+    {
+        var cls = objc_allocateClassPair(Class("WKWebView"), "ArborWebView", 0);
+        class_addMethod(cls, Sel("willOpenMenu:withEvent:"),
+            (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&WillOpenMenu, "v@:@@");
+        objc_registerClassPair(cls);
+        return cls;
+    }
+
+    // Reloading would replace the page with an empty one: it was loaded from a string,
+    // and everything C# rendered into it would be gone.
+    [UnmanagedCallersOnly]
+    private static void WillOpenMenu(nint self, nint selector, nint menu, nint openEvent)
+    {
+        SendSuper(new Super(self, Class("WKWebView")), selector, menu, openEvent);
+        Guard(() =>
+        {
+            for (var i = Send(menu, Sel("numberOfItems")) - 1; i >= 0; i--)
+            {
+                var item = Send(menu, Sel("itemAtIndex:"), i);
+                if (Text(Send(item, Sel("identifier"))) == "WKMenuItemIdentifierReload")
+                    Send(menu, Sel("removeItemAtIndex:"), i);
+            }
+
+            // Reload had a separator after it, which would otherwise show as a blank menu.
+            while (Send(menu, Sel("numberOfItems")) > 0 && IsSeparator(menu, 0))
+                Send(menu, Sel("removeItemAtIndex:"), 0);
+            while (Send(menu, Sel("numberOfItems")) is var count && count > 0 && IsSeparator(menu, count - 1))
+                Send(menu, Sel("removeItemAtIndex:"), count - 1);
+        });
+    }
+
+    // BOOL comes back in the low byte only.
+    private static bool IsSeparator(nint menu, nint index) =>
+        (Send(Send(menu, Sel("itemAtIndex:"), index), Sel("isSeparatorItem")) & 0xFF) != 0;
 
     [UnmanagedCallersOnly]
     private static void DidReceiveScriptMessage(nint self, nint selector, nint controller, nint message) =>

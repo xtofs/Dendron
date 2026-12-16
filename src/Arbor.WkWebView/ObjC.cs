@@ -18,6 +18,9 @@ internal static class ObjC
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    public readonly record struct Super(nint Receiver, nint SuperClass);
+
+    [StructLayout(LayoutKind.Sequential)]
     public readonly record struct Point(double X, double Y);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -39,6 +42,9 @@ internal static class ObjC
     [DllImport(Lib, EntryPoint = "objc_msgSend")] public static extern nint Send(nint self, nint selector, Rect a, nint b);
     [DllImport(Lib, EntryPoint = "objc_msgSend")] public static extern nint Send(nint self, nint selector, Rect a, nint b, nint c, byte d);
     [DllImport(Lib, EntryPoint = "objc_msgSend")] public static extern unsafe nint Send(nint self, nint selector, char* characters, nint length);
+
+    [DllImport(Lib, EntryPoint = "objc_msgSendSuper")]
+    public static extern void SendSuper(in Super super, nint selector, nint a, nint b);
 
     [DllImport(Lib, EntryPoint = "objc_msgSend")]
     public static extern nint SendEvent(nint self, nint selector, nint type, Point location, nint flags,

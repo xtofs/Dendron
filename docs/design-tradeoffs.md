@@ -10,7 +10,9 @@
 | Commands held until ready | Safe to call from `Main` | Reads are not held; use them after `Ready` |
 | Scripts evaluated with `eval` in the Photino shim | Needed for execute/evaluate | A page Content-Security-Policy without `unsafe-eval` breaks it |
 | WKWebView through runtime P/Invoke, not the `macos` workload | Plain `net10.0`, no dependencies | Hand-written declarations; a wrong one crashes instead of failing to compile |
-| One window per process in `Arbor.WkWebView` | Simple callbacks and shutdown | Needs rework for multi-window applications |
+| WebView2 in a Win32 window through P/Invoke | Plain `net10.0`, same shape as the macOS host | Window behaviour (DPI, focus, resize) is ours to get right |
+| `Directory.Build.targets` drops the WebView2 package's WPF and WinForms references | Clean build | An application outside this repository sees MSB3277 warnings unless it does the same |
+| One window per process in the native hosts | Simple callbacks and shutdown | Needs rework for multi-window applications |
 | Runtime inlined into the HTML (Photino only) | No server or files | Applies to the loaded page only; navigating elsewhere loses Arbor |
 
 Not addressed, on purpose: batching, typed APIs, state synchronization.

@@ -48,8 +48,9 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
 
 ## Not verified
 
-- Page reload.
+- Page reload: not supported. The native hosts remove it from the menu; `location.reload()` from
+  script, and Photino's menu, are not guarded.
 - Physical keyboard input, and physical mouse input on macOS: the self-tests dispatch synthetic DOM events (the chess
   test also hit-tests one square).
-- WebView2 host (not written).
+- WebView2 host: compiles, never run.
 - WKWebView: keyboard shortcuts and the menu, typing by hand, and Intel Macs.

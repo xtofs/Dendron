@@ -13,8 +13,7 @@ public sealed class ArborWindow : IArborWindow
 
     public ArborWindow(string title, int width, int height, string html)
     {
-        if (!OperatingSystem.IsMacOS())
-            throw new PlatformNotSupportedException("Arbor.WkWebView runs on macOS only.");
+        if (!OperatingSystem.IsMacOS()) { throw new PlatformNotSupportedException("Arbor.WkWebView runs on macOS only."); }
 
         var pool = objc_autoreleasePoolPush();
         _application = Send(Class("NSApplication"), Sel("sharedApplication"));

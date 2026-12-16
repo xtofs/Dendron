@@ -1,0 +1,33 @@
+namespace Arbor.WebView2;
+
+/// <summary>A Windows window showing one HTML page in a WebView2, driven through <see cref="Ui"/>.</summary>
+/// <remarks>
+/// Create and run it on an [STAThread] Main. One window per process is supported.
+/// Needs the WebView2 Runtime, which Windows 11 includes.
+/// </remarks>
+public sealed class ArborWindow : IArborWindow
+{
+    private readonly WebView2Host _host;
+
+    public ArborWindow(string title, int width, int height, string html)
+    {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Arbor.WebView2 runs on Windows only.");
+        if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
+            throw new InvalidOperationException("Create the window on an [STAThread] thread.");
+
+        _host = new WebView2Host(title, width, height);
+        Ui = new Dom(_host); // before loading, so the page's first message is not missed
+        _host.Load(html);
+    }
+
+    public Dom Ui { get; }
+
+    public IWebViewHost Host => _host;
+
+    /// <summary>Shows the window and returns once it has been closed.</summary>
+    public void Run() => _host.Run();
+
+    /// <summary>Closes the window, which ends <see cref="Run"/>. Callable from any thread.</summary>
+    public void Close() => _host.RequestClose();
+}
