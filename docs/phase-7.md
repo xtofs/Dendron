@@ -130,8 +130,10 @@ panel disagreed, while dragging:
 The criterion above ("can be seen") is met in ordinary use on WebView2. Each instance lasts one
 frame, and the check does not say whether the links or only the panel lagged.
 
-With `ui.Batch()` around the editor's updates ([batching.md](batching.md)), three runs on
-macOS showed no such frame on either host. WebView2 has not been measured since.
+With `ui.Batch()` around the editor's updates ([batching.md](batching.md)) there was no such
+frame: three runs on macOS on either host, and one on Windows (0 of 189 with one link, 0 of 198
+with 20). On Windows the median from a move to the moved shape, with moves every 8 ms, went
+from 2 to 3 ms; the other timings did not change noticeably.
 
 ### Not checked
 
