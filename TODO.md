@@ -2,6 +2,37 @@
 
 Work noted for later that is not a phase in [PLAN.md](PLAN.md).
 
+## Investigate an interpolated string handler for HTML
+
+**When:** next. Priority raised by the project owner on 2026-12-16: it has value of its own, by
+making `FormattableString.Invariant` and hand-written encoding unnecessary, whatever becomes of
+typed APIs ([Phase 8](docs/phase-8.md)).
+
+Markup is built from C# strings, where the application has to remember to encode text
+(`WebUtility.HtmlEncode`) and to format numbers independently of the culture
+(`FormattableString.Invariant`). Would an
+[interpolated string handler](https://learn.microsoft.com/dotnet/csharp/advanced-topics/performance/interpolated-string-handler)
+of our own benefit developers?
+
+- Nested fragments: a fragment type, rather than `string`, so that they are not escaped twice.
+  Would `DomElement.Html` take that type?
+- Scope: no guessing where a value lands. One promise: every value is escaped so that it is safe
+  as element text or inside a quoted attribute, with `Raw(...)` for markup that is already safe.
+  The documentation says where the promise does not hold: `<script>`, `<style>`, `style="..."`,
+  `href` and other URLs, event attributes such as `onclick`, and unquoted attributes. Parsing
+  the literal parts to detect these is left out: it would be fragile, and hard to work out when
+  it missed. If checking them proves worthwhile, that is an analyzer's job, which warns at build
+  time and can never catch every case.
+- Invariant formatting of numbers and dates by default, format specifiers still working.
+- Indentation: raw string literals already trim their own; is re-indenting multi-line values
+  worth anything beyond readable output in the developer tools?
+- SVG fragments, loops and conditionals: try it on `Render.cs` in the chess and diagram demos
+  and compare.
+- Cost in time and allocations against plain interpolation.
+
+It stays a way to write strings: no virtual DOM, templates or components. The result is a
+recommendation, which may be to do nothing.
+
 ## Replace `DllImport` with `LibraryImport` in the native hosts
 
 **When:** not decided. Suggested: after the WebView2 host has passed its checks on Windows, so
@@ -50,32 +81,6 @@ restart. This is for every `ArborWindow` (WKWebView and WebView2).
   one window.
 - Self-tests and `--measure` should neither read nor write it.
 
-## Investigate an interpolated string handler for HTML
-
-**When:** not decided. Suggested: with Phase 8, which it overlaps.
-
-Markup is built from C# strings, where the application has to remember to encode text
-(`WebUtility.HtmlEncode`) and to format numbers independently of the culture
-(`FormattableString.Invariant`). Would an
-[interpolated string handler](https://learn.microsoft.com/dotnet/csharp/advanced-topics/performance/interpolated-string-handler)
-of our own benefit developers?
-
-- Escaping by default, with an explicit way to insert markup that is already safe.
-- Nested fragments: a fragment type, rather than `string`, so that they are not escaped twice.
-  Would `DomElement.Html` take that type?
-- Context: text and quoted attributes need escaping; unquoted attributes, `<style>`,
-  `<script>` and URLs need more, or should be refused. Can the handler tell from the literal
-  parts where a value lands?
-- Invariant formatting of numbers and dates by default, format specifiers still working.
-- Indentation: raw string literals already trim their own; is re-indenting multi-line values
-  worth anything beyond readable output in the developer tools?
-- SVG fragments, loops and conditionals: try it on `Render.cs` in the chess and diagram demos
-  and compare.
-- Cost in time and allocations against plain interpolation.
-
-It stays a way to write strings: no virtual DOM, templates or components. The result is a
-recommendation, which may be to do nothing.
-
 ## Linux support
 
 **When:** after testing on Windows is better automated, which would let WSL2 there serve for
@@ -89,4 +94,3 @@ Removing `Arbor.Photino` (2026-12-16) left no Linux host. Two ways back:
   on close, the runtime inlined into a copy of the page) come with it.
 
 Not checked: how well either runs under WSL2.
-

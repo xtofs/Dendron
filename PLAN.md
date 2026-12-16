@@ -437,6 +437,8 @@ Questions:
 
 Initial implementation should remain selector-based.
 
+**Investigated in Phase 8:** see [docs/phase-8.md](docs/phase-8.md).
+
 ### The problem
 
 The compiler sees a selector, an attribute name or a `data-*` key as ordinary text. What can go

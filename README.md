@@ -24,6 +24,9 @@ where both demos' self-tests pass and the basics have been checked by hand
 Phase 7 (real application): a diagram editor, whose self-tests pass on macOS and Windows
 ([findings](docs/phase-7.md)).
 
+Phase 8 (typed APIs): the selector API stays
+([findings and recommendation](docs/phase-8.md)).
+
 ## Run
 
 Needs the .NET 10 SDK or later.
@@ -58,6 +61,7 @@ also takes `-- --measure`, which times drags and re-renders.
 | `src/Shared` | script execution over string messages, compiled into each host |
 | `samples` | Counter/theme demo, SVG chessboard and diagram editor; their HTML and CSS are in each `ui` folder |
 | `samples/Arbor.BatchBenchmark` | Phase 5 measurements |
+| `experiments/typed-api` | Phase 8 prototypes, not part of the solution |
 | `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [batching](docs/batching.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
 
 ## Pages in files
