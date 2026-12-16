@@ -9,10 +9,28 @@ public sealed partial class ArborWindow : IArborWindow
 {
     private readonly PhotinoWindow _window;
 
-    public ArborWindow(string title, int width, int height, string html)
+    /// <summary>Shows a page given as a string.</summary>
+    /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
+    public ArborWindow(string title, int width, int height, string html, bool developerTools = false)
+        : this(title, width, height, developerTools, window => window.LoadRawString(Inject(html)))
+    {
+    }
+
+    /// <summary>Shows a page from a file, which may link to files in its folder.</summary>
+    /// <remarks>
+    /// The folder is copied, and the runtime is added to the page in the copy.
+    /// </remarks>
+    /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
+    public ArborWindow(string title, int width, int height, FileInfo page, bool developerTools = false)
+        : this(title, width, height, developerTools, window => Load(window, page))
+    {
+    }
+
+    private ArborWindow(string title, int width, int height, bool developerTools, Action<PhotinoWindow> load)
     {
         _window = new PhotinoWindow()
             .SetLogVerbosity(0)
+            .SetDevToolsEnabled(developerTools) // Photino's default is on
             .SetTitle(title)
             .SetUseOsDefaultSize(false)
             .SetSize(width, height)
@@ -26,7 +44,7 @@ public sealed partial class ArborWindow : IArborWindow
         });
         Host = host;
         Ui = new Dom(host);
-        _window.LoadRawString(Inject(html));
+        load(_window);
     }
 
     public Dom Ui { get; }
@@ -40,6 +58,13 @@ public sealed partial class ArborWindow : IArborWindow
     /// returns, so do not rely on code placed after it.
     /// </remarks>
     public void Run() => _window.WaitForClose();
+
+    private static void Load(PhotinoWindow window, FileInfo page)
+    {
+        if (!page.Exists) throw new FileNotFoundException("The page was not found.", page.FullName);
+
+        window.Load(new Uri(PageFiles.Copy(page, Inject).FullName));
+    }
 
     private static string Inject(string html)
     {

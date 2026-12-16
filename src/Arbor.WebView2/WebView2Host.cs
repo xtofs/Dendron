@@ -29,11 +29,12 @@ internal sealed class WebView2Host : IWebViewHost
     private readonly ScriptChannel _channel;
     private readonly UiThread _ui;
     private readonly nint _window;
+    private readonly bool _developerTools;
     private CoreWebView2Controller? _controller;
     private CoreWebView2? _webView;
     private bool _closed; // window thread only
 
-    public unsafe WebView2Host(string title, int width, int height)
+    public unsafe WebView2Host(string title, int width, int height, bool developerTools)
     {
         if (_current is not null) throw new InvalidOperationException("Only one window per process is supported.");
 
@@ -52,6 +53,7 @@ internal sealed class WebView2Host : IWebViewHost
         };
         if (RegisterClassExW(in windowClass) == 0) throw LastError("RegisterClassExW");
 
+        _developerTools = developerTools;
         _current = this;
         _window = CreateWindowExW(0, ClassName, title, WS_OVERLAPPEDWINDOW, 0, 0, 0, 0, 0, 0, instance, 0);
         if (_window == 0) throw LastError("CreateWindowExW");
@@ -73,6 +75,12 @@ internal sealed class WebView2Host : IWebViewHost
     public Task<T?> EvaluateScriptAsync<T>(string script) => _channel.EvaluateAsync<T>(script);
 
     public void Load(string html) => _webView!.NavigateToString(html); // limited to 2 MB
+
+    public void Load(FileInfo page)
+    {
+        if (!page.Exists) throw new FileNotFoundException("The page was not found.", page.FullName);
+        _webView!.Navigate(new Uri(page.FullName).AbsoluteUri);
+    }
 
     public void Run()
     {
@@ -133,6 +141,10 @@ internal sealed class WebView2Host : IWebViewHost
 
         // F5 and Ctrl+R would reload the page and lose what C# rendered into it.
         _webView.Settings.AreBrowserAcceleratorKeysEnabled = false;
+
+        _webView.Settings.AreDevToolsEnabled = _developerTools; // WebView2's default is on
+        if (_developerTools)
+            _controller.AcceleratorKeyPressed += (_, e) => Guard(() => OpenDevToolsOnF12(e));
         _webView.ContextMenuRequested += (_, e) => Guard(() => RemoveReload(e.MenuItems));
         _webView.WebMessageReceived += (_, e) => Guard(() => Received(e.TryGetWebMessageAsString()));
         _webView.ProcessFailed += (_, e) =>
@@ -140,6 +152,16 @@ internal sealed class WebView2Host : IWebViewHost
         await _webView.AddScriptToExecuteOnDocumentCreatedAsync(Script);
 
         FitWebView();
+    }
+
+    // F12 went with the other accelerator keys, so it is handled here.
+    private void OpenDevToolsOnF12(CoreWebView2AcceleratorKeyPressedEventArgs e)
+    {
+        const uint f12 = 0x7B;
+        if (e.VirtualKey != f12 || e.KeyEventKind != CoreWebView2KeyEventKind.KeyDown) return;
+
+        e.Handled = true;
+        _ui.Post(() => _webView!.OpenDevToolsWindow());
     }
 
     // As on macOS: a reload would lose everything C# rendered into the page.

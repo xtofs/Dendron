@@ -24,6 +24,7 @@ internal sealed class SelfTest
         try
         {
             await Expect("ready: initial text", "text('#status')", "Connected");
+            await Expect("stylesheet loaded from app.css", "getComputedStyle($('#count')).fontSize", "56px");
             await Expect("enabled=false", "$('#reset').disabled", "true");
 
             await Do("$('#increment').click(); $('#increment').click()");

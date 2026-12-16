@@ -1,0 +1,5 @@
+body { font: 15px system-ui, sans-serif; margin: 24px; background: #fff; color: #222; }
+body.dark { background: #1e1f22; color: #eee; }
+#count { font-size: 56px; margin: 8px 0; }
+button, input[type=text] { font: inherit; padding: 6px 12px; }
+section { margin-top: 20px; }

@@ -13,6 +13,8 @@
 | WebView2 in a Win32 window through P/Invoke | Plain `net10.0`, same shape as the macOS host | Window behaviour (DPI, focus, resize) is ours to get right |
 | `Directory.Build.targets` drops the WebView2 package's WPF and WinForms references | Clean build | An application outside this repository sees MSB3277 warnings unless it does the same |
 | One window per process in the native hosts | Simple callbacks and shutdown | Needs rework for multi-window applications |
-| Runtime inlined into the HTML (Photino only) | No server or files | Applies to the loaded page only; navigating elsewhere loses Arbor |
+| Embedded pages are written to disk and loaded as `file:` | Each host's built-in loading; relative links just work | `fetch` and ES modules are restricted on `file:` pages |
+| One fixed page folder per application, not one per run | No clean-up logic, stable paths | Two different versions of an application running at once share it |
+| Runtime inlined into the HTML (Photino only) | No server | Applies to the loaded page only; navigating elsewhere loses Arbor |
 
 Not addressed, on purpose: batching, typed APIs, state synchronization.

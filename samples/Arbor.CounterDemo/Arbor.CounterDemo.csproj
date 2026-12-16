@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Arbor.Photino\Arbor.Photino.csproj" />
@@ -8,6 +8,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Arbor.WebView2\Arbor.WebView2.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="ui/**" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 
   <PropertyGroup>

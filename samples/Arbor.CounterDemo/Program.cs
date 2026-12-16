@@ -9,7 +9,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        var app = SampleWindow.Create(args, "Arbor Counter", 520, 520, Page.Html);
+        var app = SampleWindow.Create(args, "Arbor Counter", 520, 520, PageFiles.Extract(typeof(Program).Assembly));
         var ui = app.Ui;
         var count = 0;
 

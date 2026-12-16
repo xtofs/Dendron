@@ -48,9 +48,37 @@ with 0 or 1. Don't click in the window while it runs.
 | `src/Arbor.WebView2` | `ArborWindow` on WebView2 in a plain Win32 window |
 | `src/Arbor.Photino` | `ArborWindow` on Photino |
 | `src/Shared` | script execution over string messages, compiled into each host |
-| `samples` | Counter/theme demo and SVG chessboard |
+| `samples` | Counter/theme demo and SVG chessboard; their HTML and CSS are in each `ui` folder |
 | `samples/Arbor.BatchBenchmark` | Phase 5 measurements |
 | `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [batching](docs/batching.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
+
+## Pages in files
+
+Put `index.html`, stylesheets and images in a `ui` folder and embed them:
+
+```xml
+<EmbeddedResource Include="ui/**" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
+```
+
+```csharp
+var app = new ArborWindow("Hello", 500, 300, PageFiles.Extract(typeof(Program).Assembly));
+```
+
+`PageFiles.Extract` writes them to a folder in the user's local application data, so relative
+links work. Edit the files in the project and `dotnet run` picks them up. Keep
+`<meta charset="utf-8">` in the page. A page that fits in a string can still be passed as one.
+
+## Developer tools
+
+Off by default. Turn them on with the last argument of `ArborWindow`, then right-click the page
+and choose Inspect:
+
+```csharp
+var app = new ArborWindow("Hello", 500, 300, page, developerTools: true);
+```
+
+The demos take `-- --devtools`. On Windows F12 opens them too (not yet tried). Reload, from the
+tools or a menu, loses everything C# rendered into the page.
 
 ## Using it
 

@@ -52,6 +52,7 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
 
 ## Not verified
 
+- Developer tools: opening the inspector itself on macOS, and everything about them on Windows.
 - Page reload: not supported. The native hosts remove it from the menu; `location.reload()` from
   script, and Photino's menu, are not guarded.
 - Physical keyboard input, and physical mouse input on macOS: the self-tests dispatch synthetic DOM events (the chess

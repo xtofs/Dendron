@@ -24,7 +24,7 @@ internal sealed class WkHost : IWebViewHost
     private readonly nint _webView;
     private bool _closed; // main thread only
 
-    public WkHost(nint application, string title, int width, int height)
+    public WkHost(nint application, string title, int width, int height, bool developerTools)
     {
         if (_current is not null) throw new InvalidOperationException("Only one window per process is supported.");
 
@@ -35,6 +35,9 @@ internal sealed class WkHost : IWebViewHost
         var target = Send(Send(CreateDelegateClass(), Sel("alloc")), Sel("init"));
 
         var configuration = New("WKWebViewConfiguration");
+        if (developerTools) // adds Inspect Element to the context menu
+            Send(Send(configuration, Sel("preferences")), Sel("setValue:forKey:"),
+                Send(Class("NSNumber"), Sel("numberWithBool:"), 1), ObjC.String("developerExtrasEnabled"));
         var content = Send(configuration, Sel("userContentController"));
         Send(content, Sel("addScriptMessageHandler:name:"), target, ObjC.String("arbor"));
 
@@ -46,6 +49,10 @@ internal sealed class WkHost : IWebViewHost
 
         var frame = new Rect(0, 0, width, height);
         _webView = Send(Send(CreateWebViewClass(), Sel("alloc")), Sel("initWithFrame:configuration:"), frame, configuration);
+
+        // From macOS 13.3, Safari's Web Inspector may only attach to views that allow it.
+        if (developerTools && OperatingSystem.IsMacOSVersionAtLeast(13, 3))
+            Send(_webView, Sel("setInspectable:"), 1);
 
         const nint titled = 1, closable = 2, miniaturizable = 4, resizable = 8, buffered = 2;
         _window = Send(Send(Class("NSWindow"), Sel("alloc")), Sel("initWithContentRect:styleMask:backing:defer:"),
@@ -67,6 +74,15 @@ internal sealed class WkHost : IWebViewHost
 
     public void Load(string html) =>
         Send(_webView, Sel("loadHTMLString:baseURL:"), ObjC.String(html), 0);
+
+    public void Load(FileInfo page)
+    {
+        if (!page.Exists) throw new FileNotFoundException("The page was not found.", page.FullName);
+
+        static nint FileUrl(string path) => Send(Class("NSURL"), Sel("fileURLWithPath:"), ObjC.String(path));
+        Send(_webView, Sel("loadFileURL:allowingReadAccessToURL:"),
+            FileUrl(page.FullName), FileUrl(page.DirectoryName!));
+    }
 
     public void Show()
     {

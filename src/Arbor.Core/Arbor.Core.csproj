@@ -10,4 +10,8 @@
     <EmbeddedResource Include="arbor.js" LogicalName="arbor.js" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Arbor.Photino" />
+  </ItemGroup>
+
 </Project>

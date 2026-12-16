@@ -11,7 +11,21 @@ public sealed class ArborWindow : IArborWindow
     private readonly WkHost _host;
     private readonly nint _application;
 
-    public ArborWindow(string title, int width, int height, string html)
+    /// <summary>Shows a page given as a string.</summary>
+    /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
+    public ArborWindow(string title, int width, int height, string html, bool developerTools = false)
+        : this(title, width, height, developerTools, host => host.Load(html))
+    {
+    }
+
+    /// <summary>Shows a page from a file, which may link to files in its folder.</summary>
+    /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
+    public ArborWindow(string title, int width, int height, FileInfo page, bool developerTools = false)
+        : this(title, width, height, developerTools, host => host.Load(page))
+    {
+    }
+
+    private ArborWindow(string title, int width, int height, bool developerTools, Action<WkHost> load)
     {
         if (!OperatingSystem.IsMacOS()) { throw new PlatformNotSupportedException("Arbor.WkWebView runs on macOS only."); }
 
@@ -23,9 +37,9 @@ public sealed class ArborWindow : IArborWindow
         Send(_application, Sel("setActivationPolicy:"), 0); // a regular app, with a Dock icon
         Send(_application, Sel("setMainMenu:"), Menu.Create(title));
 
-        _host = new WkHost(_application, title, width, height);
+        _host = new WkHost(_application, title, width, height, developerTools);
         Ui = new Dom(_host);
-        _host.Load(html);
+        load(_host);
         objc_autoreleasePoolPop(pool);
     }
 

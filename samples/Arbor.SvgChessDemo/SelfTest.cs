@@ -28,6 +28,8 @@ internal sealed class SelfTest
             await Expect("a click on a piece reaches its square",
                 "(r => document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).id)($('#e2').getBoundingClientRect())", "e2");
 
+            await Expect("stylesheet loaded from app.css", "getComputedStyle($('#e2')).fill", "rgb(240, 217, 181)");
+
             await Click("e2");
             await Expect("selection class", "$('#e2').classList.contains('selected') + ',' + count('.selected')", "true,2");
             await Expect("selected fill", "getComputedStyle($('#e2')).fill", "rgb(246, 246, 105)");

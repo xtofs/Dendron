@@ -84,3 +84,34 @@ Ctrl+C and Ctrl+V work, and no context menu appeared on right-click.
 
 Not yet reported: sharpness on a scaled display, minimizing and restoring, and ending the process
 with the close button and Alt+F4.
+
+## Developer tools
+
+`ArborWindow` takes `developerTools`, off by default. Checked on macOS 26.6 by reading the
+settings and the items of a simulated right-click:
+
+| Host | When on | Context menu off / on |
+| --- | --- | --- |
+| WKWebView | `developerExtrasEnabled` preference and, from macOS 13.3, `setInspectable:` | empty / Inspect Element |
+| Photino | `SetDevToolsEnabled` (Photino's own default is on) | Reload / Reload, Inspect Element |
+| WebView2 | `AreDevToolsEnabled`; F12 calls `OpenDevToolsWindow` | not yet run |
+
+- `developerExtrasEnabled` is not a documented WebKit API; it is set by key.
+- Photino still offers Reload, which loses what C# rendered.
+- `arbor.js` ends with `//# sourceURL=arbor.js`. WKWebView stack traces do not use it for
+  injected scripts (they say `user-script:1`). Whether the inspector's source list does is
+  unchecked.
+- Windows: why the hand check saw no context menu is still unknown, hence F12.
+
+## Loading a page from files
+
+Each `ArborWindow` also takes a `FileInfo`, so `IWebViewHost` did not change.
+
+| Host | Loaded with |
+| --- | --- |
+| WKWebView | `loadFileURL:allowingReadAccessToURL:`, limited to the page's folder |
+| WebView2 | `Navigate` to the `file:` URL (not yet run on Windows) |
+| Photino | the folder is copied, the runtime added to the copy, then `Load` |
+
+A virtual host name on WebView2 would give the page a normal web origin. It was not used, so
+that pages behave the same on both systems.
