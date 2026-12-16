@@ -1,6 +1,10 @@
-# Phase 5: batching
+# Batching
 
-## Recommendation
+**Added 2026-12-16** as `ui.Batch()`, after Phase 7 showed half-updated frames while dragging on
+WebView2 ([findings](phase-7.md)). The design is below. The Phase 5 recommendation and
+measurements that follow are kept as they were.
+
+## Phase 5 recommendation
 
 **Do not add batching to Arbor yet.** At the size of the demos it makes no measurable
 difference. If Phase 7 shows a need, add the explicit form described below.
@@ -60,7 +64,7 @@ scripts are queued and the caller does not wait for the UI thread. Unbatched upd
 never split across frames. The case for batching is weaker on this host. The tables above
 were measured on Photino (`--photino`).
 
-## Proposed design, if needed
+## Design
 
 ```csharp
 using (ui.Batch())
@@ -70,7 +74,7 @@ using (ui.Batch())
 } // sent here, as one script
 ```
 
-| Question (PLAN.md, open question 2) | Proposal |
+| Question (PLAN.md, open question 2) | Answer |
 | --- | --- |
 | Explicit or automatic? | Explicit. It is the only form that says what belongs together. |
 | Flush every frame? | No. |
@@ -78,17 +82,19 @@ using (ui.Batch())
 | Async API? | No. Setters and `Dispose` stay synchronous. |
 | Failures? | Each command still fails on its own and reports a `DomError`. No rollback. |
 
-Rules it would need:
+Rules:
 
 - The batch belongs to the current async flow (`AsyncLocal`), so commands from other threads
   are not captured.
 - Nested batches join the outermost one.
 - A read inside a batch sends the queued commands first.
+- `listen` and `unlisten` are not held: they change nothing that can be seen.
+- Commands from a task that outlives the batch it was started in are sent at once.
 - Leaving the block by exception still sends what was queued.
 - `await` inside a batch delays everything queued before it; avoid it.
-- Protocol: `arbor.apply` would also accept an array, which is a version 2 change.
+- Protocol: `arbor.apply` also accepts an array (version 3).
 
-A later option is to batch each event handler automatically, since `Dom` knows where a handler
+A later option, not built, is to batch each event handler automatically, since `Dom` knows where a handler
 starts and ends. It changes when updates appear in long-running handlers (progress text would
 not show until the end), so it needs real use cases first.
 

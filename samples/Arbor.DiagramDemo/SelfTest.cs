@@ -86,6 +86,17 @@ internal sealed class SelfTest
             lock (_errors) errors = string.Join("; ", _errors);
             Check("no errors", errors, "");
 
+            // In the page: a command that fails in a batch does not stop the ones after it.
+            using (_app.Ui.Batch())
+            {
+                _app.Ui["#hint"].Text = "before";
+                _app.Ui["#no-such-element"].Text = "x";
+                _app.Ui["#hint"].AddClass("after");
+            }
+            await Expect("a failing command spares the rest of its batch", "[$('#hint').textContent, $('#hint').className]", "before,after");
+            lock (_errors) errors = string.Join("; ", _errors);
+            Check("and is reported", errors, "NoMatch [text '#no-such-element']: No element matches '#no-such-element'");
+
             Console.WriteLine(_failures == 0 ? "PASS" : $"FAIL ({_failures})");
             Environment.ExitCode = _failures == 0 ? 0 : 1;
         }

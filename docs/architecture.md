@@ -11,8 +11,8 @@ Application
 Events travel back: document listener → `window.arborHost.post` → `IWebViewHost.MessageReceived`
 → `Dom` queue → handler.
 
-PLAN.md shows a command queue in this path. There is none yet: batching is Phase 5. The only
-buffering is for commands issued before the page is ready.
+PLAN.md shows a command queue in this path. Commands are queued only inside `ui.Batch()`
+([batching](batching.md)) and before the page is ready.
 
 ## Responsibilities
 

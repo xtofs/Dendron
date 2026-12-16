@@ -14,14 +14,14 @@ app.Run(); // call from an [STAThread] Main
 
 ## Status
 
-Roadmap phases 0–5 (see [PLAN.md](PLAN.md)) are done. Phase 5 measured batching and deferred it
-([details](docs/batching.md)).
+Roadmap phases 0–5 (see [PLAN.md](PLAN.md)) are done. Phase 5 measured batching and deferred it;
+it was added in Phase 7 ([details](docs/batching.md)).
 
 Phase 6 (native hosts): `Arbor.WkWebView` works on macOS and `Arbor.WebView2` on Windows,
 where both demos' self-tests pass and the basics have been checked by hand
 ([details](docs/host-investigation.md)).
 
-Phase 7 (real application): a diagram editor, checked on macOS only so far
+Phase 7 (real application): a diagram editor, whose self-tests pass on macOS and Windows
 ([findings](docs/phase-7.md)).
 
 ## Run
@@ -91,6 +91,8 @@ tools or a menu, loses everything C# rendered into the page.
 ## Using it
 
 - `ui["selector"]` acts on the **first** match of a CSS selector.
+- `using (ui.Batch()) { ... }` sends several commands together, so that no frame shows only some
+  of them.
 - `Text`, `Html`, `Value`, `Hidden`, `Enabled` are write-only. `GetAttributeAsync` reads an attribute
   (only after `Ready`).
 - `OnClick`, `OnInput`, `OnChange`, `OnKeyDown`, `OnKeyUp`, or `On(type, handler)`.

@@ -48,9 +48,9 @@ editor, plus a page and stylesheet. No JavaScript in the application.
 
 ### Verdict
 
-The current design is enough for this editor, with two small additions. Its weak points are
-that markup and updates are written twice, and that selector strings can be wrong without
-saying so.
+The design carries this editor, with three additions. On Windows, updates made of several
+commands could be seen half applied, so explicit batching was added. The weak points are that markup and updates are written twice, and that selector strings can be wrong
+without saying so.
 
 ### Framework changes
 
@@ -58,6 +58,7 @@ saying so.
 | --- | --- |
 | `DomEvent.ClientX`, `ClientY` | A drag needs the pointer's position |
 | `DomElement.Value` (command `value`, protocol 2) | The panel must replace what a user has typed |
+| `ui.Batch()` (protocol 3) | Updates of several commands were half drawn |
 
 ### Strengths
 
@@ -80,24 +81,31 @@ saying so.
 
 ### Answers
 
-Timings are from `--measure` (Release, macOS 26.6 arm64, three runs, both hosts). Events are
-synthetic, so they cover page → C# → page, not input hardware or painting. The page's clock
-counts whole milliseconds.
+Timings are from `--measure`: macOS 26.6 arm64 (Release, three runs, both hosts) and Windows
+with WebView2 (one run, 2026-12-16, a Debug build). Events are synthetic, so they cover
+page → C# → page, not input hardware or painting. The page's clock counts whole milliseconds.
 
-**Can C# drive a drag?** Yes. Median 0–1 ms from pointer move to moved shape, 95th percentile
-at most 2 ms, including with 1000 shapes on the canvas (worst single move 21 ms). Moves sent
-every 8 ms did not queue up. No combining of moves, and no dragging in the page, is needed.
+**Can C# drive a drag?** Yes.
+
+| Pointer move to moved shape | macOS | Windows |
+| --- | --- | --- |
+| Median | 0–1 ms | 1–2 ms |
+| 95th percentile | at most 2 ms | at most 7 ms |
+| Worst single move | 21 ms | 24 ms |
+
+This holds with 1000 shapes on the canvas, and moves sent every 8 ms did not queue up. No
+combining of moves, and no dragging in the page, is needed.
 
 **Is `Html` enough for adding and removing shapes?** Yes at the sizes a person draws.
 
-| Shapes | Add one (median / worst) |
-| --- | --- |
-| 50 | 5 ms / 7 ms |
-| 200 | 11 ms / 15 ms |
-| 1000 | 17 ms / 35 ms |
+| Add one shape to (median / worst) | macOS | Windows |
+| --- | --- | --- |
+| 50 | 5 / 7 ms | 7 / 9 ms |
+| 200 | 11 / 15 ms | 15 / 18 ms |
+| 1000 | 17 / 35 ms | 56 / 71 ms |
 
-At 1000 it can drop a frame or two. Selection survives because it is rendered from the model;
-the inputs are outside what gets replaced.
+At 1000 shapes Windows takes three or four frames, which would be felt. Selection survives
+because it is rendered from the model; the inputs are outside what gets replaced.
 
 **Do plain commands keep canvas and panel in step?** Yes here. One model change updates two
 views in four places (drag, selection, add, delete), and label, position, size and colour are
@@ -110,13 +118,22 @@ selector was wrong without any error: `body:not(:has(input:focus))`, meant to sk
 into inputs, never matches `:focus` while the window is unfocused. Only the Photino self-test
 showed it. Selectors that depend on page state are the risk, more than typos.
 
-**Does batching need to come back?** Not on this evidence, but it is now visible. A move sends
-3 commands plus one per link, and selecting sends about 12. With one link no frame was ever
-half updated. With 20 links on the dragged shape, Photino showed 4 to 7 of about 174 frames
-with links behind the shape; WKWebView showed none. The criterion above ("can be seen") is met
-only in that extreme case, for one frame at a time.
+**Does batching need to come back?** Yes, because of Windows. Without it a move sent 3 commands
+plus one per link, each its own script, and selecting sent about 12. Frames in which canvas, links and
+panel disagreed, while dragging:
+
+| Links on the dragged shape | WKWebView | Photino (macOS) | WebView2 |
+| --- | --- | --- | --- |
+| 1 | none | none | 15 of 196 (8%) |
+| 20 | none | 4–7 of 174 | 23 of 197 (12%) |
+
+The criterion above ("can be seen") is met in ordinary use on WebView2. Each instance lasts one
+frame, and the check does not say whether the links or only the panel lagged.
+
+With `ui.Batch()` around the editor's updates ([batching.md](batching.md)), three runs on
+macOS showed no such frame on either host. WebView2 has not been measured since.
 
 ### Not checked
 
 A real mouse drag, the Delete key and the colour picker by hand; whether pressing the canvas
-takes focus from an input; anything on Windows.
+takes focus from an input; a Release build on Windows.

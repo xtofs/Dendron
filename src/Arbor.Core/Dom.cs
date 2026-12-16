@@ -16,7 +16,8 @@ public sealed class Dom : IDom
     private readonly Channel<string> _inbox = Channel.CreateUnbounded<string>();
     private readonly Lock _gate = new();
     private readonly Dictionary<(string Type, string Selector), List<(Delegate Key, Func<DomEvent, Task> Run)>> _handlers = [];
-    private List<Command>? _beforeReady = []; // null once the page is ready
+    private List<Command[]>? _beforeReady = []; // null once the page is ready; one array per script
+    private readonly AsyncLocal<PendingBatch?> _batch = new();
 
     public Dom(IWebViewHost host)
     {
@@ -35,15 +36,41 @@ public sealed class Dom : IDom
 
     public DomElement Query(string selector) => this[selector];
 
+    /// <inheritdoc/>
+    public IDisposable Batch()
+    {
+        // Not async, so that the value is seen by the caller. A disposed batch may still be
+        // seen by tasks that were started inside it.
+        if (_batch.Value is { Open: true }) return new Nested();
+        return _batch.Value = new PendingBatch(this);
+    }
+
     internal void Send(Command command)
     {
         lock (_gate)
         {
-            if (_beforeReady is null)
-                Execute(command);
+            if (_batch.Value is { Open: true } batch)
+                batch.Commands.Add(command);
             else
-                _beforeReady.Add(command);
+                Dispatch([command]);
         }
+    }
+
+    // Under _gate. Sends what the batch holds and leaves it empty.
+    private void Flush(PendingBatch batch)
+    {
+        if (batch.Commands.Count == 0) return;
+        Dispatch([.. batch.Commands]);
+        batch.Commands.Clear();
+    }
+
+    // Under _gate.
+    private void Dispatch(Command[] commands)
+    {
+        if (_beforeReady is null)
+            Execute(commands);
+        else
+            _beforeReady.Add(commands);
     }
 
     internal async Task<string?> GetAttributeAsync(string selector, string name)
@@ -52,6 +79,9 @@ public sealed class Dom : IDom
         {
             if (_beforeReady is not null)
                 throw new InvalidOperationException("The page cannot be read before Ready.");
+
+            // A read sees the commands sent before it.
+            if (_batch.Value is { Open: true } batch) Flush(batch);
         }
 
         var result = await _host.EvaluateScriptAsync<ReadResult>(Protocol.ReadAttribute(selector, name))
@@ -69,7 +99,7 @@ public sealed class Dom : IDom
             if (!_handlers.TryGetValue((type, selector), out var list))
             {
                 _handlers[(type, selector)] = list = [];
-                if (_beforeReady is null) Execute(new Listen(selector, type));
+                if (_beforeReady is null) Execute([new Listen(selector, type)]); // never batched: nothing to see
             }
             list.Add((key, run));
         }
@@ -86,19 +116,21 @@ public sealed class Dom : IDom
             if (list.Count > 0) return;
 
             _handlers.Remove((type, selector));
-            if (_beforeReady is null) Execute(new Unlisten(selector, type));
+            if (_beforeReady is null) Execute([new Unlisten(selector, type)]);
         }
     }
 
     // Fire and forget: property setters cannot await. Page-side failures come back as messages.
-    private void Execute(Command command)
+    private void Execute(Command[] commands)
     {
         void Failed(Exception ex) =>
-            Report(new(DomErrorCode.Host, ex.Message, command.Op, command.Selector, ex));
+            Report(commands is [var only]
+                ? new(DomErrorCode.Host, ex.Message, only.Op, only.Selector, ex)
+                : new(DomErrorCode.Host, ex.Message, "batch", Exception: ex));
 
         try
         {
-            _host.ExecuteScriptAsync(Protocol.Apply(command)).ContinueWith(
+            _host.ExecuteScriptAsync(Protocol.Apply(commands)).ContinueWith(
                 t => Failed(t.Exception!.GetBaseException()),
                 TaskContinuationOptions.OnlyOnFaulted);
         }
@@ -186,10 +218,10 @@ public sealed class Dom : IDom
 
             // Also covers a reloaded page, which has lost its listeners.
             foreach (var (type, selector) in _handlers.Keys)
-                Execute(new Listen(selector, type));
+                Execute([new Listen(selector, type)]);
 
-            foreach (var command in held)
-                Execute(command);
+            foreach (var commands in held)
+                Execute(commands);
         }
 
         foreach (var handler in Ready?.GetInvocationList() ?? [])
@@ -203,5 +235,27 @@ public sealed class Dom : IDom
                 Report(new(DomErrorCode.HandlerFailed, ex.Message, "ready", Exception: ex));
             }
         }
+    }
+
+    private sealed class PendingBatch(Dom dom) : IDisposable
+    {
+        public List<Command> Commands { get; } = [];
+        public bool Open { get; private set; } = true;
+
+        public void Dispose()
+        {
+            lock (dom._gate)
+            {
+                if (!Open) return;
+                Open = false;
+                dom.Flush(this);
+            }
+        }
+    }
+
+    // The outermost batch sends.
+    private sealed class Nested : IDisposable
+    {
+        public void Dispose() { }
     }
 }

@@ -1,4 +1,4 @@
-# Arbor protocol, version 2
+# Arbor protocol, version 3
 
 The messages between `Arbor.Core` and `arbor.js`. It is internal: applications use the C# API.
 The C# types are in `src/Arbor.Core/Protocol.cs`.
@@ -13,8 +13,9 @@ A host must provide:
 
 ## Version
 
-`Protocol.Version` in C# and `PROTOCOL` in `arbor.js` are both `2`.
-Version 2 added the `value` command, and `clientX` and `clientY` on events. The page sends its number in
+`Protocol.Version` in C# and `PROTOCOL` in `arbor.js` are both `3`.
+Version 2 added the `value` command, and `clientX` and `clientY` on events. Version 3 let
+`arbor.apply` take an array. The page sends its number in
 `ready`. On a mismatch the library reports a `Protocol` error and sends nothing.
 
 Bump both for any change the other side would get wrong, including a new `op` or message type.
@@ -22,7 +23,8 @@ Receivers ignore unknown fields, so adding an optional field needs no bump.
 
 ## C# → page
 
-A command is one script, `arbor.apply(<command>)`.
+A script is `arbor.apply(<command>)`, or `arbor.apply([<command>, ...])` for a batch. An array
+is applied in order in one task, so no frame is drawn part way; each command fails on its own.
 
 | `op` | Fields besides `selector` | Effect on the first match |
 | --- | --- | --- |
@@ -55,7 +57,7 @@ need not agree on how script exceptions surface.
 `type` must be the first property.
 
 ```json
-{"type":"ready","version":2}
+{"type":"ready","version":3}
 {"type":"error","code":"noMatch","message":"No element matches '#x'","op":"text","selector":"#x"}
 {"type":"event","event":{"type":"click","selector":".square","id":"e2","value":null,
  "checked":null,"key":null,"clientX":212,"clientY":540,"data":{"square":"52"},
@@ -95,4 +97,4 @@ need not agree on how script exceptions surface.
 
 ## Batching
 
-Not in the protocol. See [batching.md](batching.md) for the measurements and the proposed change.
+Only on request, with `ui.Batch()`: see [batching.md](batching.md).

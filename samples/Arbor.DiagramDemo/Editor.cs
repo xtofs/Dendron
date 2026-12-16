@@ -73,6 +73,7 @@ internal sealed class Editor
 
     private void RenderAll()
     {
+        using var batch = ui.Batch();
         ui["#links"].Html = Render.Links(Diagram);
         ui["#shapes"].Html = Render.Shapes(Diagram, _selected);
         ShowSelection();
@@ -100,6 +101,7 @@ internal sealed class Editor
     {
         if (_drag is not { } drag) return;
 
+        using var batch = ui.Batch(); // shape, links and panel change in the same frame
         drag.Shape.X = drag.ShapeX + (e.ClientX ?? 0) - drag.PointerX;
         drag.Shape.Y = drag.ShapeY + (e.ClientY ?? 0) - drag.PointerY;
         Place(drag.Shape);
@@ -131,6 +133,7 @@ internal sealed class Editor
     {
         if (shape == _selected) return;
 
+        using var batch = ui.Batch();
         if (_selected is { } previous) ui[$"#shape{previous.Id}"].RemoveClass("selected");
         _selected = shape;
         if (shape is not null) ui[$"#shape{shape.Id}"].AddClass("selected");
@@ -185,6 +188,7 @@ internal sealed class Editor
 
         Edit(s =>
         {
+            using var batch = ui.Batch();
             set(s, value);
             Resize(s);
             Place(s);

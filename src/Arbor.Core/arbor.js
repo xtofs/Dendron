@@ -1,7 +1,7 @@
 // Arbor runtime: resolves selectors, executes commands, forwards events.
 // Host-neutral: the host defines window.arborHost.post(string).
 (() => {
-  const PROTOCOL = 2; // must match Protocol.Version
+  const PROTOCOL = 3; // must match Protocol.Version
   const listeners = new Map(); // event type -> Set of selectors
 
   const post = message => window.arborHost.post(JSON.stringify(message));
@@ -74,14 +74,21 @@
     }
   }
 
+  // Each command fails on its own; the rest of a batch is still applied.
+  function run(command) {
+    try {
+      if (!Object.hasOwn(ops, command.op)) throw fail('commandFailed', 'Unknown command');
+      ops[command.op](command);
+    } catch (error) {
+      post({ type: 'error', ...describe(error), op: command.op, selector: command.selector });
+    }
+  }
+
   window.arbor = {
-    apply(command) {
-      try {
-        if (!Object.hasOwn(ops, command.op)) throw fail('commandFailed', 'Unknown command');
-        ops[command.op](command);
-      } catch (error) {
-        post({ type: 'error', ...describe(error), op: command.op, selector: command.selector });
-      }
+    // One command, or a batch of them in one task, so no frame is drawn in between.
+    apply(commands) {
+      if (Array.isArray(commands)) commands.forEach(run);
+      else run(commands);
     },
     // Reads report failure in their result, so every host behaves the same.
     getAttribute(selector, name) {

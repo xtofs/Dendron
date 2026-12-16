@@ -17,4 +17,7 @@
 | One fixed page folder per application, not one per run | No clean-up logic, stable paths | Two different versions of an application running at once share it |
 | Runtime inlined into the HTML (Photino only) | No server | Applies to the loaded page only; navigating elsewhere loses Arbor |
 
-Not addressed, on purpose: batching, typed APIs, state synchronization.
+Batching is explicit only: updates of several commands outside `ui.Batch()` can be drawn half
+applied ([batching](batching.md)).
+
+Not addressed, on purpose: typed APIs, state synchronization.

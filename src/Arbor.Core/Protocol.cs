@@ -7,12 +7,15 @@ namespace Arbor;
 internal static class Protocol
 {
     /// <summary>Must match PROTOCOL in arbor.js.</summary>
-    public const int Version = 2;
+    public const int Version = 3;
 
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public static string Apply(Command command) =>
-        $"arbor.apply({JsonSerializer.Serialize(command, Json)})";
+    /// <summary>One command as an object, several as an array applied without a frame between.</summary>
+    public static string Apply(Command[] commands) =>
+        commands is [var only]
+            ? $"arbor.apply({JsonSerializer.Serialize(only, Json)})"
+            : $"arbor.apply({JsonSerializer.Serialize(commands, Json)})";
 
     public static string ReadAttribute(string selector, string name) =>
         $"arbor.getAttribute({JsonSerializer.Serialize(selector, Json)}, {JsonSerializer.Serialize(name, Json)})";
