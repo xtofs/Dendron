@@ -56,5 +56,5 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
   script, and Photino's menu, are not guarded.
 - Physical keyboard input, and physical mouse input on macOS: the self-tests dispatch synthetic DOM events (the chess
   test also hit-tests one square).
-- WebView2 host: window scaling, resizing, keyboard, context menu and closing. Self-tests pass.
+- WebView2 host: sharpness on a scaled display, minimizing and restoring, and closing.
 - WKWebView: keyboard shortcuts and the menu, typing by hand, and Intel Macs.

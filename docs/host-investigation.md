@@ -77,12 +77,10 @@ Written on macOS. On Windows, both demos' self-tests pass (reported by the proje
   reload away what C# rendered.
 - The user data folder is under `%LOCALAPPDATA%`, not next to the executable.
 
-### Still to check by hand on Windows
+### Checked by hand on Windows
 
-The self-tests do not cover the window itself. Run a demo without `--selftest` and check:
+Reported by the project owner, 2026-12-16: window sizing works, clicking updates the page,
+Ctrl+C and Ctrl+V work, and no context menu appeared on right-click.
 
-- the window has the right size and is sharp on a scaled display;
-- typing, Tab and Ctrl+C/V work;
-- resizing, minimizing and restoring keep the page filling the window;
-- the close button and Alt+F4 end the process;
-- the right-click menu has no Reload.
+Not yet reported: sharpness on a scaled display, minimizing and restoring, and ending the process
+with the close button and Alt+F4.

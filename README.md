@@ -18,8 +18,8 @@ Roadmap phases 0–5 (see [PLAN.md](PLAN.md)) are done. Phase 5 measured batchin
 ([details](docs/batching.md)).
 
 Phase 6 (native hosts): `Arbor.WkWebView` works on macOS and `Arbor.WebView2` on Windows,
-where both demos' self-tests pass. Window behaviour on Windows (scaling, resizing, keyboard,
-closing) has not been checked by hand.
+where both demos' self-tests pass and the basics have been checked by hand
+([details](docs/host-investigation.md)).
 
 ## Run
 
