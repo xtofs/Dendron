@@ -45,6 +45,10 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
 
 - Both self-tests pass, and real mouse clicks work in the chess demo.
 - First impression: the initial render feels slower than on macOS. Not measured, cause unknown.
+  That was on Photino.
+- 2026-12-16: both self-tests pass on `Arbor.WebView2`.
+- Photino prints a `SetLogVerbosity` line at startup, which showed that an earlier run had used
+  the old host. The self-tests now print the host's name first.
 
 ## Not verified
 
@@ -52,5 +56,5 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
   script, and Photino's menu, are not guarded.
 - Physical keyboard input, and physical mouse input on macOS: the self-tests dispatch synthetic DOM events (the chess
   test also hit-tests one square).
-- WebView2 host: compiles, never run.
+- WebView2 host: window scaling, resizing, keyboard, context menu and closing. Self-tests pass.
 - WKWebView: keyboard shortcuts and the menu, typing by hand, and Intel Macs.

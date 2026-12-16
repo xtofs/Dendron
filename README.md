@@ -17,9 +17,9 @@ app.Run(); // call from an [STAThread] Main
 Roadmap phases 0–5 (see [PLAN.md](PLAN.md)) are done. Phase 5 measured batching and deferred it
 ([details](docs/batching.md)).
 
-Phase 6 (native hosts): `Arbor.WkWebView` works on macOS. `Arbor.WebView2` is written and
-compiles, but **has never been run on Windows**. The last Windows run was on Photino with the
-Phase 4 code, where both demos' self-tests passed.
+Phase 6 (native hosts): `Arbor.WkWebView` works on macOS and `Arbor.WebView2` on Windows,
+where both demos' self-tests pass. Window behaviour on Windows (scaling, resizing, keyboard,
+closing) has not been checked by hand.
 
 ## Run
 

@@ -6,8 +6,7 @@
 Arbor.Core has no Photino reference, so targeting native WebViews looks feasible.
 
 **Update, Phase 6:** `Arbor.WkWebView` is built and needed no change to `IWebViewHost`
-`Arbor.WebView2` is written and needed no change either, but has not been run (see the end of
-this page).
+`Arbor.WebView2` needed no change either (see the end of this page).
 
 ## What Photino showed
 
@@ -64,8 +63,8 @@ as planned because native WebViews offer script execution directly.
 
 ## Phase 6: the WebView2 host
 
-Written on macOS. It compiles and its injected script was checked in Node against a fake
-`window.chrome.webview`; **none of the C# has run on Windows**.
+Written on macOS. On Windows, both demos' self-tests pass (reported by the project owner,
+2026-12-16).
 
 - Plain `net10.0` with a Win32 window through P/Invoke. No WinForms, WPF or `net10.0-windows`,
   so the shared samples reference it on every OS.
@@ -78,10 +77,12 @@ Written on macOS. It compiles and its injected script was checked in Node agains
   reload away what C# rendered.
 - The user data folder is under `%LOCALAPPDATA%`, not next to the executable.
 
-### To verify on Windows
+### Still to check by hand on Windows
 
-1. `dotnet run --project samples/Arbor.CounterDemo -- --selftest`
-2. `dotnet run --project samples/Arbor.SvgChessDemo -- --selftest`
-3. By hand: the window has the right size and is sharp on a scaled display; typing, Tab and
-   Ctrl+C/V work; resizing, minimizing and restoring keep the page filling the window; the close
-   button and Alt+F4 end the process; the right-click menu has no Reload.
+The self-tests do not cover the window itself. Run a demo without `--selftest` and check:
+
+- the window has the right size and is sharp on a scaled display;
+- typing, Tab and Ctrl+C/V work;
+- resizing, minimizing and restoring keep the page filling the window;
+- the close button and Alt+F4 end the process;
+- the right-click menu has no Reload.
