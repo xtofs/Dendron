@@ -2,7 +2,8 @@
 
 **Added 2026-12-16** as `ui.Batch()`, after Phase 7 showed half-updated frames while dragging on
 WebView2 ([findings](phase-7.md)). The design is below. The Phase 5 recommendation and
-measurements that follow are kept as they were.
+measurements that follow are kept as they were. The Photino host was removed on 2026-12-16; the
+benchmark now runs on the native hosts.
 
 ## Phase 5 recommendation
 

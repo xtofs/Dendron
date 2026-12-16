@@ -63,7 +63,6 @@ internal sealed class SelfTest
             Console.WriteLine($"FAIL {ex}");
             Environment.ExitCode = 1;
         }
-        // Not closing the window: Photino on macOS would then end the process with exit code 0.
         Environment.Exit(Environment.ExitCode);
     }
 

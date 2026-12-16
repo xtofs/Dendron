@@ -8,6 +8,9 @@ Arbor.Core has no Photino reference, so targeting native WebViews looks feasible
 **Update, Phase 6:** `Arbor.WkWebView` is built and needed no change to `IWebViewHost`
 `Arbor.WebView2` needed no change either (see the end of this page).
 
+**Update, 2026-12-16:** `Arbor.Photino` was removed once both native hosts were proven. What
+this page says about Photino is history.
+
 ## What Photino showed
 
 Photino has `SendWebMessage` and a message-received callback, and no script execution or
@@ -93,11 +96,9 @@ settings and the items of a simulated right-click:
 | Host | When on | Context menu off / on |
 | --- | --- | --- |
 | WKWebView | `developerExtrasEnabled` preference and, from macOS 13.3, `setInspectable:` | empty / Inspect Element |
-| Photino | `SetDevToolsEnabled` (Photino's own default is on) | Reload / Reload, Inspect Element |
 | WebView2 | `AreDevToolsEnabled`; F12 calls `OpenDevToolsWindow` | not yet run |
 
 - `developerExtrasEnabled` is not a documented WebKit API; it is set by key.
-- Photino still offers Reload, which loses what C# rendered.
 - `arbor.js` ends with `//# sourceURL=arbor.js`. WKWebView stack traces do not use it for
   injected scripts (they say `user-script:1`). Whether the inspector's source list does is
   unchecked.
@@ -111,7 +112,6 @@ Each `ArborWindow` also takes a `FileInfo`, so `IWebViewHost` did not change.
 | --- | --- |
 | WKWebView | `loadFileURL:allowingReadAccessToURL:`, limited to the page's folder |
 | WebView2 | `Navigate` to the `file:` URL (both self-tests pass, 2026-12-16) |
-| Photino | the folder is copied, the runtime added to the copy, then `Load` |
 
 A virtual host name on WebView2 would give the page a normal web origin. It was not used, so
 that pages behave the same on both systems.

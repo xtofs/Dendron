@@ -981,6 +981,10 @@ Arbor.Photino
 
 Photino should be retained only if it continues to provide unique value after the native host architecture has been proven.
 
+**Decided 2026-12-16:** the native hosts are proven and `Arbor.Photino` was removed. It was the
+only route to Linux, which is put off (see [TODO.md](TODO.md)). Mentions of Photino elsewhere in
+this plan record how the project got here.
+
 ---
 
 # Success Criteria

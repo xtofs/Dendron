@@ -43,6 +43,8 @@ Found by reading the code; the editor cannot be built without closing both.
 
 ## Result
 
+The Photino host was removed on 2026-12-16, after these results were recorded.
+
 Built 2026-12-16: `samples/Arbor.DiagramDemo`, about 320 lines of C# for the model, markup and
 editor, plus a page and stylesheet. No JavaScript in the application.
 

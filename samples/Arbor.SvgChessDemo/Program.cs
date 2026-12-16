@@ -11,6 +11,6 @@ internal static class Program
         _ = new ChessApp(app.Ui);
 
         if (args.Contains("--selftest")) _ = new SelfTest(app);
-        app.Run(); // with Photino on macOS, the process ends inside this call
+        app.Run();
     }
 }

@@ -87,7 +87,7 @@ need not agree on how script exceptions surface.
 - Reflection-based. Trimmed or AOT publishing is untested; moving to a source-generated
   `JsonSerializerContext` would be the fix and does not change the wire format.
 
-## Host framing (both hosts, not part of the protocol)
+## Host framing (both native hosts, not part of the protocol)
 
 | Direction | Frame |
 | --- | --- |

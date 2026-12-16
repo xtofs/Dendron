@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Text;
 
 namespace Arbor;
 
@@ -40,18 +39,6 @@ public static class PageFiles
 
         var root = Mirror(files, assembly.GetName().Name!, folder);
         return new FileInfo(Path.Combine(root, page));
-    }
-
-    /// <summary>Copies the page's folder, for a host that has to change the page before loading it.</summary>
-    internal static FileInfo Copy(FileInfo page, Func<string, string> change)
-    {
-        var source = page.Directory!.FullName;
-        var files = Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories)
-            .ToDictionary(file => Path.GetRelativePath(source, file), File.ReadAllBytes);
-        files[page.Name] = Encoding.UTF8.GetBytes(change(File.ReadAllText(page.FullName)));
-
-        var app = Assembly.GetEntryAssembly()?.GetName().Name ?? "Arbor";
-        return new FileInfo(Path.Combine(Mirror(files, app, "page-copy"), page.Name));
     }
 
     // Makes the folder hold exactly these files. Unchanged ones are left alone, so a

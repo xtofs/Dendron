@@ -4,7 +4,7 @@
 Application
   → Dom / DomElement        Arbor.Core    builds a command
   → arbor.apply({...})      Arbor.Core    one script per command
-  → IWebViewHost            Arbor.Photino carries it to the page
+  → IWebViewHost            a host package carries it to the page
   → arbor.js                Arbor.Core    applies it to the DOM
 ```
 
@@ -19,8 +19,8 @@ PLAN.md shows a command queue in this path. Commands are queued only inside `ui.
 | Piece | Knows about |
 | --- | --- |
 | `arbor.js` | selectors, commands, events. Not the host. |
-| Host shim (in `PhotinoHost`) | how strings cross the boundary. Defines `window.arborHost.post`. |
-| `Dom` | handler registry, readiness, dispatch. Not Photino. |
+| Host shim (`ScriptChannel.Shim`) | how strings cross the boundary. Defines `window.arborHost.post`. |
+| `Dom` | handler registry, readiness, dispatch. Not the host. |
 | `ArborWindow` | window, page loading, script injection. |
 
 ## Threading

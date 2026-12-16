@@ -2,6 +2,8 @@
 
 ## Host (macOS, Photino.NET 4.0.16)
 
+The Photino host was removed on 2026-12-16; these are kept for a possible return on Linux.
+
 - No script evaluation API; see host-investigation.md.
 - Closing the window ends the process with exit code 0 inside `WaitForClose()`. Code after
   `Run()` does not run. A native host should not inherit this; if Photino stays, applications
@@ -62,7 +64,7 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
 - Diagram editor: a real drag, the Delete key and the colour picker by hand.
 - Developer tools: opening the inspector itself on macOS, and everything about them on Windows.
 - Page reload: not supported. The native hosts remove it from the menu; `location.reload()` from
-  script, and Photino's menu, are not guarded.
+  script is not guarded.
 - Physical keyboard input, and physical mouse input on macOS: the self-tests dispatch synthetic DOM events (the chess
   test also hit-tests one square).
 - WebView2 host: sharpness on a scaled display, minimizing and restoring, and closing.

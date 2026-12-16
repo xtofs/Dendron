@@ -21,7 +21,7 @@ AOT and lets the generated code be read and debugged.
 **When:** not decided.
 
 The samples test for each option with `args.Contains`, so a mistyped one such as `--devtool` is
-ignored without a word. The options are `--photino`, `--devtools`, `--selftest` and, in the
+ignored without a word. The options are `--devtools`, `--selftest` and, in the
 diagram editor, `--measure`.
 
 - [`System.CommandLine`](https://learn.microsoft.com/dotnet/standard/commandline/) rejects
@@ -37,7 +37,7 @@ diagram editor, `--measure`.
 **When:** not decided.
 
 Windows store their size and position and load them again, so both survive an application
-restart. This is for every `ArborWindow` (WKWebView, WebView2 and Photino).
+restart. This is for every `ArborWindow` (WKWebView and WebView2).
 
 - Keep it in the application's local data folder, next to where `PageFiles` writes.
 - A plain text file (for example one line, `x y width height`) is likely enough and avoids
@@ -46,8 +46,6 @@ restart. This is for every `ArborWindow` (WKWebView, WebView2 and Photino).
 - A missing or unreadable file, or a position off every screen (a monitor was unplugged), falls
   back to the defaults.
 - Save the restored bounds of a maximized or minimized window, not the bounds it has then.
-- Photino on macOS ends the process when the window closes, so saving cannot wait for `Run` to
-  return.
 - Open: whether it is on by default, and what names the file if an application has more than
   one window.
 - Self-tests and `--measure` should neither read nor write it.
@@ -77,4 +75,18 @@ of our own benefit developers?
 
 It stays a way to write strings: no virtual DOM, templates or components. The result is a
 recommendation, which may be to do nothing.
+
+## Linux support
+
+**When:** after testing on Windows is better automated, which would let WSL2 there serve for
+Linux.
+
+Removing `Arbor.Photino` (2026-12-16) left no Linux host. Two ways back:
+
+- A native `Arbor.WebKitGtk` in the style of the other two hosts: P/Invoke, no third-party
+  package.
+- Restore `Arbor.Photino` from git history. Less to write, but its differences (no `Run` return
+  on close, the runtime inlined into a copy of the page) come with it.
+
+Not checked: how well either runs under WSL2.
 

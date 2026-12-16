@@ -3,7 +3,7 @@
 A small, command-oriented C# ↔ DOM framework for desktop WebView applications.
 
 ```csharp
-using Arbor.WkWebView; // or Arbor.WebView2, Arbor.Photino
+using Arbor.WkWebView; // or Arbor.WebView2 on Windows
 
 var app = new ArborWindow("Hello", 500, 300, """<button id="go">Go</button><div id="status"></div>""");
 
@@ -40,8 +40,9 @@ dotnet run --project samples/Arbor.SvgChessDemo
 dotnet run --project samples/Arbor.DiagramDemo
 ```
 
-The samples use `Arbor.WkWebView` on macOS and `Arbor.WebView2` on Windows; add `-- --photino`
-to use Photino instead. WebView2 needs the WebView2 Runtime, which Windows 11 includes.
+The samples use `Arbor.WkWebView` on macOS and `Arbor.WebView2` on Windows. WebView2 needs the
+WebView2 Runtime, which Windows 11 includes. There is no Linux host at present (see
+[TODO.md](TODO.md)).
 
 Add `-- --selftest` to a demo: it opens the window, drives it, prints the checks and exits
 with 0 or 1. Don't click in the window while it runs. The diagram editor
@@ -54,7 +55,6 @@ also takes `-- --measure`, which times drags and re-renders.
 | `src/Arbor.Core` | `Dom`, `DomElement`, `IWebViewHost`, the JavaScript runtime (`arbor.js`) |
 | `src/Arbor.WkWebView` | `ArborWindow` on the native macOS WebView, no third-party packages |
 | `src/Arbor.WebView2` | `ArborWindow` on WebView2 in a plain Win32 window |
-| `src/Arbor.Photino` | `ArborWindow` on Photino |
 | `src/Shared` | script execution over string messages, compiled into each host |
 | `samples` | Counter/theme demo, SVG chessboard and diagram editor; their HTML and CSS are in each `ui` folder |
 | `samples/Arbor.BatchBenchmark` | Phase 5 measurements |
@@ -75,6 +75,16 @@ var app = new ArborWindow("Hello", 500, 300, PageFiles.Extract(typeof(Program).A
 `PageFiles.Extract` writes them to a folder in the user's local application data, so relative
 links work. Edit the files in the project and `dotnet run` picks them up. Keep
 `<meta charset="utf-8">` in the page. A page that fits in a string can still be passed as one.
+
+## Testing on Windows
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\test-windows.ps1
+```
+
+Builds, runs the three self-tests and the timings, writes `test-results/windows.txt`, then
+commits that file alone and pushes it. `-NoPush` keeps it local; `-SkipMeasure` leaves out the
+timings. Leave the mouse and keyboard alone while the windows are open.
 
 ## Developer tools
 

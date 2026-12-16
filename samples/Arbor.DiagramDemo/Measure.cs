@@ -42,6 +42,7 @@ internal sealed class Measure
         catch (Exception ex)
         {
             Console.WriteLine(ex);
+            Environment.Exit(1);
         }
         Environment.Exit(0);
     }
