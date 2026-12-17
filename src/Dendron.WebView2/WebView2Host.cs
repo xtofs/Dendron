@@ -146,13 +146,15 @@ internal sealed class WebView2Host : IWebViewHost
 
         // The page's files are answered from memory as dendron://app/..., as on macOS.
         // A secure context, so features that need one behave as they do for https pages.
-        var options = new CoreWebView2EnvironmentOptions();
-        if (_content is not null)
-            options.CustomSchemeRegistrations.Add(new CoreWebView2CustomSchemeRegistration(PageContent.Scheme)
+        // The registrations can only be given to the constructor; the property is null otherwise.
+        var options = _content is null ? null : new CoreWebView2EnvironmentOptions(customSchemeRegistrations:
+        [
+            new CoreWebView2CustomSchemeRegistration(PageContent.Scheme)
             {
                 HasAuthorityComponent = true,
                 TreatAsSecure = true,
-            });
+            },
+        ]);
 
         var environment = _environment = await CoreWebView2Environment.CreateAsync(userDataFolder: data, options: options);
         _controller = await environment.CreateCoreWebView2ControllerAsync(_window);
