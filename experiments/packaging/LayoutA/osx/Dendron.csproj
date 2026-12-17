@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Common.props" />
+  <ItemGroup>
+    <Compile Include="$(Src)Dendron.WkWebView/*.cs" Link="Host/%(Filename)%(Extension)" />
+    <Compile Include="../Create.Osx.cs" Link="Create.Osx.cs" />
+  </ItemGroup>
+</Project>

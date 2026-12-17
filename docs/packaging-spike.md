@@ -1,0 +1,63 @@
+# Packaging spike (Phase 9.5, step 1)
+
+Status 2026-12-17: macOS done, Windows run pending (`scripts/test-windows.ps1` now does it).
+
+The question: one NuGet package that an application references once, with no `.csproj`
+conditions, and that brings the host for the operating system it runs on. Code is in
+`experiments/packaging/` (outside the solution): `pack.ps1` builds two packages into `feed/`,
+`ConsumerA` and `ConsumerB` are small applications written as an outside developer would, with one
+`PackageReference` and `DendronWindow.Create(...)`, sharing `Consumer/Program.cs`.
+
+## The two layouts
+
+| | A: one assembly per OS | B: core plus host assemblies |
+| --- | --- | --- |
+| Package | `ref/net10.0/Dendron.dll`, `runtimes/osx/lib/net10.0/Dendron.dll`, `runtimes/win/lib/net10.0/Dendron.dll` | `ref/` and `runtimes/{osx,win}/lib/` each holding `Dendron.Core.dll` and a facade, plus the host (`Dendron.WkWebView.dll` or `Dendron.WebView2.dll`) |
+| Source | `LayoutA/{osx,win}/Dendron.csproj` compile `Dendron.Core`, the shared files and one host's files into one assembly named `Dendron`; `Create.Osx.cs` and `Create.Win.cs` define `DendronWindow.Create` | the existing projects, plus a facade that loads the host by name with `Activator` |
+| `DendronWindow.Create` | a direct call | reflection |
+
+## Results on macOS
+
+- **Plain `dotnet build`, no runtime identifier** (both layouts): the output holds
+  `runtimes/osx/lib/net10.0/...` and `runtimes/win/lib/net10.0/...`, and `dotnet ConsumerX.dll
+  --selftest` picks the macOS one at run time (`deps.json` `runtimeTargets`). A: PASS, B: PASS.
+  So the answer to the open question is yes, a plain build copies every OS's implementation, and
+  it is harmless.
+- **`dotnet publish -r osx-arm64` and `-r win-x64`, framework-dependent:** each leaves exactly one
+  host. A: `Dendron.dll`. B: `Dendron.App.dll`, `Dendron.Core.dll` and the one host.
+- **No hand-built `ref/` folder needed.** The reference assembly is `obj/Release/net10.0/ref/Dendron.dll`
+  of any build. Not tried: IntelliSense documentation (an XML file next to it).
+- **A local feed behaved like nuget.org** for restore (a `nuget.config` with the feed and nuget.org).
+
+## Findings that change the design
+
+1. **A package's `lib/` assets disappear when it has matching `runtimes/` ones.** B's first
+   version put `Dendron.Core.dll` and the facade in `lib/net10.0` and only the hosts in `runtimes/`;
+   the app then failed with `Could not load file or assembly 'Dendron.Core'`, although the file was
+   in the output. The host logs `Filtering RID assets` and keeps only the RID-specific ones of that
+   package. B works only with Core and the facade repeated under every `runtimes/<rid>/lib`, or with
+   Core in its own package that the main one depends on. A has no such problem: everything it ships
+   is RID-specific, and it needs no facade.
+2. **The WebView2 package dependency reaches every platform.** A package dependency cannot depend on
+   the runtime identifier, so a macOS application also restores `Microsoft.Web.WebView2`, and its
+   publish contains `Microsoft.Web.WebView2.Core.dll` and a stray `runtimes/win-arm64/native/WebView2Loader.dll`.
+   Options: put the WebView2 assemblies in our own `runtimes/win` folder (check the redistribution
+   license first), or add a `buildTransitive` targets file that references the package only on Windows
+   (that is the `.csproj` condition, but written once, inside the package), or accept it.
+3. **The host classes are public today**, so a reference assembly built from the macOS version
+   exposes `Dendron.WkWebView.DendronWindow`, which does not exist in the Windows build. In layout A
+   the host classes must become `internal`, and `DendronWindow.Create` is the only public entry.
+4. **Layout B needs a trimming story** (a type loaded by name); A has none to write.
+5. `dotnet pack` warns NU5131 for A's `ref/` folder and NU5128/NU5100 for a package with no `lib/`
+   (the last two suppressed in the spike). Not understood yet; harmless so far.
+
+## Tentative decision
+
+Layout A. It is the design the plan named first, gives one assembly identity, needs no reflection
+or duplicated files, and a publish holds one file. Its cost is that the source builds once per OS
+from per-OS project files (three with Linux), and that `DendronWindow.Create` moves into the one
+assembly. B is viable but only with duplicated assemblies or a second package.
+
+Open: the Windows result, the WebView2 dependency choice (finding 2), whether the hosts' source
+stays in separate folders and is compiled in by property (as the spike does) or moves, and the
+package id (Phase 9.5 step 4).

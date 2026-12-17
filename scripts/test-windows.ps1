@@ -39,10 +39,10 @@ function Add-Lines($lines) {
 }
 
 # Runs a demo with a time limit, so that a window that hangs cannot hang the script.
-function Invoke-Demo($name, $option, $seconds) {
+function Invoke-Demo($name, $option, $seconds, $dll = $null) {
     Add-Lines @('', "## $name $option")
 
-    $dll = Join-Path $root "samples/Dendron.$name/bin/Release/net10.0/Dendron.$name.dll"
+    if (-not $dll) { $dll = Join-Path $root "samples/Dendron.$name/bin/Release/net10.0/Dendron.$name.dll" }
     $out = [IO.Path]::GetTempFileName()
     $err = [IO.Path]::GetTempFileName()
     $process = Start-Process dotnet -ArgumentList "`"$dll`"", $option -NoNewWindow -PassThru `
@@ -102,6 +102,29 @@ if ($LASTEXITCODE -eq 0) {
 
     foreach ($demo in 'CounterDemo', 'SvgChessDemo', 'DiagramDemo') {
         Invoke-Demo $demo '--selftest' 90
+    }
+
+    # Packaging spike (experiments/packaging): one small app through each package layout.
+    Add-Lines @('', '## packaging spike: build the packages')
+    $pack = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'experiments/packaging/pack.ps1') 2>&1 | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) { $failed.Add('packaging spike: pack'); Add-Lines ($pack | Select-Object -Last 20) }
+    else {
+        Add-Lines @('packed: Dendron.SpikeA, Dendron.SpikeB')
+        foreach ($layout in 'A', 'B') {
+            $project = Join-Path $root "experiments/packaging/Consumer$layout"
+            $built = dotnet build $project -c Release --nologo 2>&1 | ForEach-Object { "$_" }
+            if ($LASTEXITCODE -ne 0) { $failed.Add("packaging spike: build $layout"); Add-Lines ($built | Select-Object -Last 10); continue }
+
+            $out = Join-Path $project 'bin/Release/net10.0'
+            Add-Lines @("layout $layout, plain build, files under runtimes/:") 
+            Add-Lines (Get-ChildItem (Join-Path $out 'runtimes') -Recurse -Filter *.dll | ForEach-Object { '  ' + $_.FullName.Substring($out.Length + 1) })
+            Invoke-Demo "Consumer$layout" '--selftest' 60 (Join-Path $out "Consumer$layout.dll")
+
+            $published = Join-Path $project 'publish-win-x64'
+            dotnet publish $project -c Release -r win-x64 --self-contained false -o $published --nologo 2>&1 | Out-Null
+            Add-Lines @("layout $layout, publish -r win-x64:")
+            Add-Lines (Get-ChildItem $published -Recurse -Filter *.dll | ForEach-Object { '  ' + $_.FullName.Substring($published.Length + 1) })
+        }
     }
 
     if (-not $SkipMeasure) { Invoke-Demo 'DiagramDemo' '--measure' 240 }

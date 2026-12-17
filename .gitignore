@@ -1,3 +1,5 @@
 bin/
 obj/
 .DS_Store
+experiments/packaging/feed/
+experiments/packaging/Consumer*/publish-*/

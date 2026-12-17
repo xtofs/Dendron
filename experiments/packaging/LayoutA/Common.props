@@ -1,0 +1,18 @@
+<Project>
+  <!-- Layout A: one assembly, Dendron.dll, built once per operating system. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Dendron</AssemblyName>
+    <RootNamespace>Dendron</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Src>$(MSBuildThisFileDirectory)../../../src/</Src>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Src)Dendron.Core/*.cs" Link="Core/%(Filename)%(Extension)" />
+    <Compile Include="$(Src)Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(Src)Dendron.Core/dendron.js" LogicalName="dendron.js" />
+  </ItemGroup>
+</Project>
