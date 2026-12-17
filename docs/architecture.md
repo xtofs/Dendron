@@ -21,7 +21,7 @@ PLAN.md shows a command queue in this path. Commands are queued only inside `ui.
 | `arbor.js` | selectors, commands, events. Not the host. |
 | Host shim (`ScriptChannel.Shim`) | how strings cross the boundary. Defines `window.arborHost.post`. |
 | `Dom` | handler registry, readiness, dispatch. Not the host. |
-| `ArborWindow` | window, page loading, script injection. |
+| `ArborWindow` | window, page loading, script injection, remembering size and position. |
 
 ## Threading
 
@@ -40,3 +40,20 @@ element matched through `DomEvent.Id` and `DomEvent.Data`.
 
 All matches are reported, one message per selector. `stopPropagation` in page markup does not
 block them, and Arbor cannot call `preventDefault` (the page has moved on before C# runs).
+
+## Window state
+
+`ArborWindow(..., rememberBounds: true)` is on by default. The line of text is whatever the host
+needs, and `src/Shared/WindowState.cs` only reads and writes it (best effort, compiled into each
+host like `ScriptChannel`):
+
+- macOS keeps AppKit's own frame string (`stringWithSavedFrame`), restored with
+  `setFrameFromString:`. Saved on `windowWillClose:`, but not while zoomed, minimized or full
+  screen, so the file keeps the last normal bounds. If the restored window is on no screen the
+  default is put back.
+- Windows keeps `left top right bottom maximized` from `GetWindowPlacement`, which reports the
+  restored bounds of a maximized or minimized window. Saved on `WM_DESTROY`. Restored with
+  `SetWindowPlacement` if the rectangle touches a monitor and is at least 200 by 150. These are
+  work-area coordinates, which is what both calls use.
+- One window per process, so the file is named for the application, not the window.
+- Tried on macOS only: first run, restore, a round trip, an off-screen seed and a garbage file.

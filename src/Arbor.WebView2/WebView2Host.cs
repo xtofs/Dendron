@@ -30,11 +30,13 @@ internal sealed class WebView2Host : IWebViewHost
     private readonly UiThread _ui;
     private readonly nint _window;
     private readonly bool _developerTools;
+    private readonly bool _rememberBounds;
+    private bool _maximize;
     private CoreWebView2Controller? _controller;
     private CoreWebView2? _webView;
     private bool _closed; // window thread only
 
-    public unsafe WebView2Host(string title, int width, int height, bool developerTools)
+    public unsafe WebView2Host(string title, int width, int height, bool developerTools, bool rememberBounds)
     {
         if (_current is not null) throw new InvalidOperationException("Only one window per process is supported.");
 
@@ -58,6 +60,8 @@ internal sealed class WebView2Host : IWebViewHost
         _window = CreateWindowExW(0, ClassName, title, WS_OVERLAPPEDWINDOW, 0, 0, 0, 0, 0, 0, instance, 0);
         if (_window == 0) throw LastError("CreateWindowExW");
         SizeAndCenter(width, height);
+        _rememberBounds = rememberBounds;
+        if (rememberBounds) RestoreBounds();
 
         _ui = new UiThread(_window);
         _channel = new ScriptChannel(envelope => _ui.Post(() =>
@@ -90,7 +94,7 @@ internal sealed class WebView2Host : IWebViewHost
         SynchronizationContext.SetSynchronizationContext(_ui);
         try
         {
-            ShowWindow(_window, SW_SHOW);
+            ShowWindow(_window, _maximize ? SW_SHOWMAXIMIZED : SW_SHOW);
             SetForegroundWindow(_window);
             _controller!.MoveFocus(CoreWebView2MoveFocusReason.Programmatic);
 
@@ -197,6 +201,39 @@ internal sealed class WebView2Host : IWebViewHost
         SetWindowPos(_window, 0, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
     }
 
+    // "left top right bottom maximized": the restored bounds, so a maximized or minimized
+    // window is remembered by the size it goes back to. Windows measures them from the work
+    // area, which is what Get- and SetWindowPlacement both use.
+    private void RestoreBounds()
+    {
+        var parts = WindowState.Load()?.Split(' ');
+        if (parts is not { Length: 5 } || !parts.All(p => int.TryParse(p, out _))) return;
+
+        var n = parts.Select(int.Parse).ToArray();
+        var placement = new WINDOWPLACEMENT
+        {
+            length = (uint)Marshal.SizeOf<WINDOWPLACEMENT>(),
+            showCmd = SW_HIDE, // Run shows it
+            normal = new RECT { left = n[0], top = n[1], right = n[2], bottom = n[3] },
+        };
+
+        // Ignore a window that is tiny or on no monitor (one was unplugged).
+        if (n[2] - n[0] < 200 || n[3] - n[1] < 150 || MonitorFromRect(in placement.normal, MONITOR_DEFAULTTONULL) == 0) return;
+
+        SetWindowPlacement(_window, in placement);
+        _maximize = n[4] == 1;
+    }
+
+    private void SaveBounds()
+    {
+        var placement = new WINDOWPLACEMENT { length = (uint)Marshal.SizeOf<WINDOWPLACEMENT>() };
+        if (GetWindowPlacement(_window, ref placement) == 0) return;
+
+        var maximized = placement.showCmd == SW_SHOWMAXIMIZED || (placement.flags & WPF_RESTORETOMAXIMIZED) != 0;
+        var r = placement.normal;
+        WindowState.Save($"{r.left} {r.top} {r.right} {r.bottom} {(maximized ? 1 : 0)}");
+    }
+
     private void FitWebView()
     {
         if (_controller is null) return;
@@ -236,6 +273,7 @@ internal sealed class WebView2Host : IWebViewHost
                 return 0;
 
             case WM_DESTROY:
+                if (_rememberBounds) SaveBounds();
                 _closed = true;
                 _channel.Close();
                 _controller?.Close();

@@ -16,6 +16,8 @@ internal static partial class Win32
     public const int COLOR_WINDOW = 5;
     public const nint IDC_ARROW = 32512;
     public const nint DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4;
+    public const int SW_HIDE = 0, SW_SHOWMAXIMIZED = 3, SW_SHOWMINIMIZED = 2;
+    public const uint WPF_RESTORETOMAXIMIZED = 0x0002, MONITOR_DEFAULTTONULL = 0;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct WNDCLASSEXW
@@ -50,6 +52,16 @@ internal static partial class Win32
     public struct RECT
     {
         public int left, top, right, bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct WINDOWPLACEMENT
+    {
+        public uint length;
+        public uint flags;
+        public uint showCmd;
+        public int minX, minY, maxX, maxY;
+        public RECT normal;
     }
 
     [LibraryImport("kernel32", StringMarshalling = StringMarshalling.Utf16)]
@@ -109,4 +121,13 @@ internal static partial class Win32
 
     [LibraryImport("user32")]
     public static partial int SystemParametersInfoW(uint action, uint param, out RECT value, uint winIni);
+
+    [LibraryImport("user32")]
+    public static partial int GetWindowPlacement(nint hwnd, ref WINDOWPLACEMENT placement);
+
+    [LibraryImport("user32")]
+    public static partial int SetWindowPlacement(nint hwnd, in WINDOWPLACEMENT placement);
+
+    [LibraryImport("user32")]
+    public static partial nint MonitorFromRect(in RECT rect, uint flags);
 }

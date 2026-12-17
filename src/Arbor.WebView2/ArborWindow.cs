@@ -11,26 +11,28 @@ public sealed class ArborWindow : IArborWindow
 
     /// <summary>Shows a page given as a string.</summary>
     /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
-    public ArborWindow(string title, int width, int height, string html, bool developerTools = false)
-        : this(title, width, height, developerTools, host => host.Load(html))
+    /// <param name="rememberBounds">Restores the size and position of the last run, and saves them on close.</param>
+    public ArborWindow(string title, int width, int height, string html, bool developerTools = false, bool rememberBounds = true)
+        : this(title, width, height, developerTools, rememberBounds, host => host.Load(html))
     {
     }
 
     /// <summary>Shows a page from a file, which may link to files in its folder.</summary>
     /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
-    public ArborWindow(string title, int width, int height, FileInfo page, bool developerTools = false)
-        : this(title, width, height, developerTools, host => host.Load(page))
+    /// <param name="rememberBounds">Restores the size and position of the last run, and saves them on close.</param>
+    public ArborWindow(string title, int width, int height, FileInfo page, bool developerTools = false, bool rememberBounds = true)
+        : this(title, width, height, developerTools, rememberBounds, host => host.Load(page))
     {
     }
 
-    private ArborWindow(string title, int width, int height, bool developerTools, Action<WebView2Host> load)
+    private ArborWindow(string title, int width, int height, bool developerTools, bool rememberBounds, Action<WebView2Host> load)
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Arbor.WebView2 runs on Windows only.");
         if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
             throw new InvalidOperationException("Create the window on an [STAThread] thread.");
 
-        _host = new WebView2Host(title, width, height, developerTools);
+        _host = new WebView2Host(title, width, height, developerTools, rememberBounds);
         Ui = new Dom(_host); // before loading, so the page's first message is not missed
         load(_host);
     }

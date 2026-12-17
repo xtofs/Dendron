@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Arbor.Core\Arbor.Core.csproj" />
     <Compile Include="..\Shared\ScriptChannel.cs" Link="ScriptChannel.cs" />
+    <Compile Include="..\Shared\WindowState.cs" Link="WindowState.cs" />
   </ItemGroup>
 
   <ItemGroup>

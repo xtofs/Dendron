@@ -103,6 +103,15 @@ var app = new ArborWindow("Hello", 500, 300, page, developerTools: true);
 The demos take `-- --devtools`. On Windows F12 opens them too (not yet tried). Reload, from the
 tools or a menu, loses everything C# rendered into the page.
 
+## Window size and position
+
+A window opens where it was closed last, and the constructor's width and height are only the
+first-run default. It is kept in one line of text, `window.txt`, in the application's local data
+folder (`~/Library/Application Support/<app>` on macOS, `%LOCALAPPDATA%\<app>` on Windows).
+A missing or unreadable file, or a position on no monitor, falls back to the default. Pass
+`rememberBounds: false` to turn it off. The demos do not read or write it with `--selftest` or
+`--measure`.
+
 ## Using it
 
 - `ui["selector"]` acts on the **first** match of a CSS selector.

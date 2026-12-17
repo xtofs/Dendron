@@ -22,9 +22,10 @@ internal sealed class WkHost : IWebViewHost
     private readonly nint _application;
     private readonly nint _window;
     private readonly nint _webView;
+    private readonly bool _rememberBounds;
     private bool _closed; // main thread only
 
-    public WkHost(nint application, string title, int width, int height, bool developerTools)
+    public WkHost(nint application, string title, int width, int height, bool developerTools, bool rememberBounds)
     {
         if (_current is not null) throw new InvalidOperationException("Only one window per process is supported.");
 
@@ -62,6 +63,8 @@ internal sealed class WkHost : IWebViewHost
         Send(_window, Sel("setContentView:"), _webView);
         Send(_window, Sel("setDelegate:"), target);
         Send(_window, Sel("center"));
+        _rememberBounds = rememberBounds;
+        if (rememberBounds) RestoreBounds();
 
         _current = this;
     }
@@ -98,8 +101,32 @@ internal sealed class WkHost : IWebViewHost
             MessageReceived?.Invoke(this, new MessageReceivedEventArgs(received));
     }
 
+    // AppKit writes and reads the frame as text, "x y width height" and the screen it was on.
+    private void RestoreBounds()
+    {
+        if (WindowState.Load() is not { Length: > 0 } saved) return;
+
+        var centered = Text(Send(_window, Sel("stringWithSavedFrame")));
+        Send(_window, Sel("setFrameFromString:"), ObjC.String(saved));
+
+        // A window that is on no screen (a monitor was unplugged) goes back to the default.
+        if (Send(_window, Sel("screen")) == 0 && centered is not null)
+            Send(_window, Sel("setFrameFromString:"), ObjC.String(centered));
+    }
+
+    // Not while zoomed, minimized or full screen: the file keeps the last normal bounds.
+    private void SaveBounds()
+    {
+        const nint fullScreen = 1 << 14;
+        bool Is(string question) => (Send(_window, Sel(question)) & 0xFF) != 0;
+        if (Is("isZoomed") || Is("isMiniaturized") || (Send(_window, Sel("styleMask")) & fullScreen) != 0) return;
+
+        if (Text(Send(_window, Sel("stringWithSavedFrame"))) is { } frame) WindowState.Save(frame);
+    }
+
     private void Closed()
     {
+        if (_rememberBounds) SaveBounds();
         _closed = true;
         _channel.Close();
 
