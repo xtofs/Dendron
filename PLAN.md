@@ -993,7 +993,7 @@ Two ways to produce the implementations, which the spike decides between:
 
 ### Steps
 
-1. **Spike.** *(2026-12-17: macOS done, tentatively layout A; see [docs/packaging-spike.md](docs/packaging-spike.md); Windows run pending.)* Build a local `.nupkg` with the reference assembly and the macOS and Windows
+1. **Spike.** *(2026-12-17: done on macOS and Windows, layout A chosen; see [docs/packaging-spike.md](docs/packaging-spike.md).)* Build a local `.nupkg` with the reference assembly and the macOS and Windows
    implementations. Reference it from a sample outside the solution, as an outside developer would,
    and run it on the Mac and on Windows (`scripts/test-windows.ps1` can build such a sample).
    Record what a plain build and a publish contain. Decide between the two layouts above.

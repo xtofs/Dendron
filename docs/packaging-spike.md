@@ -1,6 +1,6 @@
 # Packaging spike (Phase 9.5, step 1)
 
-Status 2026-12-17: macOS done, Windows run pending (`scripts/test-windows.ps1` now does it).
+Status 2026-12-17: macOS and Windows done (Windows run of 3a77059, `test-results/windows.txt`). Layout A chosen.
 
 The question: one NuGet package that an application references once, with no `.csproj`
 conditions, and that brings the host for the operating system it runs on. Code is in
@@ -51,13 +51,23 @@ conditions, and that brings the host for the operating system it runs on. Code i
 5. `dotnet pack` warns NU5131 for A's `ref/` folder and NU5128/NU5100 for a package with no `lib/`
    (the last two suppressed in the spike). Not understood yet; harmless so far.
 
-## Tentative decision
+## Windows result
+
+Both consumers build with a plain `dotnet build` and pass `--selftest` on WebView2 (`host
+Dendron.WebView2.DendronWindow; text=hello`), with no conditions in the consumer project. A plain
+build copies both `runtimes/osx` and `runtimes/win` (A: one `Dendron.dll` each; B: three DLLs
+each) and the right one loads. `publish -r win-x64` leaves one `Dendron.dll` for A, and for B
+`Dendron.App/Core/WebView2.dll`; the macOS assembly is gone in both. WebView2 loader files arrive
+in all cases, as expected. So the results match macOS and nothing separates A from B at run time:
+the choice rests on simplicity.
+
+## Decision
 
 Layout A. It is the design the plan named first, gives one assembly identity, needs no reflection
 or duplicated files, and a publish holds one file. Its cost is that the source builds once per OS
 from per-OS project files (three with Linux), and that `DendronWindow.Create` moves into the one
 assembly. B is viable but only with duplicated assemblies or a second package.
 
-Open: the Windows result, the WebView2 dependency choice (finding 2), whether the hosts' source
+Open: the WebView2 dependency choice (finding 2), whether the hosts' source
 stays in separate folders and is compiled in by property (as the spike does) or moves, and the
 package id (Phase 9.5 step 4).
