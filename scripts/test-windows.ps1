@@ -42,7 +42,7 @@ function Add-Lines($lines) {
 function Invoke-Demo($name, $option, $seconds) {
     Add-Lines @('', "## $name $option")
 
-    $dll = Join-Path $root "samples/Arbor.$name/bin/Release/net10.0/Arbor.$name.dll"
+    $dll = Join-Path $root "samples/Dendron.$name/bin/Release/net10.0/Dendron.$name.dll"
     $out = [IO.Path]::GetTempFileName()
     $err = [IO.Path]::GetTempFileName()
     $process = Start-Process dotnet -ArgumentList "`"$dll`"", $option -NoNewWindow -PassThru `
@@ -77,12 +77,12 @@ Add-Lines @(
 )
 
 Add-Lines @('', '## build')
-$build = dotnet build Arbor.sln -c Release --nologo 2>&1 | ForEach-Object { "$_" }
+$build = dotnet build Dendron.sln -c Release --nologo 2>&1 | ForEach-Object { "$_" }
 if ($LASTEXITCODE -eq 0) {
     Add-Lines ($build | Select-String -Pattern 'Warning\(s\)|Error\(s\)|: warning ' | ForEach-Object { $_.Line.Trim() })
 
     Add-Lines @('', '## unit tests')
-    $tests = dotnet test tests/Arbor.Core.Tests -c Release --no-build --nologo 2>&1 | ForEach-Object { "$_" }
+    $tests = dotnet test tests/Dendron.Core.Tests -c Release --no-build --nologo 2>&1 | ForEach-Object { "$_" }
     if ($LASTEXITCODE -ne 0) { $failed.Add('unit tests'); Add-Lines $tests }
     else { Add-Lines ($tests | Select-String -Pattern 'Passed!' | ForEach-Object { $_.Line.Trim() -replace ' - [^ ]+\.dll.*$', '' }) }
 

@@ -1,21 +1,21 @@
-namespace Arbor.Samples;
+namespace Dendron.Samples;
 
 internal static class SampleWindow
 {
     /// <summary>The native host for this system. `--devtools` lets the page be inspected.</summary>
-    public static IArborWindow Create(string[] args, string title, int width, int height, FileInfo page)
+    public static IDendronWindow Create(string[] args, string title, int width, int height, FileInfo page)
     {
         var (devTools, remember) = Options(args);
-        if (OperatingSystem.IsMacOS()) return new Arbor.WkWebView.ArborWindow(title, width, height, page, devTools, remember);
-        if (OperatingSystem.IsWindows()) return new Arbor.WebView2.ArborWindow(title, width, height, page, devTools, remember);
+        if (OperatingSystem.IsMacOS()) return new Dendron.WkWebView.DendronWindow(title, width, height, page, devTools, remember);
+        if (OperatingSystem.IsWindows()) return new Dendron.WebView2.DendronWindow(title, width, height, page, devTools, remember);
         throw Unsupported();
     }
 
-    public static IArborWindow Create(string[] args, string title, int width, int height, string html)
+    public static IDendronWindow Create(string[] args, string title, int width, int height, string html)
     {
         var (devTools, remember) = Options(args);
-        if (OperatingSystem.IsMacOS()) return new Arbor.WkWebView.ArborWindow(title, width, height, html, devTools, remember);
-        if (OperatingSystem.IsWindows()) return new Arbor.WebView2.ArborWindow(title, width, height, html, devTools, remember);
+        if (OperatingSystem.IsMacOS()) return new Dendron.WkWebView.DendronWindow(title, width, height, html, devTools, remember);
+        if (OperatingSystem.IsWindows()) return new Dendron.WebView2.DendronWindow(title, width, height, html, devTools, remember);
         throw Unsupported();
     }
 
@@ -61,5 +61,5 @@ internal static class SampleWindow
         (args.Contains("--devtools"), args.All(a => a == "--devtools"));
 
     private static PlatformNotSupportedException Unsupported() =>
-        new("Arbor has hosts for macOS and Windows only.");
+        new("Dendron has hosts for macOS and Windows only.");
 }

@@ -48,7 +48,7 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
 - Both self-tests pass, and real mouse clicks work in the chess demo.
 - First impression: the initial render feels slower than on macOS. Not measured, cause unknown.
   That was on Photino.
-- 2026-12-16: both self-tests pass on `Arbor.WebView2`.
+- 2026-12-16: both self-tests pass on `Dendron.WebView2`.
 - Photino prints a `SetLogVerbosity` line at startup, which showed that an earlier run had used
   the old host. The self-tests now print the host's name first.
 

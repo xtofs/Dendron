@@ -13,10 +13,10 @@ var content = NativeMethods.webkit_user_content_manager_new();
 Holder.View = NativeMethods.webkit_web_view_new_with_user_content_manager(content);
 
 // Page -> C#
-unsafe { NativeMethods.g_signal_connect_data(content, "script-message-received::arbor", (nint)(delegate* unmanaged<nint, nint, nint, void>)&Received, 0, 0, 0); }
-NativeMethods.webkit_user_content_manager_register_script_message_handler(content, "arbor", 0);
+unsafe { NativeMethods.g_signal_connect_data(content, "script-message-received::dendron", (nint)(delegate* unmanaged<nint, nint, nint, void>)&Received, 0, 0, 0); }
+NativeMethods.webkit_user_content_manager_register_script_message_handler(content, "dendron", 0);
 
-var script = NativeMethods.webkit_user_script_new("window.arborHost = { post: t => window.webkit.messageHandlers.arbor.postMessage(t) }; window.addEventListener('DOMContentLoaded', () => arborHost.post('hello ' + innerWidth + 'x' + innerHeight));", 0, 0, 0, 0);
+var script = NativeMethods.webkit_user_script_new("window.dendronHost = { post: t => window.webkit.messageHandlers.dendron.postMessage(t) }; window.addEventListener('DOMContentLoaded', () => dendronHost.post('hello ' + innerWidth + 'x' + innerHeight));", 0, 0, 0, 0);
 NativeMethods.webkit_user_content_manager_add_script(content, script);
 
 Holder.Window = NativeMethods.gtk_window_new(0);
@@ -49,7 +49,7 @@ return 0;
 [UnmanagedCallersOnly] static void Destroyed(nint w, nint data) => NativeMethods.gtk_main_quit();
 [UnmanagedCallersOnly] static int Evaluate(nint data)
 {
-    NativeMethods.webkit_web_view_evaluate_javascript(Holder.View, "arborHost.post('evaluated ' + document.body.textContent)", -1, 0, 0, 0, 0, 0);
+    NativeMethods.webkit_web_view_evaluate_javascript(Holder.View, "dendronHost.post('evaluated ' + document.body.textContent)", -1, 0, 0, 0, 0, 0);
     return 0;
 }
 [UnmanagedCallersOnly] static int CloseIt(nint data) { NativeMethods.gtk_window_close(Holder.Window); return 0; }

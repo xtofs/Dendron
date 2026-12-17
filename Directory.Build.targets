@@ -2,10 +2,10 @@
 
   <!--
     Microsoft.Web.WebView2 adds its WPF and WinForms assemblies to every .NET project that
-    references it, directly or not. Arbor uses neither, and on a plain net10.0 target the
+    references it, directly or not. Dendron uses neither, and on a plain net10.0 target the
     WPF one causes MSB3277 warnings.
   -->
-  <Target Name="ArborDropUnusedWebView2References" BeforeTargets="ResolveAssemblyReferences">
+  <Target Name="DendronDropUnusedWebView2References" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup>
       <Reference Remove="@(Reference)"
                  Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf' Or '%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 
-namespace Arbor.DiagramDemo;
+namespace Dendron.DiagramDemo;
 
 /// <summary>Markup generation: plain C# strings. Numbers are culture-independent.</summary>
 internal static class PlainDiagram

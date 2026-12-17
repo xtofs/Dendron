@@ -1,7 +1,7 @@
-# Arbor protocol, version 3
+# Dendron protocol, version 4
 
-The messages between `Arbor.Core` and `arbor.js`. It is internal: applications use the C# API.
-The C# types are in `src/Arbor.Core/Protocol.cs`.
+The messages between `Dendron.Core` and `dendron.js`. It is internal: applications use the C# API.
+The C# types are in `src/Dendron.Core/Protocol.cs`.
 
 ## Transport requirements
 
@@ -9,13 +9,15 @@ A host must provide:
 
 - scripts executed in the order they were sent, callable from any thread;
 - `EvaluateScriptAsync` returning the script's result as JSON;
-- `window.arborHost.post(string)`, defined before the runtime runs, delivering strings in order.
+- `window.dendronHost.post(string)`, defined before the runtime runs, delivering strings in order.
 
 ## Version
 
-`Protocol.Version` in C# and `PROTOCOL` in `arbor.js` are both `3`.
+`Protocol.Version` in C# and `PROTOCOL` in `dendron.js` are both `4`.
 Version 2 added the `value` command, and `clientX` and `clientY` on events. Version 3 let
-`arbor.apply` take an array. The page sends its number in
+`dendron.apply` take an array. Version 4 only renamed the project from Arbor: `arbor.apply`,
+`arbor.getAttribute`, `window.arborHost` and the `arbor` message handler became the `dendron` ones.
+The page sends its number in
 `ready`. On a mismatch the library reports a `Protocol` error and sends nothing.
 
 Bump both for any change the other side would get wrong, including a new `op` or message type.
@@ -23,7 +25,7 @@ Receivers ignore unknown fields, so adding an optional field needs no bump.
 
 ## C# → page
 
-A script is `arbor.apply(<command>)`, or `arbor.apply([<command>, ...])` for a batch. An array
+A script is `dendron.apply(<command>)`, or `dendron.apply([<command>, ...])` for a batch. An array
 is applied in order in one task, so no frame is drawn part way; each command fails on its own.
 
 | `op` | Fields besides `selector` | Effect on the first match |
@@ -42,7 +44,7 @@ is applied in order in one task, so no frame is drawn part way; each command fai
 
 Field order in commands is not significant.
 
-A read is an evaluation, `arbor.getAttribute(selector, name)`, returning one of:
+A read is an evaluation, `dendron.getAttribute(selector, name)`, returning one of:
 
 ```json
 {"value":"Your name"}
@@ -57,7 +59,7 @@ need not agree on how script exceptions surface.
 `type` must be the first property.
 
 ```json
-{"type":"ready","version":3}
+{"type":"ready","version":4}
 {"type":"error","code":"noMatch","message":"No element matches '#x'","op":"text","selector":"#x"}
 {"type":"event","event":{"type":"click","selector":".square","id":"e2","value":null,
  "checked":null,"key":null,"clientX":212,"clientY":540,"data":{"square":"52"},

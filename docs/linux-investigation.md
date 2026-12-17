@@ -1,6 +1,6 @@
 # Linux support: first findings
 
-Started 2026-12-16. The question from [TODO.md](../TODO.md): a native `Arbor.WebKitGtk` host in the
+Started 2026-12-16. The question from [TODO.md](../TODO.md): a native `Dendron.WebKitGtk` host in the
 style of the other two, or `Arbor.Photino` restored from git.
 
 ## How it was tried
@@ -11,21 +11,21 @@ Desktop on an Apple silicon Mac runs it as `linux/arm64`, so this is a real GTK 
 virtual X display, not a real desktop.
 
 ```bash
-docker build -t arbor-linux experiments/linux-probe
-docker run --rm -v "$PWD/experiments/linux-probe":/src -w /src arbor-linux bash -c \
+docker build -t dendron-linux experiments/linux-probe
+docker run --rm -v "$PWD/experiments/linux-probe":/src -w /src dendron-linux bash -c \
   'dotnet build -c Release && timeout 60 xvfb-run -a dotnet bin/Release/net10.0/LinuxProbe.dll'
 ```
 
 ## What the probe showed
 
 Plain P/Invoke to `libgtk-3`, `libwebkit2gtk-4.1` and `libjavascriptcoregtk-4.1` was enough for
-everything `IWebViewHost` and `ArborWindow` need:
+everything `IWebViewHost` and `DendronWindow` need:
 
 | Need | Call |
 | --- | --- |
 | Window and page | `gtk_window_new`, `webkit_web_view_new_with_user_content_manager`, `webkit_web_view_load_html` |
 | Script injected into every page | `webkit_user_script_new` and `webkit_user_content_manager_add_script` |
-| Page to C# | `webkit_user_content_manager_register_script_message_handler`, the `script-message-received::arbor` signal |
+| Page to C# | `webkit_user_content_manager_register_script_message_handler`, the `script-message-received::dendron` signal |
 | C# to page, from any thread | `g_idle_add` to reach the GTK thread, then `webkit_web_view_evaluate_javascript` |
 | Close ends `Run` | `destroy` signal calls `gtk_main_quit`, so `Run` returns, as on the other hosts |
 
@@ -42,7 +42,7 @@ Two things differ from what the headers suggest:
 
 ## Native host or Photino
 
-| | Native `Arbor.WebKitGtk` | Restore `Arbor.Photino` |
+| | Native `Dendron.WebKitGtk` | Restore `Arbor.Photino` |
 | --- | --- | --- |
 | Code | about the size of `WkHost` (200 lines) plus a shared `ScriptChannel` | little, but its adapter must be revived |
 | Dependencies | none beyond the system libraries | a third-party package with its own native libraries |

@@ -6,15 +6,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <PageFolder>..\..\..\samples\Arbor.CounterDemo\ui</PageFolder>
+    <PageFolder>..\..\..\samples\Dendron.CounterDemo\ui</PageFolder>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Arbor.WkWebView\Arbor.WkWebView.csproj" />
-    <ProjectReference Include="..\..\..\src\Arbor.WebView2\Arbor.WebView2.csproj" />
+    <ProjectReference Include="..\..\..\src\Dendron.WkWebView\Dendron.WkWebView.csproj" />
+    <ProjectReference Include="..\..\..\src\Dendron.WebView2\Dendron.WebView2.csproj" />
     <ProjectReference Include="..\PageGenerator\PageGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <Compile Include="..\..\..\samples\Shared\SampleWindow.cs" Link="SampleWindow.cs" />
-    <Compile Include="..\..\..\samples\Arbor.CounterDemo\SelfTest.cs" Link="SelfTest.cs" />
+    <Compile Include="..\..\..\samples\Dendron.CounterDemo\SelfTest.cs" Link="SelfTest.cs" />
     <AdditionalFiles Include="$(PageFolder)\index.html" />
     <EmbeddedResource Include="$(PageFolder)\**" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>

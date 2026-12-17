@@ -6,7 +6,7 @@ input, shapes that come and go, and forms kept in step with a model.
 
 ## The application
 
-`samples/Arbor.DiagramDemo`, an SVG canvas beside a property panel:
+`samples/Dendron.DiagramDemo`, an SVG canvas beside a property panel:
 
 - add rectangles and ellipses, select one, drag it, delete it (button or Delete key);
 - connect two shapes with a line that follows them;
@@ -45,7 +45,7 @@ Found by reading the code; the editor cannot be built without closing both.
 
 The Photino host was removed on 2026-12-16, after these results were recorded.
 
-Built 2026-12-16: `samples/Arbor.DiagramDemo`, about 320 lines of C# for the model, markup and
+Built 2026-12-16: `samples/Dendron.DiagramDemo`, about 320 lines of C# for the model, markup and
 editor, plus a page and stylesheet. No JavaScript in the application.
 
 ### Verdict

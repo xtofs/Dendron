@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 
-namespace Arbor.Hosting;
+namespace Dendron.Hosting;
 
 /// <summary>
 /// Script execution and evaluation over plain string messages, compiled into each host.
@@ -24,14 +24,14 @@ internal sealed class ScriptChannel(Action<string> post)
         (() => {
           const transmit = {{send}};
           const send = (kind, text) => transmit(kind + text);
-          window.arborHost = { post: message => send('m', message) };
+          window.dendronHost = { post: message => send('m', message) };
           ({{receive}})(async ({ id, script }) => {
             try {
               const result = await (0, eval)(script);
               if (id) send('r', JSON.stringify({ id, result: result ?? null }));
             } catch (error) {
               if (id) send('r', JSON.stringify({ id, error: String(error) }));
-              else window.arborHost.post(JSON.stringify({ type: 'error', code: 'commandFailed', message: String(error) }));
+              else window.dendronHost.post(JSON.stringify({ type: 'error', code: 'commandFailed', message: String(error) }));
             }
           });
         })();

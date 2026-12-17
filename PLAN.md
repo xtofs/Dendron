@@ -1,10 +1,10 @@
-# Arbor Project Plan
+# Dendron Project Plan
 
 ## Executive Summary
 
-Arbor is a lightweight C# ↔ DOM framework for desktop applications that use a WebView for rendering HTML, CSS, and SVG.
+Dendron is a lightweight C# ↔ DOM framework for desktop applications that use a WebView for rendering HTML, CSS, and SVG.
 
-The framework aims to provide the convenience that jQuery historically provided for browser applications, but from C#. Instead of exposing only a low-level message bridge between C# and JavaScript, Arbor should expose a simple DOM manipulation API that allows applications to set text, replace HTML, manipulate attributes, modify CSS classes, and handle browser events directly from C#.
+The framework aims to provide the convenience that jQuery historically provided for browser applications, but from C#. Instead of exposing only a low-level message bridge between C# and JavaScript, Dendron should expose a simple DOM manipulation API that allows applications to set text, replace HTML, manipulate attributes, modify CSS classes, and handle browser events directly from C#.
 
 Example:
 
@@ -19,7 +19,7 @@ ui["#piece42"]
     .SetAttribute("transform", transform);
 ```
 
-Arbor is intentionally command-oriented rather than state-oriented.
+Dendron is intentionally command-oriented rather than state-oriented.
 
 Current experience from Photino prototypes suggests that explicit update methods are easy to understand and sufficiently powerful:
 
@@ -52,7 +52,7 @@ The primary objective of the prototype is to determine how far a simple command-
 
 # Vision
 
-Arbor should provide a modern desktop application development model based on:
+Dendron should provide a modern desktop application development model based on:
 
 - C# for application logic.
 - HTML for structure.
@@ -69,7 +69,7 @@ Applications should not need:
 - Large frontend toolchains.
 - Significant JavaScript code.
 
-Arbor should make WebView applications feel natural to .NET developers.
+Dendron should make WebView applications feel natural to .NET developers.
 
 ---
 
@@ -160,7 +160,7 @@ The browser DOM remains the rendering model.
 Application
     │
     ▼
-Arbor API
+Dendron API
     │
     ▼
 Command Queue
@@ -178,7 +178,7 @@ Platform WebView
 Browser DOM
 ```
 
-Applications interact only with Arbor APIs.
+Applications interact only with Dendron APIs.
 
 The framework translates those API calls into operations executed against the browser DOM.
 
@@ -188,7 +188,7 @@ The framework translates those API calls into operations executed against the br
 
 ## IWebViewHost
 
-Arbor depends on a minimal hosting abstraction.
+Dendron depends on a minimal hosting abstraction.
 
 Initial candidate:
 
@@ -330,7 +330,7 @@ The existing DOM abstraction should be sufficient.
 
 # Events
 
-Arbor must support browser events.
+Dendron must support browser events.
 
 Example:
 
@@ -643,7 +643,7 @@ Create a chessboard using SVG.
 Requirements:
 
 - SVG generated from C#
-- Click handling through Arbor
+- Click handling through Dendron
 - Piece movement through DOM updates
 - Selection highlighting with CSS classes
 
@@ -699,16 +699,16 @@ It is not yet considered a long-term dependency.
 
 ### Goal
 
-Determine whether Arbor can completely decouple itself from Photino.
+Determine whether Dendron can completely decouple itself from Photino.
 
 ### Questions
 
 - What is the smallest useful host abstraction?
-- Does Arbor need functionality beyond:
+- Does Dendron need functionality beyond:
   - script execution
   - script evaluation
   - message passing
-- Can native platform WebViews satisfy Arbor directly?
+- Can native platform WebViews satisfy Dendron directly?
 
 ### Candidate Future Hosts
 
@@ -730,7 +730,7 @@ Document a stable `IWebViewHost` abstraction.
 
 ### Success Criteria
 
-If the abstraction is sufficiently small, Arbor should target native platform WebViews directly.
+If the abstraction is sufficiently small, Dendron should target native platform WebViews directly.
 
 Photino should then be treated as an optional implementation rather than a core dependency.
 
@@ -740,7 +740,7 @@ Photino should then be treated as an optional implementation rather than a core 
 
 ### Goal
 
-Build the smallest useful Arbor implementation.
+Build the smallest useful Dendron implementation.
 
 ### Scope
 
@@ -778,7 +778,7 @@ Add:
 
 ### Success Criteria
 
-Interactive applications work entirely through Arbor APIs.
+Interactive applications work entirely through Dendron APIs.
 
 ---
 
@@ -792,7 +792,7 @@ Validate SVG as a primary rendering technology.
 
 Implement the SVG chessboard demo.
 
-No SVG-specific Arbor APIs should be required.
+No SVG-specific Dendron APIs should be required.
 
 ---
 
@@ -842,8 +842,8 @@ Implement platform-native hosts.
 Potential packages:
 
 ```text
-Arbor.WebView2
-Arbor.WkWebView
+Dendron.WebView2
+Dendron.WkWebView
 ```
 
 Optional:
@@ -854,7 +854,7 @@ Arbor.Photino
 
 ### Success Criteria
 
-Arbor.Core operates independently of Photino.
+Dendron.Core operates independently of Photino.
 
 Photino becomes optional.
 
@@ -864,7 +864,7 @@ Photino becomes optional.
 
 ### Goal
 
-Validate Arbor with a non-trivial application.
+Validate Dendron with a non-trivial application.
 
 ### Candidate Applications
 
@@ -946,11 +946,11 @@ An application written by someone else adds **one** NuGet package, writes no `.c
 conditions, and gets the host for the operating system it runs on.
 
 ```xml
-<PackageReference Include="Arbor.Something" Version="..." />
+<PackageReference Include="Dendron.Something" Version="..." />
 ```
 
 ```csharp
-var app = ArborWindow.Create("Hello", 500, 300, page);   // macOS, Windows, later Linux
+var app = DendronWindow.Create("Hello", 500, 300, page);   // macOS, Windows, later Linux
 ```
 
 Today the samples reference both hosts and choose in `samples/Shared/SampleWindow.cs`. That does
@@ -959,20 +959,20 @@ not scale to three hosts and is not something to hand to other developers.
 ### Design to try
 
 How .NET itself does it, rather than MAUI's way: MAUI multi-targets platform frameworks and needs
-workloads, which Arbor's plain P/Invoke hosts do not.
+workloads, which Dendron's plain P/Invoke hosts do not.
 
 - One package with a **reference assembly** in `ref/net10.0`: the public API only (`Dom`,
-  `DomElement`, `Html`, `ArborWindow`, ...). The application compiles against it.
+  `DomElement`, `Html`, `DendronWindow`, ...). The application compiles against it.
 - Per-OS **implementations** with the same assembly identity under
   `runtimes/win/lib/net10.0`, `runtimes/osx/lib/net10.0` and later `runtimes/linux/lib/net10.0`.
   The one for the runtime identifier is chosen when the application runs or is published.
-- `ArborWindow.Create(...)` is the only place that knows about hosts, so nothing else changes.
+- `DendronWindow.Create(...)` is the only place that knows about hosts, so nothing else changes.
 
 Two ways to produce the implementations, which the spike decides between:
 
 | | One assembly built three times | Core plus host assemblies |
 | --- | --- | --- |
-| How | `Arbor.dll` with a host compiled in per OS, selected by a build property | `Arbor.Core` for everyone, and `Arbor.WkWebView` and the others loaded by name |
+| How | `Dendron.dll` with a host compiled in per OS, selected by a build property | `Dendron.Core` for everyone, and `Dendron.WkWebView` and the others loaded by name |
 | For | one identity, no loading by name, trimming and AOT friendly | hosts stay separate projects as they are |
 | Against | three builds of one project, the Windows build alone references WebView2 | reflection, and trimming has to be told |
 
@@ -984,12 +984,12 @@ Two ways to produce the implementations, which the spike decides between:
 - Does the reference assembly keep IntelliSense and `IsPackable` simple? Is a hand-built `ref/`
   folder needed?
 - Does a package restored from a local folder behave like one from nuget.org for all of the above?
-- **The name.** `Arbor` on nuget.org is a tree-listing command line tool
-  (checked 2026-12-16), so the package cannot be called that. `Arbor.Core`, `Arbor.Desktop`,
-  `Arbor.UI` and `Arbor.WebView` did not exist then. Whether the `Arbor.` prefix can be reserved
-  with another package called `Arbor` there is not known. The assembly name and the namespace
-  (`Arbor`) need not match the package id, so the name only has to be chosen **before the first
-  publish**; the spike uses a placeholder.
+- **The name.** Decided 2026-12-16: **Dendron** (the project was called Arbor until then). `Arbor`
+  on nuget.org is a tree-listing command line tool, so it could not have been the package id.
+  `Dendron`, `Dendron.Core`, `Dendron.Desktop`, `Dendron.UI` and `Dendron.WebView` did not exist on
+  nuget.org when checked. A note-taking tool of the same name (`dendronhq/dendron`) is on GitHub,
+  in an unrelated field. Still open: the exact package id, and whether the `Dendron.` prefix can
+  be reserved. The spike can use `Dendron` itself as the placeholder.
 
 ### Steps
 
@@ -997,12 +997,12 @@ Two ways to produce the implementations, which the spike decides between:
    implementations. Reference it from a sample outside the solution, as an outside developer would,
    and run it on the Mac and on Windows (`scripts/test-windows.ps1` can build such a sample).
    Record what a plain build and a publish contain. Decide between the two layouts above.
-2. **Linux host.** `Arbor.WebKitGtk` as in [docs/linux-investigation.md](docs/linux-investigation.md),
+2. **Linux host.** `Dendron.WebKitGtk` as in [docs/linux-investigation.md](docs/linux-investigation.md),
    tested in a container, then added to the package as a third implementation.
 3. **Make it the way the samples work.** The samples reference the package layout and use
-   `ArborWindow.Create`; `SampleWindow` keeps only the option checks.
+   `DendronWindow.Create`; `SampleWindow` keeps only the option checks.
 4. **Name and publish.** Choose the id, reserve it, add versioning and package metadata, and
-   write the README section for people who use Arbor.
+   write the README section for people who use Dendron.
 5. **Check it from outside**, on every supported OS, from the published package.
 
 ### Success Criteria
@@ -1010,7 +1010,7 @@ Two ways to produce the implementations, which the spike decides between:
 - A new application needs one package reference and no conditions.
 - The samples build and pass their self-tests on all three systems through the package.
 - A published application contains one host.
-- Nothing in `Arbor.Core`'s public API mentions an operating system.
+- Nothing in `Dendron.Core`'s public API mentions an operating system.
 
 ---
 
@@ -1050,11 +1050,11 @@ Review:
 Long-term target:
 
 ```text
-Arbor.Core
+Dendron.Core
 
-Arbor.WebView2
+Dendron.WebView2
 
-Arbor.WkWebView
+Dendron.WkWebView
 ```
 
 Optional:

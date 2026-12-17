@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 
-namespace Arbor.PageGenerator;
+namespace Dendron.PageGenerator;
 
 /// <summary>
 /// Prototype: for each id in ui/index.html, a property on ui.Page() returning the element,
@@ -30,14 +30,14 @@ public sealed class Generator : IIncrementalGenerator
         var code = new StringBuilder("""
             internal static class PageExtensions
             {
-                public static PageElements Page(this global::Arbor.Dom dom) => new PageElements(dom);
+                public static PageElements Page(this global::Dendron.Dom dom) => new PageElements(dom);
             }
 
             internal readonly struct PageElements
             {
-                private readonly global::Arbor.Dom _dom;
+                private readonly global::Dendron.Dom _dom;
 
-                public PageElements(global::Arbor.Dom dom) => _dom = dom;
+                public PageElements(global::Dendron.Dom dom) => _dom = dom;
 
             """);
 
@@ -48,7 +48,7 @@ public sealed class Generator : IIncrementalGenerator
             var name = string.Concat(id.Split('-', '_').Where(part => part.Length > 0)
                 .Select(part => char.ToUpperInvariant(part[0]) + part.Substring(1)));
             if (names.Add(name))
-                code.AppendLine($"    public global::Arbor.DomElement {name} => _dom[\"#{id}\"];");
+                code.AppendLine($"    public global::Dendron.DomElement {name} => _dom[\"#{id}\"];");
         }
 
         return code.AppendLine("}").ToString();

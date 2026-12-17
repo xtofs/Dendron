@@ -7,7 +7,7 @@ benchmark now runs on the native hosts.
 
 ## Phase 5 recommendation
 
-**Do not add batching to Arbor yet.** At the size of the demos it makes no measurable
+**Do not add batching to Dendron yet.** At the size of the demos it makes no measurable
 difference. If Phase 7 shows a need, add the explicit form described below.
 
 **Decision (project owner, 2026-12-15): deferred.** Revisit with evidence from Phase 7.
@@ -15,7 +15,7 @@ difference. If Phase 7 shows a need, add the explicit form described below.
 ## Measurements
 
 ```bash
-dotnet run -c Release --project samples/Arbor.BatchBenchmark
+dotnet run -c Release --project samples/Dendron.BatchBenchmark
 ```
 
 macOS 26.6.2, Apple silicon, Photino, 100 runs per row. Each run sets the text of N elements.
@@ -50,7 +50,7 @@ cost more per command, so run the benchmark there before relying on these number
 
 ## On the native macOS host (Phase 6)
 
-Same benchmark, `Arbor.WkWebView`, applied ms:
+Same benchmark, `Dendron.WkWebView`, applied ms:
 
 | N | one script per command | explicit batch |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Rules:
 - Commands from a task that outlives the batch it was started in are sent at once.
 - Leaving the block by exception still sends what was queued.
 - `await` inside a batch delays everything queued before it; avoid it.
-- Protocol: `arbor.apply` also accepts an array (version 3).
+- Protocol: `dendron.apply` also accepts an array (version 3).
 
 A later option, not built, is to batch each event handler automatically, since `Dom` knows where a handler
 starts and ends. It changes when updates appear in long-running handlers (progress text would

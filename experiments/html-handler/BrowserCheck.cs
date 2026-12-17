@@ -1,7 +1,7 @@
-using Arbor;
-using Arbor.Samples;
+using Dendron;
+using Dendron.Samples;
 
-namespace Arbor.HtmlExperiment;
+namespace Dendron.HtmlExperiment;
 
 /// <summary>Puts hostile values through the handler into a real page and reads them back.</summary>
 internal static class BrowserCheck
@@ -10,7 +10,7 @@ internal static class BrowserCheck
 
     public static int Run(string[] args)
     {
-        var app = SampleWindow.Create(args, "Arbor HTML handler check", 600, 300, """<body><div id="t"></div></body>""");
+        var app = SampleWindow.Create(args, "Dendron HTML handler check", 600, 300, """<body><div id="t"></div></body>""");
         _ = Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ => Environment.Exit(2));
         app.Ui.Ready += () => _ = Task.Run(async () =>
         {

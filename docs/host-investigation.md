@@ -3,10 +3,10 @@
 ## Conclusion
 
 `IWebViewHost` as proposed in PLAN.md is enough for Phases 1–3. Nothing was added to it.
-Arbor.Core has no Photino reference, so targeting native WebViews looks feasible.
+Dendron.Core has no Photino reference, so targeting native WebViews looks feasible.
 
-**Update, Phase 6:** `Arbor.WkWebView` is built and needed no change to `IWebViewHost`
-`Arbor.WebView2` needed no change either (see the end of this page).
+**Update, Phase 6:** `Dendron.WkWebView` is built and needed no change to `IWebViewHost`
+`Dendron.WebView2` needed no change either (see the end of this page).
 
 **Update, 2026-12-16:** `Arbor.Photino` was removed once both native hosts were proven. What
 this page says about Photino is history.
@@ -41,12 +41,12 @@ as planned because native WebViews offer script execution directly.
   awkward with P/Invoke; returning results by message, as `PhotinoHost` does, avoids them.
 - **Windows:** needs a Win32 window and message loop, plus the WebView2 runtime.
 - **Both:** `IWebViewHost` does not cover window creation, title, size, loading HTML or the run
-  loop. Each host package must supply its own `ArborWindow`. That is most of the native work.
+  loop. Each host package must supply its own `DendronWindow`. That is most of the native work.
 
 ## What a new host must do
 
 - run scripts in call order and accept calls from any thread;
-- define `window.arborHost.post(string)` before `ArborRuntime.Script` runs;
+- define `window.dendronHost.post(string)` before `DendronRuntime.Script` runs;
 - fail or cancel pending evaluations when the window closes;
 - ideally, report exceptions from `ExecuteScriptAsync` scripts as protocol `error` messages.
 
@@ -58,7 +58,7 @@ as planned because native WebViews offer script execution directly.
 - Each `objc_msgSend` argument shape needs its own declaration (arm64 is not variadic there).
 - The runtime is injected with `WKUserScript`, so the HTML is left untouched.
 - Scripts are queued to the main thread with `dispatch_async_f`, so setters never block.
-- `IArborWindow` (`Ui`, `Host`, `Run`) was added to Arbor.Core so applications can swap hosts.
+- `IDendronWindow` (`Ui`, `Host`, `Run`) was added to Dendron.Core so applications can swap hosts.
 - An application needs a menu: without an Edit menu, Cmd+C and Cmd+V do nothing.
 - Closing the window stops the run loop, so `Run()` returns (with Photino it does not).
 - The context menu's Reload emptied the page (it was loaded from a string). The host subclasses
@@ -90,7 +90,7 @@ with the close button and Alt+F4.
 
 ## Developer tools
 
-`ArborWindow` takes `developerTools`, off by default. Checked on macOS 26.6 by reading the
+`DendronWindow` takes `developerTools`, off by default. Checked on macOS 26.6 by reading the
 settings and the items of a simulated right-click:
 
 | Host | When on | Context menu off / on |
@@ -99,14 +99,14 @@ settings and the items of a simulated right-click:
 | WebView2 | `AreDevToolsEnabled`; F12 calls `OpenDevToolsWindow` | not yet run |
 
 - `developerExtrasEnabled` is not a documented WebKit API; it is set by key.
-- `arbor.js` ends with `//# sourceURL=arbor.js`. WKWebView stack traces do not use it for
+- `dendron.js` ends with `//# sourceURL=dendron.js`. WKWebView stack traces do not use it for
   injected scripts (they say `user-script:1`). Whether the inspector's source list does is
   unchecked.
 - Windows: why the hand check saw no context menu is still unknown, hence F12.
 
 ## Loading a page from files
 
-Each `ArborWindow` also takes a `FileInfo`, so `IWebViewHost` did not change.
+Each `DendronWindow` also takes a `FileInfo`, so `IWebViewHost` did not change.
 
 | Host | Loaded with |
 | --- | --- |

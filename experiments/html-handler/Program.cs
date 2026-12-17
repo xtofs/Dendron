@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
-using Arbor;
-using Arbor.DiagramDemo;
-using Arbor.SvgChessDemo;
+using Dendron;
+using Dendron.DiagramDemo;
+using Dendron.SvgChessDemo;
 
-namespace Arbor.HtmlExperiment;
+namespace Dendron.HtmlExperiment;
 
 /// <summary>
 /// Compares the demos' markup, written with Html, with what they built from plain strings before
@@ -29,11 +29,11 @@ internal static class Program
         var selected = diagram.Shapes[3];
 
         var failures = 0;
-        failures += Same("chess board", PlainChess.Board(game), Arbor.SvgChessDemo.Render.Board(game));
+        failures += Same("chess board", PlainChess.Board(game), Dendron.SvgChessDemo.Render.Board(game));
         // The demo writes the space between plies as an entity; the handler version as the character.
-        failures += Same("chess moves", PlainChess.Moves(game).Replace("&emsp;", " "), Arbor.SvgChessDemo.Render.Moves(game));
-        failures += Same("diagram shapes", PlainDiagram.Shapes(diagram, selected), Arbor.DiagramDemo.Render.Shapes(diagram, selected));
-        failures += Same("diagram links", PlainDiagram.Links(diagram), Arbor.DiagramDemo.Render.Links(diagram));
+        failures += Same("chess moves", PlainChess.Moves(game).Replace("&emsp;", " "), Dendron.SvgChessDemo.Render.Moves(game));
+        failures += Same("diagram shapes", PlainDiagram.Shapes(diagram, selected), Dendron.DiagramDemo.Render.Shapes(diagram, selected));
+        failures += Same("diagram links", PlainDiagram.Links(diagram), Dendron.DiagramDemo.Render.Links(diagram));
 
         // A Select without its (Html) cast yields strings. That must not pass quietly.
         try
@@ -51,11 +51,11 @@ internal static class Program
         {
             var large = Sample(count);
             Time($"{count} shapes, plain strings", () => PlainDiagram.Shapes(large, null));
-            Time($"{count} shapes, handler", () => Arbor.DiagramDemo.Render.Shapes(large, null).ToString());
+            Time($"{count} shapes, handler", () => Dendron.DiagramDemo.Render.Shapes(large, null).ToString());
         }
 
         Time("chess board, plain strings", () => PlainChess.Board(game));
-        Time("chess board, handler", () => Arbor.SvgChessDemo.Render.Board(game).ToString());
+        Time("chess board, handler", () => Dendron.SvgChessDemo.Render.Board(game).ToString());
         return failures;
     }
 

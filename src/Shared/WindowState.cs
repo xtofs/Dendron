@@ -1,4 +1,4 @@
-namespace Arbor.Hosting;
+namespace Dendron.Hosting;
 
 /// <summary>
 /// One line of text that remembers where the window was, compiled into each host. What the
@@ -10,7 +10,7 @@ internal static class WindowState
     // One window per process, so one file per application, next to the files PageFiles writes.
     private static string Path => System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
-        System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name ?? "Arbor",
+        System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name ?? "Dendron",
         "window.txt");
 
     public static string? Load()
@@ -34,7 +34,7 @@ internal static class WindowState
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine($"Arbor: window position not saved: {ex.Message}");
+            Console.Error.WriteLine($"Dendron: window position not saved: {ex.Message}");
         }
     }
 }

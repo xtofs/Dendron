@@ -1,11 +1,13 @@
-# Arbor
+# Dendron
 
 A small, command-oriented C# ↔ DOM framework for desktop WebView applications.
 
-```csharp
-using Arbor.WkWebView; // or Arbor.WebView2 on Windows
+*Called Arbor until 2026-12-16. Commit messages, and the commit hashes that the docs cite, use the old name.*
 
-var app = new ArborWindow("Hello", 500, 300, """<button id="go">Go</button><div id="status"></div>""");
+```csharp
+using Dendron.WkWebView; // or Dendron.WebView2 on Windows
+
+var app = new DendronWindow("Hello", 500, 300, """<button id="go">Go</button><div id="status"></div>""");
 
 app.Ui["#go"].OnClick += _ => app.Ui["#status"].Text = "Clicked";
 
@@ -17,7 +19,7 @@ app.Run(); // call from an [STAThread] Main
 Roadmap phases 0–5 (see [PLAN.md](PLAN.md)) are done. Phase 5 measured batching and deferred it;
 it was added in Phase 7 ([details](docs/batching.md)).
 
-Phase 6 (native hosts): `Arbor.WkWebView` works on macOS and `Arbor.WebView2` on Windows,
+Phase 6 (native hosts): `Dendron.WkWebView` works on macOS and `Dendron.WebView2` on Windows,
 where both demos' self-tests pass and the basics have been checked by hand
 ([details](docs/host-investigation.md)).
 
@@ -32,18 +34,18 @@ Phase 8 (typed APIs): the selector API stays
 Needs the .NET 10 SDK or later.
 
 ```bash
-dotnet run --project samples/Arbor.CounterDemo
+dotnet run --project samples/Dendron.CounterDemo
 ```
 
 ```bash
-dotnet run --project samples/Arbor.SvgChessDemo
+dotnet run --project samples/Dendron.SvgChessDemo
 ```
 
 ```bash
-dotnet run --project samples/Arbor.DiagramDemo
+dotnet run --project samples/Dendron.DiagramDemo
 ```
 
-The samples use `Arbor.WkWebView` on macOS and `Arbor.WebView2` on Windows. WebView2 needs the
+The samples use `Dendron.WkWebView` on macOS and `Dendron.WebView2` on Windows. WebView2 needs the
 WebView2 Runtime, which Windows 11 includes. There is no Linux host at present (see
 [TODO.md](TODO.md)).
 
@@ -55,13 +57,13 @@ also takes `-- --measure`, which times drags and re-renders.
 
 | Path | Contents |
 | --- | --- |
-| `src/Arbor.Core` | `Dom`, `DomElement`, `IWebViewHost`, the JavaScript runtime (`arbor.js`) |
-| `src/Arbor.WkWebView` | `ArborWindow` on the native macOS WebView, no third-party packages |
-| `src/Arbor.WebView2` | `ArborWindow` on WebView2 in a plain Win32 window |
+| `src/Dendron.Core` | `Dom`, `DomElement`, `IWebViewHost`, the JavaScript runtime (`dendron.js`) |
+| `src/Dendron.WkWebView` | `DendronWindow` on the native macOS WebView, no third-party packages |
+| `src/Dendron.WebView2` | `DendronWindow` on WebView2 in a plain Win32 window |
 | `src/Shared` | script execution over string messages, compiled into each host |
 | `samples` | Counter/theme demo, SVG chessboard and diagram editor; their HTML and CSS are in each `ui` folder |
-| `samples/Arbor.BatchBenchmark` | Phase 5 measurements |
-| `tests` | Unit tests: `dotnet test tests/Arbor.Core.Tests` |
+| `samples/Dendron.BatchBenchmark` | Phase 5 measurements |
+| `tests` | Unit tests: `dotnet test tests/Dendron.Core.Tests` |
 | `experiments` | Prototypes behind [typed APIs](docs/phase-8.md) and the [HTML handler](docs/html-handler.md), not part of the solution |
 | `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [batching](docs/batching.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
 
@@ -74,7 +76,7 @@ Put `index.html`, stylesheets and images in a `ui` folder and embed them:
 ```
 
 ```csharp
-var app = new ArborWindow("Hello", 500, 300, PageFiles.Extract(typeof(Program).Assembly));
+var app = new DendronWindow("Hello", 500, 300, PageFiles.Extract(typeof(Program).Assembly));
 ```
 
 `PageFiles.Extract` writes them to a folder in the user's local application data, so relative
@@ -93,11 +95,11 @@ timings. Leave the mouse and keyboard alone while the windows are open.
 
 ## Developer tools
 
-Off by default. Turn them on with the last argument of `ArborWindow`, then right-click the page
+Off by default. Turn them on with the last argument of `DendronWindow`, then right-click the page
 and choose Inspect:
 
 ```csharp
-var app = new ArborWindow("Hello", 500, 300, page, developerTools: true);
+var app = new DendronWindow("Hello", 500, 300, page, developerTools: true);
 ```
 
 The demos take `-- --devtools`. On Windows F12 opens them too (not yet tried). Reload, from the

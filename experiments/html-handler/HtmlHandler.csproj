@@ -8,13 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Arbor.WkWebView\Arbor.WkWebView.csproj" />
-    <ProjectReference Include="..\..\src\Arbor.WebView2\Arbor.WebView2.csproj" />
+    <ProjectReference Include="..\..\src\Dendron.WkWebView\Dendron.WkWebView.csproj" />
+    <ProjectReference Include="..\..\src\Dendron.WebView2\Dendron.WebView2.csproj" />
     <Compile Include="..\..\samples\Shared\SampleWindow.cs" Link="SampleWindow.cs" />
-    <Compile Include="..\..\samples\Arbor.SvgChessDemo\Game.cs" Link="Chess\Game.cs" />
-    <Compile Include="..\..\samples\Arbor.SvgChessDemo\Render.cs" Link="Chess\Render.cs" />
-    <Compile Include="..\..\samples\Arbor.DiagramDemo\Model.cs" Link="Diagram\Model.cs" />
-    <Compile Include="..\..\samples\Arbor.DiagramDemo\Render.cs" Link="Diagram\Render.cs" />
+    <Compile Include="..\..\samples\Dendron.SvgChessDemo\Game.cs" Link="Chess\Game.cs" />
+    <Compile Include="..\..\samples\Dendron.SvgChessDemo\Render.cs" Link="Chess\Render.cs" />
+    <Compile Include="..\..\samples\Dendron.DiagramDemo\Model.cs" Link="Diagram\Model.cs" />
+    <Compile Include="..\..\samples\Dendron.DiagramDemo\Render.cs" Link="Diagram\Render.cs" />
   </ItemGroup>
 
 </Project>

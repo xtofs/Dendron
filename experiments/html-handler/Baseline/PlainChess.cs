@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Arbor.SvgChessDemo;
+namespace Dendron.SvgChessDemo;
 
 /// <summary>Markup generation: plain C# strings, no framework involved.</summary>
 internal static class PlainChess

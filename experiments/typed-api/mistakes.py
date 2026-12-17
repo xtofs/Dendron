@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory() as temp:
     shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns('.git', 'bin', 'obj', 'experiments'))
     baseline = {}  # what each self-test reports on purpose
     for name, demo, file, old, new in [('', d, 'Program.cs', '', '') for d in (COUNTER, CHESS, DIAGRAM)] + MISTAKES:
-        folder = copy / 'samples' / f'Arbor.{demo}'
+        folder = copy / 'samples' / f'Dendron.{demo}'
         target, selftest = folder / file, folder / 'SelfTest.cs'
         original, originaltest = target.read_bytes(), selftest.read_bytes()
         assert old.encode() in original, (name, old)
@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as temp:
         if build.returncode:
             print('  build fails')
         else:
-            dll = folder / 'bin/Debug/net10.0' / f'Arbor.{demo}.dll'
+            dll = folder / 'bin/Debug/net10.0' / f'Dendron.{demo}.dll'
             test = run(['dotnet', str(dll), '--selftest'], copy, 90)
             every = [l for l in test.stdout.splitlines() if l.startswith('REPORTED')]
             reported = [l for l in every if l not in baseline.get(demo, [])]

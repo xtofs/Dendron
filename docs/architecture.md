@@ -2,13 +2,13 @@
 
 ```text
 Application
-  → Dom / DomElement        Arbor.Core    builds a command
-  → arbor.apply({...})      Arbor.Core    one script per command
+  → Dom / DomElement        Dendron.Core    builds a command
+  → dendron.apply({...})      Dendron.Core    one script per command
   → IWebViewHost            a host package carries it to the page
-  → arbor.js                Arbor.Core    applies it to the DOM
+  → dendron.js                Dendron.Core    applies it to the DOM
 ```
 
-Events travel back: document listener → `window.arborHost.post` → `IWebViewHost.MessageReceived`
+Events travel back: document listener → `window.dendronHost.post` → `IWebViewHost.MessageReceived`
 → `Dom` queue → handler.
 
 PLAN.md shows a command queue in this path. Commands are queued only inside `ui.Batch()`
@@ -18,10 +18,10 @@ PLAN.md shows a command queue in this path. Commands are queued only inside `ui.
 
 | Piece | Knows about |
 | --- | --- |
-| `arbor.js` | selectors, commands, events. Not the host. |
-| Host shim (`ScriptChannel.Shim`) | how strings cross the boundary. Defines `window.arborHost.post`. |
+| `dendron.js` | selectors, commands, events. Not the host. |
+| Host shim (`ScriptChannel.Shim`) | how strings cross the boundary. Defines `window.dendronHost.post`. |
 | `Dom` | handler registry, readiness, dispatch. Not the host. |
-| `ArborWindow` | window, page loading, script injection, remembering size and position. |
+| `DendronWindow` | window, page loading, script injection, remembering size and position. |
 
 ## Threading
 
@@ -39,11 +39,11 @@ replacement, and one registration (`.square`) covers many elements. The handler 
 element matched through `DomEvent.Id` and `DomEvent.Data`.
 
 All matches are reported, one message per selector. `stopPropagation` in page markup does not
-block them, and Arbor cannot call `preventDefault` (the page has moved on before C# runs).
+block them, and Dendron cannot call `preventDefault` (the page has moved on before C# runs).
 
 ## Window state
 
-`ArborWindow(..., rememberBounds: true)` is on by default. The line of text is whatever the host
+`DendronWindow(..., rememberBounds: true)` is on by default. The line of text is whatever the host
 needs, and `src/Shared/WindowState.cs` only reads and writes it (best effort, compiled into each
 host like `ScriptChannel`):
 
