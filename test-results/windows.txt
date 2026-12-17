@@ -1,5 +1,5 @@
-﻿# Windows test run, 2026-12-16 18:30
-commit 10c29ac on main, 0 uncommitted change(s)
+﻿# Windows test run, 2026-12-16 18:39
+commit 9445434 on main, 0 uncommitted change(s)
 Microsoft Windows NT 10.0.26300.0, AMD64, .NET SDK 11.0.100
 
 ## build
@@ -7,7 +7,7 @@ Microsoft Windows NT 10.0.26300.0, AMD64, .NET SDK 11.0.100
 0 Error(s)
 
 ## unit tests
-Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 1 s
+Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 579 ms
 
 ## CounterDemo --selftest
 host Arbor.WebView2.ArborWindow
@@ -90,16 +90,16 @@ exit code 0
 
 ## DiagramDemo --measure
 host Arbor.WebView2.ArborWindow
-drag, 1 link(s): median 2 ms, p95 3 ms, max 8 ms (n=100)
-drag, 1 link(s), a move every 8 ms: median 3 ms, p95 4 ms, max 6 ms (n=200); 0 of 192 frames with canvas, links and panel out of step
-drag, 20 link(s): median 2 ms, p95 6 ms, max 24 ms (n=100)
-drag, 20 link(s), a move every 8 ms: median 3 ms, p95 5 ms, max 11 ms (n=200); 0 of 187 frames with canvas, links and panel out of step
-add a shape to 50: median 9 ms, p95 13 ms, max 13 ms (n=20)
-drag among 50: median 1 ms, p95 3 ms, max 6 ms (n=100)
-add a shape to 200: median 19 ms, p95 26 ms, max 26 ms (n=20)
-drag among 200: median 2 ms, p95 6 ms, max 6 ms (n=100)
-add a shape to 1000: median 93 ms, p95 107 ms, max 107 ms (n=20)
-drag among 1000: median 2 ms, p95 13 ms, max 16 ms (n=100)
+drag, 1 link(s): median 2 ms, p95 3 ms, max 5 ms (n=100)
+drag, 1 link(s), a move every 8 ms: median 3 ms, p95 5 ms, max 11 ms (n=200); 0 of 188 frames with canvas, links and panel out of step
+drag, 20 link(s): median 4 ms, p95 6 ms, max 17 ms (n=100)
+drag, 20 link(s), a move every 8 ms: median 3 ms, p95 7 ms, max 17 ms (n=200); 0 of 192 frames with canvas, links and panel out of step
+add a shape to 50: median 9 ms, p95 12 ms, max 12 ms (n=20)
+drag among 50: median 1 ms, p95 4 ms, max 5 ms (n=100)
+add a shape to 200: median 20 ms, p95 27 ms, max 27 ms (n=20)
+drag among 200: median 2 ms, p95 6 ms, max 7 ms (n=100)
+add a shape to 1000: median 93 ms, p95 125 ms, max 125 ms (n=20)
+drag among 1000: median 2 ms, p95 14 ms, max 18 ms (n=100)
 exit code 0
 
 RESULT: passed
