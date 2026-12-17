@@ -13,10 +13,20 @@ WebView2, which is Chromium and is expected to be at least as strict), because a
 must be same-origin and `file://` pages are not. The chess demo works around it by putting the
 sprite sheet in the page once (`ChessApp.LoadSprites`).
 
-A fix would be a real origin: a virtual host mapping in WebView2
-(`SetVirtualHostNameToFolderMapping`) and a custom URL scheme handler in WKWebView
-(`WKURLSchemeHandler`). That would also make `fetch` and ES modules from the page folder work.
-Cost: one more thing in each host, and in `IWebViewHost`'s loading path.
+The fix is one custom scheme on both hosts, for example `dendron://app/index.html`, so the
+developer writes the same URLs everywhere. WKWebView: a `WKURLSchemeHandler`. WebView2: a custom
+scheme registration (`CoreWebView2CustomSchemeRegistration`) plus a `WebResourceRequested` handler;
+whether the WebView2 version we reference has it is the first thing to check. A virtual host mapping
+on Windows would work but gives different URLs from macOS, which is the trap to avoid.
+
+Because Dendron answers every request, the pages can be served straight from the embedded
+resources in memory. That removes `PageFiles.Extract` and the temp folder (and the cleanup
+questions that came with it). The mapping from a path to bytes and a content type is written once in
+`Dendron.Core`; each host only adapts it to its API. It also makes `fetch` and ES modules from the
+page work. Things to keep: an easy way to edit pages without rebuilding (perhaps an optional
+folder to serve from instead, for development), and devtools still showing the sources.
+
+Cost: one more thing in each host, and a change to the loading path in `IWebViewHost`.
 
 ## Linux support
 
