@@ -1,5 +1,5 @@
-﻿# Windows test run, 2026-12-17 00:23
-commit 96de1db on scheme-spike, 0 uncommitted change(s)
+﻿# Windows test run, 2026-12-17 00:27
+commit 533a73c on scheme-spike, 0 uncommitted change(s)
 Microsoft Windows NT 10.0.26300.0, AMD64, .NET SDK 11.0.100
 power: on power (100%), plan Balanced
 
@@ -8,7 +8,7 @@ power: on power (100%), plan Balanced
 0 Error(s)
 
 ## unit tests
-Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 549 ms
+Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 598 ms
 
 ## CounterDemo --selftest
 host Dendron.WebView2.DendronWindow
@@ -93,28 +93,44 @@ PASS
 exit code 0
 
 ## SvgChessDemo --selftest (page served as dendron://app/)
-Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.
-   at Dendron.WebView2.WebView2Host.InitializeAsync() in <repo>\src\Dendron.WebView2\WebView2Host.cs:line 151
-   at Dendron.WebView2.WebView2Host.PumpUntilDone(Func`1 start) in <repo>\src\Dendron.WebView2\WebView2Host.cs:line 131
-   at Dendron.WebView2.WebView2Host..ctor(String title, Int32 width, Int32 height, Boolean developerTools, Boolean rememberBounds, PageContent content) in <repo>\src\Dendron.WebView2\WebView2Host.cs:line 75
-   at Dendron.WebView2.DendronWindow..ctor(String title, Int32 width, Int32 height, Boolean developerTools, Boolean rememberBounds, Action`1 load, PageContent content) in <repo>\src\Dendron.WebView2\DendronWindow.cs:line 41
-   at Dendron.WebView2.DendronWindow..ctor(String title, Int32 width, Int32 height, PageContent page, Boolean developerTools, Boolean rememberBounds) in <repo>\src\Dendron.WebView2\DendronWindow.cs:line 30
-   at Dendron.SvgChessDemo.Program.SchemeWindow(String[] args) in <repo>\samples\Dendron.SvgChessDemo\Program.cs:line 26
-   at Dendron.SvgChessDemo.Program.Main(String[] args) in <repo>\samples\Dendron.SvgChessDemo\Program.cs:line 12
-exit code -532462766
+host Dendron.WebView2.DendronWindow
+ok   svg elements are in the SVG namespace
+ok   64 squares, 32 pieces
+ok   status
+ok   a click on a piece reaches its square
+ok   pieces are sprite references
+ok   every sprite reference resolves
+ok   board drawn by a pattern
+ok   page served as dendron://app/
+ok   a separate file can be fetched
+ok   a missing file is a 404
+ok   stylesheet loaded from app.css
+ok   selection class
+ok   selected fill
+ok   move via transform
+ok   selection cleared
+ok   turn passes
+ok   captured piece is hidden
+ok   move list
+ok   new game re-renders
+ok   handlers survive re-render
+ok   Html inside <svg>
+ok   no errors
+PASS
+exit code 0
 
 ## DiagramDemo --measure
 host Dendron.WebView2.DendronWindow
-drag, 1 link(s): median 0 ms, p95 1 ms, max 2 ms (n=100)
-drag, 1 link(s), a move every 8 ms: median 1 ms, p95 2 ms, max 3 ms (n=200); 0 of 143 frames with canvas, links and panel out of step
-drag, 20 link(s): median 1 ms, p95 2 ms, max 5 ms (n=100)
-drag, 20 link(s), a move every 8 ms: median 2 ms, p95 2 ms, max 3 ms (n=200); 0 of 146 frames with canvas, links and panel out of step
-add a shape to 50: median 5 ms, p95 8 ms, max 8 ms (n=20)
-drag among 50: median 0 ms, p95 1 ms, max 2 ms (n=100)
-add a shape to 200: median 12 ms, p95 14 ms, max 14 ms (n=20)
-drag among 200: median 0 ms, p95 1 ms, max 2 ms (n=100)
-add a shape to 1000: median 37 ms, p95 50 ms, max 50 ms (n=20)
-drag among 1000: median 0 ms, p95 1 ms, max 6 ms (n=100)
+drag, 1 link(s): median 0 ms, p95 1 ms, max 3 ms (n=100)
+drag, 1 link(s), a move every 8 ms: median 2 ms, p95 3 ms, max 5 ms (n=200); 0 of 142 frames with canvas, links and panel out of step
+drag, 20 link(s): median 1 ms, p95 3 ms, max 15 ms (n=100)
+drag, 20 link(s), a move every 8 ms: median 3 ms, p95 4 ms, max 5 ms (n=200); 0 of 146 frames with canvas, links and panel out of step
+add a shape to 50: median 8 ms, p95 20 ms, max 20 ms (n=20)
+drag among 50: median 2 ms, p95 4 ms, max 4 ms (n=100)
+add a shape to 200: median 20 ms, p95 26 ms, max 26 ms (n=20)
+drag among 200: median 1 ms, p95 2 ms, max 3 ms (n=100)
+add a shape to 1000: median 43 ms, p95 75 ms, max 75 ms (n=20)
+drag among 1000: median 1 ms, p95 4 ms, max 5 ms (n=100)
 exit code 0
 
-RESULT: FAILED: SvgChessDemo --selftest
+RESULT: passed
