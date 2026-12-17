@@ -936,6 +936,84 @@ Commands remain the foundation in either case.
 
 ---
 
+## Phase 9.5 - Packaging for Other Developers
+
+Added 2026-12-16. Numbered between 9 and 10 so that the existing phase numbers stay valid.
+
+### Goal
+
+An application written by someone else adds **one** NuGet package, writes no `.csproj`
+conditions, and gets the host for the operating system it runs on.
+
+```xml
+<PackageReference Include="Arbor.Something" Version="..." />
+```
+
+```csharp
+var app = ArborWindow.Create("Hello", 500, 300, page);   // macOS, Windows, later Linux
+```
+
+Today the samples reference both hosts and choose in `samples/Shared/SampleWindow.cs`. That does
+not scale to three hosts and is not something to hand to other developers.
+
+### Design to try
+
+How .NET itself does it, rather than MAUI's way: MAUI multi-targets platform frameworks and needs
+workloads, which Arbor's plain P/Invoke hosts do not.
+
+- One package with a **reference assembly** in `ref/net10.0`: the public API only (`Dom`,
+  `DomElement`, `Html`, `ArborWindow`, ...). The application compiles against it.
+- Per-OS **implementations** with the same assembly identity under
+  `runtimes/win/lib/net10.0`, `runtimes/osx/lib/net10.0` and later `runtimes/linux/lib/net10.0`.
+  The one for the runtime identifier is chosen when the application runs or is published.
+- `ArborWindow.Create(...)` is the only place that knows about hosts, so nothing else changes.
+
+Two ways to produce the implementations, which the spike decides between:
+
+| | One assembly built three times | Core plus host assemblies |
+| --- | --- | --- |
+| How | `Arbor.dll` with a host compiled in per OS, selected by a build property | `Arbor.Core` for everyone, and `Arbor.WkWebView` and the others loaded by name |
+| For | one identity, no loading by name, trimming and AOT friendly | hosts stay separate projects as they are |
+| Against | three builds of one project, the Windows build alone references WebView2 | reflection, and trimming has to be told |
+
+### Open questions
+
+- Does a plain `dotnet build` with no runtime identifier copy every OS's implementation into
+  `bin/runtimes/`? Probably, and harmless, but the README should say so. `dotnet publish -r <rid>`
+  should leave only one.
+- Does the reference assembly keep IntelliSense and `IsPackable` simple? Is a hand-built `ref/`
+  folder needed?
+- Does a package restored from a local folder behave like one from nuget.org for all of the above?
+- **The name.** `Arbor` on nuget.org is a tree-listing command line tool
+  (checked 2026-12-16), so the package cannot be called that. `Arbor.Core`, `Arbor.Desktop`,
+  `Arbor.UI` and `Arbor.WebView` did not exist then. Whether the `Arbor.` prefix can be reserved
+  with another package called `Arbor` there is not known. The assembly name and the namespace
+  (`Arbor`) need not match the package id, so the name only has to be chosen **before the first
+  publish**; the spike uses a placeholder.
+
+### Steps
+
+1. **Spike.** Build a local `.nupkg` with the reference assembly and the macOS and Windows
+   implementations. Reference it from a sample outside the solution, as an outside developer would,
+   and run it on the Mac and on Windows (`scripts/test-windows.ps1` can build such a sample).
+   Record what a plain build and a publish contain. Decide between the two layouts above.
+2. **Linux host.** `Arbor.WebKitGtk` as in [docs/linux-investigation.md](docs/linux-investigation.md),
+   tested in a container, then added to the package as a third implementation.
+3. **Make it the way the samples work.** The samples reference the package layout and use
+   `ArborWindow.Create`; `SampleWindow` keeps only the option checks.
+4. **Name and publish.** Choose the id, reserve it, add versioning and package metadata, and
+   write the README section for people who use Arbor.
+5. **Check it from outside**, on every supported OS, from the published package.
+
+### Success Criteria
+
+- A new application needs one package reference and no conditions.
+- The samples build and pass their self-tests on all three systems through the package.
+- A published application contains one host.
+- Nothing in `Arbor.Core`'s public API mentions an operating system.
+
+---
+
 ## Phase 10 - Version 1.0 Review
 
 ### Goal
@@ -990,6 +1068,8 @@ Photino should be retained only if it continues to provide unique value after th
 **Decided 2026-12-16:** the native hosts are proven and `Arbor.Photino` was removed. It was the
 only route to Linux, which is put off (see [TODO.md](TODO.md)). Mentions of Photino elsewhere in
 this plan record how the project got here.
+
+For other developers these are meant to ship as one package, see Phase 9.5.
 
 ---
 
