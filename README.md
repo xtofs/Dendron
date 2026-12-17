@@ -14,6 +14,14 @@ app.Ui["#go"].OnClick += _ => app.Ui["#status"].Text = "Clicked";
 app.Run(); // call from an [STAThread] Main
 ```
 
+## Install
+
+```bash
+dotnet add package Dendron
+```
+
+The package is described in [packaging/README.md](packaging/README.md); how it is released in [docs/releasing.md](docs/releasing.md).
+
 ## Status
 
 Roadmap phases 0–5 (see [PLAN.md](PLAN.md)) are done. Phase 5 measured batching and deferred it;
@@ -58,7 +66,7 @@ also takes `-- --measure`, which times drags and re-renders.
 | Path | Contents |
 | --- | --- |
 | `src/Dendron` | the one assembly, `Dendron.dll`: `Core` (`Dom`, `DomElement`, `IWebViewHost`, the JavaScript runtime `dendron.js`), `Shared` (script execution over string messages, window state) and one host: `MacOS` (the native macOS WebView, no third-party packages) or `Windows` (WebView2 in a plain Win32 window). `DendronHost` picks the host and defaults to the system building. |
-| `packaging`, `scripts/pack.ps1` | the NuGet package: one `Dendron.dll` per system under `runtimes/`, and a reference assembly ([details](docs/packaging-spike.md)) |
+| `packaging`, `scripts/pack.ps1` | the NuGet package: one `Dendron.dll` per system under `runtimes/`, and a reference assembly ([details](docs/packaging.md)) |
 | `samples` | Counter/theme demo, SVG chessboard and diagram editor; their HTML and CSS are in each `ui` folder |
 | `samples/Dendron.BatchBenchmark` | Phase 5 measurements |
 | `tests` | Unit tests: `dotnet test tests/Dendron.Core.Tests`. `tests/Packaging` is an app that uses the package; `scripts/check-package.ps1` packs and runs it. |
@@ -74,7 +82,7 @@ Put `index.html`, stylesheets and images in a `ui` folder and embed them:
 ```
 
 ```csharp
-var app = new DendronWindow("Hello", 500, 300, PageContent.FromEmbedded(typeof(Program).Assembly));
+var app = DendronWindow.Create("Hello", 500, 300, PageContent.FromEmbedded(typeof(Program).Assembly));
 ```
 
 The window answers the page's requests itself, from memory, as `dendron://app/index.html`. Nothing

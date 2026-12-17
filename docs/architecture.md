@@ -2,10 +2,10 @@
 
 ```text
 Application
-  → Dom / DomElement        Dendron.Core    builds a command
-  → dendron.apply({...})      Dendron.Core    one script per command
-  → IWebViewHost            a host package carries it to the page
-  → dendron.js                Dendron.Core    applies it to the DOM
+  → Dom / DomElement        library          builds a command
+  → dendron.apply({...})      library          one script per command
+  → IWebViewHost            the host for this system carries it to the page
+  → dendron.js                library          applies it to the DOM
 ```
 
 Events travel back: document listener → `window.dendronHost.post` → `IWebViewHost.MessageReceived`
@@ -44,7 +44,7 @@ block them, and Dendron cannot call `preventDefault` (the page has moved on befo
 ## Serving the page
 
 A page is a `PageContent`: the files embedded under `ui/` (or, for development, a folder read on
-every request), found by path. `PageContent.cs` in `Dendron.Core` holds the path to bytes and
+every request), found by path. `PageContent.cs` in `src/Dendron/Core` holds the path to bytes and
 content type mapping once; the hosts only adapt it to their API and load `dendron://app/index.html`:
 
 - macOS registers a `WKURLSchemeHandler` for `dendron` on the configuration, answering with an

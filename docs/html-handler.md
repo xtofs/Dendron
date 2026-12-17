@@ -1,6 +1,6 @@
 # An interpolated string handler for HTML
 
-Investigated and **adopted 2026-12-16**. The type is `src/Dendron.Core/Html.cs`, its tests are in
+Investigated and **adopted 2026-12-16**. The type is `src/Dendron/Core/Html.cs`, its tests are in
 `tests/Dendron.Core.Tests`, and the counter self-test checks the escaping in the real WebView.
 `experiments/html-handler` compares the demos' markup with what they built from plain strings
 before.

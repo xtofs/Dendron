@@ -1,56 +1,25 @@
 # Batching
 
 **Added 2026-12-16** as `ui.Batch()`, after Phase 7 showed half-updated frames while dragging on
-WebView2 ([findings](phase-7.md)). The design is below. The Phase 5 recommendation and
-measurements that follow are kept as they were. The Photino host was removed on 2026-12-16; the
-benchmark now runs on the native hosts.
+WebView2 ([findings](phase-7.md)). The design is below, after the measurements that led to it.
 
-## Phase 5 recommendation
+## History: the Phase 5 recommendation
 
-**Do not add batching to Dendron yet.** At the size of the demos it makes no measurable
-difference. If Phase 7 shows a need, add the explicit form described below.
+Measured on the first host (Photino, since removed) and deferred on 2026-12-15: a command costs
+about 0.017 ms, a chess move is five or six commands, and batching starts to matter around 100
+commands per interaction (1000 unbatched updates took 23 ms and landed in more than one animation
+frame in 86% of runs, against 5 ms for an explicit batch, never split). Flushing when idle was
+nearly as fast but its boundaries are accidental, and the two frame-based forms were slower at
+every size. Phase 7 then found the need on WebView2.
 
-**Decision (project owner, 2026-12-15): deferred.** Revisit with evidence from Phase 7.
-
-## Measurements
+## Measurements on the native hosts
 
 ```bash
 dotnet run -c Release --project samples/Dendron.BatchBenchmark
 ```
 
-macOS 26.6.2, Apple silicon, Photino, 100 runs per row. Each run sets the text of N elements.
-
-- **applied ms:** median time until the page has applied all N.
-- **split:** share of runs whose changes landed in more than one animation frame, so that a
-  half-updated screen could have been painted.
-
-| N | one script per command (today) | explicit batch | flush when idle | next frame (JS) | flush every 16 ms |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 0.94 | 1.02 | 1.04 | 8.55 | 19.35 |
-| 5 | 1.19 | 0.99 | 1.00 | 8.59 | 19.39 |
-| 20 | 1.38 | 1.00 | 1.05 | 8.58 | 19.46 |
-| 100 | 4.05 (4% split) | 1.38 | 1.52 | 8.58 | 19.96 |
-| 1000 | 23.45 (86% split) | 5.22 | 7.03 (2% split) | 8.61 | 23.60 |
-
-Splits are 0% where not shown.
-
-What this says:
-
-- A command costs about 0.017 ms. A chess move is five or six commands.
-- Batching starts to matter around 100 commands per interaction, and clearly matters at 1000.
-- An explicit batch is the fastest and was never split.
-- "Flush when idle" is nearly as good, but its boundaries are accidental: 1000 commands went
-  out as about 78 scripts, so it guarantees nothing about what appears together.
-- Both frame-based forms add delay and were not faster at any size. A page that is not being
-  drawn may also stop running animation frames, which would stall commands (not tested).
-
-Limits: one machine, text updates on a small page, and frame splitting is inferred from
-`requestAnimationFrame`, not from captured pixels. **Windows is not measured**; WebView2 may
-cost more per command, so run the benchmark there before relying on these numbers.
-
-## On the native macOS host (Phase 6)
-
-Same benchmark, `Dendron.WkWebView`, applied ms:
+macOS 26.6.2, Apple silicon, WKWebView, 100 runs per row, each setting the text of N elements.
+Applied ms is the median time until the page has applied all N:
 
 | N | one script per command | explicit batch |
 | --- | --- | --- |
@@ -60,10 +29,10 @@ Same benchmark, `Dendron.WkWebView`, applied ms:
 | 100 | 2.40 | 1.31 |
 | 1000 | 19.72 (1% split) | 11.26 |
 
-Setters return much sooner than under Photino (1.2 ms against 16.7 ms for 1000), because
-scripts are queued and the caller does not wait for the UI thread. Unbatched updates almost
-never split across frames. The case for batching is weaker on this host. The tables above
-were measured on Photino (`--photino`).
+Setters return at once, because scripts are queued and the caller does not wait for the UI
+thread. Unbatched updates almost never split across frames on macOS, so the case for batching is
+weaker there; on WebView2 it was clear (see [phase-7.md](phase-7.md)). Frame splitting is inferred
+from `requestAnimationFrame`, not from captured pixels.
 
 ## Design
 

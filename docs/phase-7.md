@@ -43,8 +43,6 @@ Found by reading the code; the editor cannot be built without closing both.
 
 ## Result
 
-The Photino host was removed on 2026-12-16, after these results were recorded.
-
 Built 2026-12-16: `samples/Dendron.DiagramDemo`, about 320 lines of C# for the model, markup and
 editor, plus a page and stylesheet. No JavaScript in the application.
 
@@ -117,17 +115,17 @@ case yet for a synchronization layer.
 
 **Are string selectors good enough?** Mostly. No misspelled selector or id turned up. One
 selector was wrong without any error: `body:not(:has(input:focus))`, meant to skip keys typed
-into inputs, never matches `:focus` while the window is unfocused. Only the Photino self-test
+into inputs, never matches `:focus` while the window is unfocused. Only the self-test on the first host
 showed it. Selectors that depend on page state are the risk, more than typos.
 
 **Does batching need to come back?** Yes, because of Windows. Without it a move sent 3 commands
 plus one per link, each its own script, and selecting sent about 12. Frames in which canvas, links and
 panel disagreed, while dragging:
 
-| Links on the dragged shape | WKWebView | Photino (macOS) | WebView2 |
-| --- | --- | --- | --- |
-| 1 | none | none | 15 of 196 (8%) |
-| 20 | none | 4–7 of 174 | 23 of 197 (12%) |
+| Links on the dragged shape | WKWebView | WebView2 |
+| --- | --- | --- |
+| 1 | none | 15 of 196 (8%) |
+| 20 | none | 23 of 197 (12%) |
 
 The criterion above ("can be seen") is met in ordinary use on WebView2. Each instance lasts one
 frame, and the check does not say whether the links or only the panel lagged.
@@ -139,7 +137,7 @@ from 2 to 3 ms; the other timings did not change noticeably.
 
 ### Windows, Release with batching
 
-A later run by `scripts/test-windows.ps1` (2026-12-16, commit 5be796a, without Photino;
+A later run by `scripts/test-windows.ps1` (2026-12-16, commit 5be796a;
 [full output](../test-results/windows.txt), which later runs overwrite). The Windows columns
 above are from the earlier Debug run without batching.
 

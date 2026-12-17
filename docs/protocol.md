@@ -1,7 +1,7 @@
 # Dendron protocol, version 4
 
-The messages between `Dendron.Core` and `dendron.js`. It is internal: applications use the C# API.
-The C# types are in `src/Dendron.Core/Protocol.cs`.
+The messages between the library and `dendron.js`. It is internal: applications use the C# API.
+The C# types are in `src/Dendron/Core/Protocol.cs`.
 
 ## Transport requirements
 

@@ -42,13 +42,9 @@ so that the policy is checked against both hosts.
 
 ## Linux support
 
-**Status:** after the origin item above; Linux is not a priority (2026-12-16). Investigated 2026-12-16. A probe in a Linux container shows a native host is feasible;
-see [docs/linux-investigation.md](docs/linux-investigation.md). Next: write `Dendron.WebKitGtk`, as step 2 of
+**Status:** not a priority (2026-12-16), and after the 0.1 release. Investigated 2026-12-16. A probe in a Linux container shows a native host is feasible;
+see [docs/linux-investigation.md](docs/linux-investigation.md). Next: write the host, as step 2 of
 [Phase 9.5](PLAN.md).
 
-Removing `Arbor.Photino` (2026-12-16) left no Linux host. Two ways back:
-
-- A native `Dendron.WebKitGtk` in the style of the other two hosts: P/Invoke, no third-party
-  package.
-- Restore `Arbor.Photino` from git history. Less to write, but its differences (no `Run` return
-  on close, the runtime inlined into a copy of the page) come with it.
+The first host (Photino) was removed on 2026-12-16 and left no Linux host. The decision is a native
+host in the style of the other two: P/Invoke, no third-party package, a `Linux` folder in `src/Dendron`.

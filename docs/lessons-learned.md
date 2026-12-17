@@ -1,16 +1,5 @@
 # Lessons learned
 
-## Host (macOS, Photino.NET 4.0.16)
-
-The Photino host was removed on 2026-12-16; these are kept for a possible return on Linux.
-
-- No script evaluation API; see host-investigation.md.
-- Closing the window ends the process with exit code 0 inside `WaitForClose()`. Code after
-  `Run()` does not run. A native host should not inherit this; if Photino stays, applications
-  may need a `Closing` event.
-- Each launch logs an `NSMapGet ... map table argument is NULL` warning from native code.
-  Nothing visibly fails.
-
 ## Host (macOS, WKWebView)
 
 - Both demos passed unchanged on the native host, apart from how the window is created.
@@ -46,11 +35,8 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
 ## Windows (reported by the project owner, 2026-12-15)
 
 - Both self-tests pass, and real mouse clicks work in the chess demo.
-- First impression: the initial render feels slower than on macOS. Not measured, cause unknown.
-  That was on Photino.
 - 2026-12-16: both self-tests pass on `Dendron.WebView2`.
-- Photino prints a `SetLogVerbosity` line at startup, which showed that an earlier run had used
-  the old host. The self-tests now print the host's name first.
+- The self-tests print the host's name first, so a run on the wrong host shows.
 
 ## Phase 7
 

@@ -1,30 +1,19 @@
-# Phase 0.5: host abstraction
+# Hosts
 
 ## Conclusion
 
-`IWebViewHost` as proposed in PLAN.md is enough for Phases 1–3. Nothing was added to it.
-Dendron.Core has no Photino reference, so targeting native WebViews looks feasible.
-
-**Update, Phase 6:** `Dendron.WkWebView` is built and needed no change to `IWebViewHost`
-`Dendron.WebView2` needed no change either (see the end of this page).
-
-**Update, 2026-12-16:** `Arbor.Photino` was removed once both native hosts were proven. What
-this page says about Photino is history.
-
-## What Photino showed
-
-Photino has `SendWebMessage` and a message-received callback, and no script execution or
-evaluation. `PhotinoHost` builds both on messaging (about 100 lines). So the real minimum a
-platform must provide is:
+`IWebViewHost` as proposed in PLAN.md was enough for every phase and has not changed. Both native
+hosts (WKWebView on macOS, WebView2 on Windows) implement it; the library has no reference to
+either, and `DendronWindow.Create` is the only place that chooses. The real minimum a platform
+must provide is:
 
 1. send a string to the page,
 2. receive a string from the page,
 3. get the shim and runtime into the page at load.
 
-`ExecuteScriptAsync` / `EvaluateScriptAsync` can be derived from those. The interface is kept
-as planned because native WebViews offer script execution directly.
+`ExecuteScriptAsync` and `EvaluateScriptAsync` are derived from those (`src/Dendron/Shared/ScriptChannel.cs`).
 
-## Native candidates
+## What the native WebViews offer
 
 | Need | WebView2 | WKWebView |
 | --- | --- | --- |
@@ -38,7 +27,7 @@ as planned because native WebViews offer script execution directly.
 
 - **macOS:** reaching WKWebView from .NET means either the `macos` workload's bindings (ties the
   package to `net10.0-macos`) or Objective-C runtime P/Invoke. Completion-handler blocks are
-  awkward with P/Invoke; returning results by message, as `PhotinoHost` does, avoids them.
+  awkward with P/Invoke; returning results by message avoids them.
 - **Windows:** needs a Win32 window and message loop, plus the WebView2 runtime.
 - **Both:** `IWebViewHost` does not cover window creation, title, size, loading HTML or the run
   loop. Each host package must supply its own `DendronWindow`. That is most of the native work.
@@ -53,14 +42,13 @@ as planned because native WebViews offer script execution directly.
 ## Phase 6: what the WKWebView host showed
 
 - Objective-C runtime P/Invoke works from plain `net10.0`: no `macos` workload, no NuGet package.
-- No Objective-C blocks were needed. Results return as messages, using the same framing as
-  Photino (`src/Shared/ScriptChannel.cs`).
+- No Objective-C blocks were needed. Results return as messages (`src/Dendron/Shared/ScriptChannel.cs`).
 - Each `objc_msgSend` argument shape needs its own declaration (arm64 is not variadic there).
 - The runtime is injected with `WKUserScript`, so the HTML is left untouched.
 - Scripts are queued to the main thread with `dispatch_async_f`, so setters never block.
-- `IDendronWindow` (`Ui`, `Host`, `Run`) was added to Dendron.Core so applications can swap hosts.
+- `IDendronWindow` (`Ui`, `Host`, `Run`) was added to the library so applications can swap hosts.
 - An application needs a menu: without an Edit menu, Cmd+C and Cmd+V do nothing.
-- Closing the window stops the run loop, so `Run()` returns (with Photino it does not).
+- Closing the window stops the run loop, so `Run()` returns.
 - The context menu's Reload emptied the page (it was loaded from a string). The host subclasses
   `WKWebView` and removes the item in `willOpenMenu:withEvent:`.
 

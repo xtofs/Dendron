@@ -1,7 +1,7 @@
 # Linux support: first findings
 
 Started 2026-12-16. The question from [TODO.md](../TODO.md): a native `Dendron.WebKitGtk` host in the
-style of the other two, or `Arbor.Photino` restored from git.
+style of the other two, or the first host (Photino) restored from git history. Decided: native.
 
 ## How it was tried
 
@@ -40,23 +40,19 @@ Two things differ from what the headers suggest:
 - Results come back by message, as on the other hosts, so none of the awkward completion callbacks
   are needed.
 
-## Native host or Photino
+## Why native, not Photino
 
-| | Native `Dendron.WebKitGtk` | Restore `Arbor.Photino` |
-| --- | --- | --- |
-| Code | about the size of `WkHost` (200 lines) plus a shared `ScriptChannel` | little, but its adapter must be revived |
-| Dependencies | none beyond the system libraries | a third-party package with its own native libraries |
-| `Run` returns on close | yes | no, see [lessons-learned.md](lessons-learned.md) |
-| Runtime injection | injected script, like the others | inlined into a copy of the page |
-| Tested here | yes, in a container | not tried |
-
-Photino on Linux is WebKitGTK as well, so restoring it only adds a layer. **Recommendation: write
-the native host.**
+The removed Photino host would need its adapter revived, brings a third-party package with native
+libraries, does not return from `Run` when the window closes, and inlines the runtime into a copy of
+the page. Photino on Linux is WebKitGTK as well, so restoring it only adds a layer. A native host is
+about the size of `WkHost` (200 lines) plus the shared `ScriptChannel`, injects the runtime like the
+other hosts, and was tested in a container. **Decision: write the native host**, as a `Linux` folder
+of `src/Dendron` with its own `DENDRON_LINUX` branch in `DendronWindow.Create`.
 
 ## Not yet tried
 
-- A page loaded from a file, and read access to its folder (`webkit_web_view_load_uri` with a
-  `file:` URL, `allow-file-access-from-file-urls`).
+- Serving the page through the `dendron://app/` scheme, as the other two hosts do
+  (`webkit_web_context_register_uri_scheme`), which replaces loading from a file.
 - Developer tools (`webkit_settings_set_enable_developer_extras`) and removing Reload from the
   context menu (`context-menu` signal).
 - Remembering the window position: X11 allows it, Wayland does not let an application place its

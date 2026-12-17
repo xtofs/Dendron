@@ -839,24 +839,13 @@ Use measurement rather than assumptions.
 
 Implement platform-native hosts.
 
-Potential packages:
-
-```text
-Dendron.WebView2
-Dendron.WkWebView
-```
-
-Optional:
-
-```text
-Arbor.Photino
-```
+**Done 2026-12-16:** a WKWebView host for macOS and a WebView2 host for Windows, both behind
+`IWebViewHost` (see [docs/host-investigation.md](docs/host-investigation.md)). The Photino host
+was removed, so Linux needs a native host of its own (Phase 9.5, step 2).
 
 ### Success Criteria
 
-Dendron.Core operates independently of Photino.
-
-Photino becomes optional.
+The library operates independently of Photino. Met.
 
 ---
 
@@ -953,55 +942,33 @@ conditions, and gets the host for the operating system it runs on.
 var app = DendronWindow.Create("Hello", 500, 300, page);   // macOS, Windows, later Linux
 ```
 
-Today the samples reference both hosts and choose in `samples/Shared/SampleWindow.cs`. That does
-not scale to three hosts and is not something to hand to other developers.
-
-### Design to try
+### Design (decided 2026-12-17: layout A)
 
 How .NET itself does it, rather than MAUI's way: MAUI multi-targets platform frameworks and needs
 workloads, which Dendron's plain P/Invoke hosts do not.
 
 - One package with a **reference assembly** in `ref/net10.0`: the public API only (`Dom`,
   `DomElement`, `Html`, `DendronWindow`, ...). The application compiles against it.
-- Per-OS **implementations** with the same assembly identity under
-  `runtimes/win/lib/net10.0`, `runtimes/osx/lib/net10.0` and later `runtimes/linux/lib/net10.0`.
+- One **`Dendron.dll` per operating system**, with the same assembly identity, under
+  `runtimes/osx/lib/net10.0`, `runtimes/win/lib/net10.0` and later `runtimes/linux/lib/net10.0`.
   The one for the runtime identifier is chosen when the application runs or is published.
-- `DendronWindow.Create(...)` is the only place that knows about hosts, so nothing else changes.
+- The host classes are internal; `DendronWindow.Create(...)` is the only place that knows about hosts.
+- The WebView2 dependency is removed from builds that are not for Windows by a `buildTransitive`
+  targets file.
 
-Two ways to produce the implementations, which the spike decides between:
-
-| | One assembly built three times | Core plus host assemblies |
-| --- | --- | --- |
-| How | `Dendron.dll` with a host compiled in per OS, selected by a build property | `Dendron.Core` for everyone, and `Dendron.WkWebView` and the others loaded by name |
-| For | one identity, no loading by name, trimming and AOT friendly | hosts stay separate projects as they are |
-| Against | three builds of one project, the Windows build alone references WebView2 | reflection, and trimming has to be told |
-
-### Open questions
-
-- Does a plain `dotnet build` with no runtime identifier copy every OS's implementation into
-  `bin/runtimes/`? Probably, and harmless, but the README should say so. `dotnet publish -r <rid>`
-  should leave only one.
-- Does the reference assembly keep IntelliSense and `IsPackable` simple? Is a hand-built `ref/`
-  folder needed?
-- Does a package restored from a local folder behave like one from nuget.org for all of the above?
-- **The name.** Decided 2026-12-16: **Dendron** (the project was called Arbor until then). `Arbor`
-  on nuget.org is a tree-listing command line tool, so it could not have been the package id.
-  `Dendron`, `Dendron.Core`, `Dendron.Desktop`, `Dendron.UI` and `Dendron.WebView` did not exist on
-  nuget.org when checked. A note-taking tool of the same name (`dendronhq/dendron`) is on GitHub,
-  in an unrelated field. Still open: the exact package id, and whether the `Dendron.` prefix can
-  be reserved. The spike can use `Dendron` itself as the placeholder.
+The spike, the alternative (core plus host assemblies loaded by name) and what was found are in
+[docs/packaging.md](docs/packaging.md). **The name:** the project was called Arbor until
+2026-12-16; `Arbor` on nuget.org is a tree-listing tool. The package id is `Dendron` (free on
+nuget.org on 2026-12-17; whether the `Dendron.` prefix can be reserved is open).
 
 ### Steps
 
-1. **Spike.** *(2026-12-17: done on macOS and Windows, layout A chosen; see [docs/packaging-spike.md](docs/packaging-spike.md).)* Build a local `.nupkg` with the reference assembly and the macOS and Windows
-   implementations. Reference it from a sample outside the solution, as an outside developer would,
-   and run it on the Mac and on Windows (`scripts/test-windows.ps1` can build such a sample).
-   Record what a plain build and a publish contain. Decide between the two layouts above.
+1. **Spike.** *(2026-12-17: done on macOS and Windows, layout A chosen; see [docs/packaging.md](docs/packaging.md).)*
 2. **Linux host.** `Dendron.WebKitGtk` as in [docs/linux-investigation.md](docs/linux-investigation.md),
    tested in a container, then added to the package as a third implementation.
-3. **Make it the way the samples work.** *(2026-12-17: done on macOS and Windows. `src/Dendron` is the one project, `packaging/` and `scripts/pack.ps1` build the package, `tests/Packaging` uses it. The samples reference the project, not the package, and `DendronWindow.Create` is the only host switch; see [docs/packaging-spike.md](docs/packaging-spike.md).)* The samples reference the package layout and use
+3. **Make it the way the samples work.** *(2026-12-17: done on macOS and Windows. `src/Dendron` is the one project, `packaging/` and `scripts/pack.ps1` build the package, `tests/Packaging` uses it. The samples reference the project, not the package, and `DendronWindow.Create` is the only host switch; see [docs/packaging.md](docs/packaging.md).)* The samples reference the package layout and use
    `DendronWindow.Create`; `SampleWindow` keeps only the option checks.
-4. **Name and publish.** Choose the id, reserve it, add versioning and package metadata, and
+4. **Name and publish.** *(2026-12-17: package `Dendron` 0.1.0, MIT, metadata and README are in; publishing by hand, see [docs/releasing.md](docs/releasing.md).)* Choose the id, reserve it, add versioning and package metadata, and
    write the README section for people who use Dendron.
 5. **Check it from outside**, on every supported OS, from the published package.
 
@@ -1010,7 +977,7 @@ Two ways to produce the implementations, which the spike decides between:
 - A new application needs one package reference and no conditions.
 - The samples build and pass their self-tests on all three systems through the package.
 - A published application contains one host.
-- Nothing in `Dendron.Core`'s public API mentions an operating system.
+- Nothing in the library's public API mentions an operating system.
 
 ---
 
@@ -1047,29 +1014,15 @@ Review:
 
 # Expected Package Structure
 
-Long-term target:
+One package, `Dendron`, with a reference assembly and one `Dendron.dll` per operating system
+(Phase 9.5, [docs/packaging.md](docs/packaging.md)). In the repository the sources are one project,
+`src/Dendron`, with `Core`, `Shared` and one folder per host (`MacOS`, `Windows`, later `Linux`).
 
-```text
-Dendron.Core
+The Photino host was removed on 2026-12-16 once the native hosts were proven. It was the only route
+to Linux, which is put off (see [TODO.md](TODO.md)). Mentions of Photino elsewhere in this plan
+record how the project got here.
 
-Dendron.WebView2
 
-Dendron.WkWebView
-```
-
-Optional:
-
-```text
-Arbor.Photino
-```
-
-Photino should be retained only if it continues to provide unique value after the native host architecture has been proven.
-
-**Decided 2026-12-16:** the native hosts are proven and `Arbor.Photino` was removed. It was the
-only route to Linux, which is put off (see [TODO.md](TODO.md)). Mentions of Photino elsewhere in
-this plan record how the project got here.
-
-For other developers these are meant to ship as one package, see Phase 9.5.
 
 ---
 

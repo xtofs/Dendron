@@ -8,9 +8,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <PackageId>Dendron</PackageId>
     <Version Condition="'$(Version)' == ''">0.1.0</Version>
-    <Description>A small command-oriented bridge between C# and the DOM of a desktop web view.</Description>
+    <Description>A small command-oriented bridge between C# and the DOM of a desktop web view: WKWebView on macOS, WebView2 on Windows, one package reference.</Description>
     <Authors>xtofs</Authors>
+    <Copyright>Copyright (c) 2026 xtofs</Copyright>
+    <PackageTags>webview;wkwebview;webview2;desktop;dom;html;ui</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://github.com/xtofs/Dendron</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/xtofs/Dendron</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <!-- NU5128/NU5100: a package without lib/ files; the assemblies are in ref/ and runtimes/. -->
@@ -22,6 +28,8 @@
     <None Include="$(Artifacts)ref/Dendron.dll" Pack="true" PackagePath="ref/net10.0/" />
     <None Include="$(Artifacts)macos/Dendron.dll" Pack="true" PackagePath="runtimes/osx/lib/net10.0/" />
     <None Include="$(Artifacts)windows/Dendron.dll" Pack="true" PackagePath="runtimes/win/lib/net10.0/" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="../LICENSE" Pack="true" PackagePath="/" Visible="false" />
     <None Include="buildTransitive/Dendron.targets" Pack="true" PackagePath="buildTransitive/" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
   </ItemGroup>

@@ -23,7 +23,7 @@ Investigated 2026-12-16 on macOS. The code is in `experiments/typed-api`, outsid
 
 ### Recommendation
 
-**Keep the selector API, and add no typed wrappers to `Dendron.Core`.** A source generator for
+**Keep the selector API, and add no typed wrappers to the library.** A source generator for
 the ids in `index.html` meets the criteria and is worth offering as a separate, optional
 package. Build it only if compile-time checking of page ids is wanted: most of what it catches
 is already reported at run time.
