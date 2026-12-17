@@ -19,6 +19,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        SampleWindow.CheckOptions(args);
         var spans = string.Concat(Enumerable.Range(0, Sizes.Max()).Select(i => $"<span id=\"c{i}\">.</span> "));
         var app = SampleWindow.Create(args, "Arbor batching benchmark", 900, 600, $"<body style=\"font:10px monospace\">{spans}</body>");
         app.Ui.Error += error => Console.WriteLine(error);

@@ -7,6 +7,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        SampleWindow.CheckOptions(args, "--selftest");
         var app = SampleWindow.Create(args, "Arbor SVG Chess", 900, 700, PageFiles.Extract(typeof(Program).Assembly));
         _ = new ChessApp(app.Ui);
 

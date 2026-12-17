@@ -7,6 +7,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        SampleWindow.CheckOptions(args, "--selftest", "--measure");
         var app = SampleWindow.Create(args, "Arbor Diagram", 1000, 700, PageFiles.Extract(typeof(Program).Assembly));
         var editor = new Editor(app.Ui);
 

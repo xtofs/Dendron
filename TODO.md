@@ -2,22 +2,6 @@
 
 Work noted for later that is not a phase in [PLAN.md](PLAN.md).
 
-## Reject unknown command line options in the samples
-
-**When:** not decided.
-
-The samples test for each option with `args.Contains`, so a mistyped one such as `--devtool` is
-ignored without a word. The options are `--devtools`, `--selftest` and, in the
-diagram editor, `--measure`.
-
-- [`System.CommandLine`](https://learn.microsoft.com/dotnet/standard/commandline/) rejects
-  unknown options, suggests the intended one and provides `--help`. It adds a package to every
-  sample.
-- A shared check of `args` against the known options, next to `SampleWindow`, is a few lines
-  and no dependency.
-- Suggested: the shared check while all options are plain switches; `System.CommandLine` once
-  one takes a value.
-
 ## Remember window size and position
 
 **When:** not decided.
