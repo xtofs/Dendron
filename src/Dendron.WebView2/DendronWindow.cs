@@ -13,7 +13,7 @@ public sealed class DendronWindow : IDendronWindow
     /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
     /// <param name="rememberBounds">Restores the size and position of the last run, and saves them on close.</param>
     public DendronWindow(string title, int width, int height, string html, bool developerTools = false, bool rememberBounds = true)
-        : this(title, width, height, developerTools, rememberBounds, host => host.Load(html))
+        : this(title, width, height, developerTools, rememberBounds, host => host.Load(html), null)
     {
     }
 
@@ -21,18 +21,24 @@ public sealed class DendronWindow : IDendronWindow
     /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
     /// <param name="rememberBounds">Restores the size and position of the last run, and saves them on close.</param>
     public DendronWindow(string title, int width, int height, FileInfo page, bool developerTools = false, bool rememberBounds = true)
-        : this(title, width, height, developerTools, rememberBounds, host => host.Load(page))
+        : this(title, width, height, developerTools, rememberBounds, host => host.Load(page), null)
     {
     }
 
-    private DendronWindow(string title, int width, int height, bool developerTools, bool rememberBounds, Action<WebView2Host> load)
+    /// <summary>Shows a page served from memory as <c>dendron://app/</c>, with relative links to its other files.</summary>
+    public DendronWindow(string title, int width, int height, PageContent page, bool developerTools = false, bool rememberBounds = true)
+        : this(title, width, height, developerTools, rememberBounds, host => host.Load(page), page)
+    {
+    }
+
+    private DendronWindow(string title, int width, int height, bool developerTools, bool rememberBounds, Action<WebView2Host> load, PageContent? content)
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Dendron.WebView2 runs on Windows only.");
         if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
             throw new InvalidOperationException("Create the window on an [STAThread] thread.");
 
-        _host = new WebView2Host(title, width, height, developerTools, rememberBounds);
+        _host = new WebView2Host(title, width, height, developerTools, rememberBounds, content);
         Ui = new Dom(_host); // before loading, so the page's first message is not missed
         load(_host);
     }

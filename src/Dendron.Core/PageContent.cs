@@ -16,6 +16,15 @@ public sealed class PageContent
         Page = page;
     }
 
+    /// <summary>The URL scheme the hosts serve the page under, the same on every platform.</summary>
+    public const string Scheme = "dendron";
+
+    /// <summary>The host part of the page's URLs: <c>dendron://app/index.html</c>.</summary>
+    public const string Authority = "app";
+
+    /// <summary>The URL of the page, or of another file when <paramref name="path"/> is given.</summary>
+    public string Url(string? path = null) => $"{Scheme}://{Authority}/{path ?? Page}";
+
     /// <summary>The page to show first, relative to the root, such as <c>index.html</c>.</summary>
     public string Page { get; }
 

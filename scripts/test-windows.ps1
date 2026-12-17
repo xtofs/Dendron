@@ -39,8 +39,8 @@ function Add-Lines($lines) {
 }
 
 # Runs a demo with a time limit, so that a window that hangs cannot hang the script.
-function Invoke-Demo($name, $option, $seconds) {
-    Add-Lines @('', "## $name $option")
+function Invoke-Demo($name, $option, $seconds, $note = '') {
+    Add-Lines @('', "## $name $option$note")
 
     $dll = Join-Path $root "samples/Dendron.$name/bin/Release/net10.0/Dendron.$name.dll"
     $out = [IO.Path]::GetTempFileName()
@@ -103,6 +103,12 @@ if ($LASTEXITCODE -eq 0) {
     foreach ($demo in 'CounterDemo', 'SvgChessDemo', 'DiagramDemo') {
         Invoke-Demo $demo '--selftest' 90
     }
+
+    # The page served from memory as dendron://app/ instead of from a folder.
+    $env:DENDRON_SCHEME = '1'
+    Invoke-Demo 'SvgChessDemo' '--selftest' 90 ' (page served as dendron://app/)'
+    Remove-Item Env:DENDRON_SCHEME
+
     if (-not $SkipMeasure) { Invoke-Demo 'DiagramDemo' '--measure' 240 }
 }
 else {

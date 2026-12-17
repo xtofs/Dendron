@@ -11,8 +11,6 @@ namespace Dendron.WkWebView;
 /// </summary>
 internal sealed class WkHost : IWebViewHost
 {
-    private const string Scheme = "dendron", Authority = "app";
-
     private static readonly string Shim = ScriptChannel.Shim(
         send: "text => window.webkit.messageHandlers.dendron.postMessage(text)",
         receive: "run => window.dendronHostRun = run");
@@ -44,7 +42,7 @@ internal sealed class WkHost : IWebViewHost
             Send(Send(configuration, Sel("preferences")), Sel("setValue:forKey:"),
                 Send(Class("NSNumber"), Sel("numberWithBool:"), 1), ObjC.String("developerExtrasEnabled"));
         if (_content is not null) // the page's files are answered from memory, as dendron://app/...
-            Send(configuration, Sel("setURLSchemeHandler:forURLScheme:"), Send(Send(CreateSchemeHandlerClass(), Sel("alloc")), Sel("init")), ObjC.String(Scheme));
+            Send(configuration, Sel("setURLSchemeHandler:forURLScheme:"), Send(Send(CreateSchemeHandlerClass(), Sel("alloc")), Sel("init")), ObjC.String(PageContent.Scheme));
         var contentController = Send(configuration, Sel("userContentController"));
         Send(contentController, Sel("addScriptMessageHandler:name:"), target, ObjC.String("dendron"));
 
@@ -95,7 +93,7 @@ internal sealed class WkHost : IWebViewHost
 
     public void Load(PageContent page) =>
         Send(_webView, Sel("loadRequest:"), Send(Class("NSURLRequest"), Sel("requestWithURL:"),
-            Send(Class("NSURL"), Sel("URLWithString:"), ObjC.String($"{Scheme}://{Authority}/{page.Page}"))));
+            Send(Class("NSURL"), Sel("URLWithString:"), ObjC.String(page.Url()))));
 
     public void Show()
     {
@@ -205,20 +203,14 @@ internal sealed class WkHost : IWebViewHost
                 ? (bytes, type)
                 : default;
 
-            nint response;
-            if (found.type is null)
-            {
-                response = Send(Send(Class("NSHTTPURLResponse"), Sel("alloc")),
-                    Sel("initWithURL:statusCode:HTTPVersion:headerFields:"), url, 404, 0, 0);
-                found = ([], "text/plain");
-            }
-            else
-            {
-                response = Send(Send(Class("NSURLResponse"), Sel("alloc")),
-                    Sel("initWithURL:MIMEType:expectedContentLength:textEncodingName:"),
-                    url, ObjC.String(found.type), found.bytes.Length,
-                    PageContent.IsText(found.type) ? ObjC.String("utf-8") : 0);
-            }
+            // An HTTP response, so that fetch and XMLHttpRequest see a status and headers.
+            var status = found.type is null ? 404 : 200;
+            if (found.type is null) found = ([], "text/plain");
+            var contentType = PageContent.IsText(found.type) ? $"{found.type}; charset=utf-8" : found.type;
+            var headers = Send(Class("NSDictionary"), Sel("dictionaryWithObject:forKey:"),
+                ObjC.String(contentType), ObjC.String("Content-Type"));
+            var response = Send(Send(Class("NSHTTPURLResponse"), Sel("alloc")),
+                Sel("initWithURL:statusCode:HTTPVersion:headerFields:"), url, status, ObjC.String("HTTP/1.1"), headers);
             Send(response, Sel("autorelease"));
 
             Send(task, Sel("didReceiveResponse:"), response);

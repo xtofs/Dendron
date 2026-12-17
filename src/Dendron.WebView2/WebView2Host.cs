@@ -31,12 +31,14 @@ internal sealed class WebView2Host : IWebViewHost
     private readonly nint _window;
     private readonly bool _developerTools;
     private readonly bool _rememberBounds;
+    private readonly PageContent? _content;
+    private CoreWebView2Environment? _environment;
     private bool _maximize;
     private CoreWebView2Controller? _controller;
     private CoreWebView2? _webView;
     private bool _closed; // window thread only
 
-    public unsafe WebView2Host(string title, int width, int height, bool developerTools, bool rememberBounds)
+    public unsafe WebView2Host(string title, int width, int height, bool developerTools, bool rememberBounds, PageContent? content = null)
     {
         if (_current is not null) throw new InvalidOperationException("Only one window per process is supported.");
 
@@ -56,6 +58,7 @@ internal sealed class WebView2Host : IWebViewHost
         if (RegisterClassExW(in windowClass) == 0) throw LastError("RegisterClassExW");
 
         _developerTools = developerTools;
+        _content = content;
         _current = this;
         _window = CreateWindowExW(0, ClassName, title, WS_OVERLAPPEDWINDOW, 0, 0, 0, 0, 0, 0, instance, 0);
         if (_window == 0) throw LastError("CreateWindowExW");
@@ -85,6 +88,8 @@ internal sealed class WebView2Host : IWebViewHost
         if (!page.Exists) throw new FileNotFoundException("The page was not found.", page.FullName);
         _webView!.Navigate(new Uri(page.FullName).AbsoluteUri);
     }
+
+    public void Load(PageContent page) => _webView!.Navigate(page.Url());
 
     public void Run()
     {
@@ -139,7 +144,17 @@ internal sealed class WebView2Host : IWebViewHost
             Assembly.GetEntryAssembly()?.GetName().Name ?? "Dendron",
             "WebView2");
 
-        var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: data);
+        // The page's files are answered from memory as dendron://app/..., as on macOS.
+        // A secure context, so features that need one behave as they do for https pages.
+        var options = new CoreWebView2EnvironmentOptions();
+        if (_content is not null)
+            options.CustomSchemeRegistrations.Add(new CoreWebView2CustomSchemeRegistration(PageContent.Scheme)
+            {
+                HasAuthorityComponent = true,
+                TreatAsSecure = true,
+            });
+
+        var environment = _environment = await CoreWebView2Environment.CreateAsync(userDataFolder: data, options: options);
         _controller = await environment.CreateCoreWebView2ControllerAsync(_window);
         _webView = _controller.CoreWebView2;
 
@@ -155,7 +170,24 @@ internal sealed class WebView2Host : IWebViewHost
             Console.Error.WriteLine($"Dendron.WebView2: WebView2 process failed: {e.ProcessFailedKind}");
         await _webView.AddScriptToExecuteOnDocumentCreatedAsync(Script);
 
+        if (_content is not null)
+        {
+            _webView.AddWebResourceRequestedFilter($"{PageContent.Scheme}://{PageContent.Authority}/*", CoreWebView2WebResourceContext.All);
+            _webView.WebResourceRequested += (_, e) => Guard(() => Serve(e));
+        }
+
         FitWebView();
+    }
+
+    private void Serve(CoreWebView2WebResourceRequestedEventArgs e)
+    {
+        var found = _content!.TryGet(new Uri(e.Request.Uri).AbsolutePath, out var bytes, out var type);
+        if (!found) (bytes, type) = ([], "text/plain");
+
+        var charset = PageContent.IsText(type) ? "; charset=utf-8" : "";
+        e.Response = _environment!.CreateWebResourceResponse(
+            new MemoryStream(bytes), found ? 200 : 404, found ? "OK" : "Not Found",
+            $"Content-Type: {type}{charset}\r\nContent-Length: {bytes.Length}");
     }
 
     // F12 went with the other accelerator keys, so it is handled here.
