@@ -19,15 +19,7 @@ public sealed class DendronWindow : IDendronWindow
     {
     }
 
-    /// <summary>Shows a page from a file, which may link to files in its folder.</summary>
-    /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
-    /// <param name="rememberBounds">Restores the size and position of the last run, and saves them on close.</param>
-    public DendronWindow(string title, int width, int height, FileInfo page, bool developerTools = false, bool rememberBounds = true)
-        : this(title, width, height, developerTools, rememberBounds, host => host.Load(page), null)
-    {
-    }
-
-    /// <summary>Shows a page served from memory as <c>dendron://app/</c>, with relative links to its other files.</summary>
+    /// <summary>Shows a page served as <c>dendron://app/</c>, with relative links to its other files.</summary>
     public DendronWindow(string title, int width, int height, PageContent page, bool developerTools = false, bool rememberBounds = true)
         : this(title, width, height, developerTools, rememberBounds, host => host.Load(page), page)
     {

@@ -28,15 +28,13 @@ internal sealed class SelfTest
             await Expect("a click on a piece reaches its square",
                 "(r => document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).id)($('#e2').getBoundingClientRect())", "e2");
 
-            await Expect("pieces are sprite references", "count('.piece use[href^=\"#\"]') + ',' + count('symbol')", "32,12");
-            await Expect("every sprite reference resolves", "[...document.querySelectorAll('.piece use')].filter(u => !document.querySelector(u.getAttribute('href'))).length", "0");
+            await Expect("pieces refer to the sprite sheet", "count('.piece use[href^=\"pieces.svg#\"]')", "32");
+            await Expect("page served as dendron://app/", "location.origin", "dendron://app");
+            await Expect("a separate file can be fetched", "(x => (x.open('GET', 'pieces.svg', false), x.send(), x.status))(new XMLHttpRequest())", "200");
+            await Expect("a missing file is a 404", "(x => (x.open('GET', 'missing.svg', false), x.send(), x.status))(new XMLHttpRequest())", "404");
+            // A reference that does not resolve draws nothing and has an empty box.
+            await Expect("the sprites are drawn", "[...document.querySelectorAll('.piece use')].every(u => u.getBBox().width > 0)", "true");
             await Expect("board drawn by a pattern", "$('#board > svg > rect').getAttribute('fill')", "url(#board-squares)");
-            if (Environment.GetEnvironmentVariable("DENDRON_SCHEME") is not null)
-            {
-                await Expect("page served as dendron://app/", "location.origin", "dendron://app");
-                await Expect("a separate file can be fetched", "(x => (x.open('GET', 'pieces.svg', false), x.send(), x.status))(new XMLHttpRequest())", "200");
-                await Expect("a missing file is a 404", "(x => (x.open('GET', 'missing.svg', false), x.send(), x.status))(new XMLHttpRequest())", "404");
-            }
             await Expect("stylesheet loaded from app.css", "getComputedStyle($('#e2')).fill", "rgba(0, 0, 0, 0)");
 
             await Click("e2");

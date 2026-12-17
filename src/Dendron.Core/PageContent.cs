@@ -3,16 +3,20 @@ using System.Reflection;
 namespace Dendron;
 
 /// <summary>
-/// The files of an application's page, held in memory. A host that serves them itself needs no
-/// folder on disk, and the page gets one origin for all its relative links.
+/// The files of an application's page. The host answers the page's requests from them, so
+/// nothing is written to disk and all relative links share one origin.
 /// </summary>
+/// <remarks>
+/// Embed the files with their relative path as the name:
+/// <code>&lt;EmbeddedResource Include="ui/**" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" /&gt;</code>
+/// </remarks>
 public sealed class PageContent
 {
-    private readonly Dictionary<string, byte[]> _files;
+    private readonly Func<string, byte[]?> _read;
 
-    private PageContent(Dictionary<string, byte[]> files, string page)
+    private PageContent(Func<string, byte[]?> read, string page)
     {
-        _files = files;
+        _read = read;
         Page = page;
     }
 
@@ -28,9 +32,7 @@ public sealed class PageContent
     /// <summary>The page to show first, relative to the root, such as <c>index.html</c>.</summary>
     public string Page { get; }
 
-    internal IReadOnlyDictionary<string, byte[]> Files => _files;
-
-    /// <summary>Reads the files embedded under <paramref name="folder"/>; see <see cref="PageFiles.Extract"/> for how to embed them.</summary>
+    /// <summary>Reads the files embedded under <paramref name="folder"/>.</summary>
     /// <exception cref="FileNotFoundException">The page is not among the embedded files.</exception>
     public static PageContent FromEmbedded(Assembly assembly, string folder = "ui", string page = "index.html")
     {
@@ -48,7 +50,24 @@ public sealed class PageContent
 
         if (!files.ContainsKey(page))
             throw new FileNotFoundException($"'{folder}/{page}' is not embedded in {assembly.GetName().Name}.");
-        return new PageContent(files, page);
+        return new PageContent(path => files.GetValueOrDefault(path), page);
+    }
+
+    /// <summary>
+    /// Reads the files from a folder on every request, so a change shows after the next load
+    /// without a rebuild. For development.
+    /// </summary>
+    /// <exception cref="FileNotFoundException">The page is not in the folder.</exception>
+    public static PageContent FromFolder(string folder, string page = "index.html")
+    {
+        var root = Path.GetFullPath(folder) + Path.DirectorySeparatorChar;
+        if (!File.Exists(Path.Combine(root, page))) throw new FileNotFoundException($"'{page}' is not in {folder}.");
+
+        return new PageContent(path =>
+        {
+            var file = Path.GetFullPath(Path.Combine(root, path));
+            return file.StartsWith(root, StringComparison.Ordinal) && File.Exists(file) ? File.ReadAllBytes(file) : null;
+        }, page);
     }
 
     /// <summary>Finds a file by the path of a request, with or without a leading slash.</summary>
@@ -57,7 +76,8 @@ public sealed class PageContent
         path = Uri.UnescapeDataString(path).TrimStart('/');
         if (path.Length == 0) path = Page;
         contentType = ContentType(path);
-        return _files.TryGetValue(path, out content!);
+        content = _read(path)!;
+        return content is not null;
     }
 
     public static string ContentType(string path) => Path.GetExtension(path).ToLowerInvariant() switch

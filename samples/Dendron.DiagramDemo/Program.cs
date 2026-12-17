@@ -8,7 +8,7 @@ internal static class Program
     private static void Main(string[] args)
     {
         SampleWindow.CheckOptions(args, "--selftest", "--measure");
-        var app = SampleWindow.Create(args, "Dendron Diagram", 1000, 700, PageFiles.Extract(typeof(Program).Assembly));
+        var app = SampleWindow.Create(args, "Dendron Diagram", 1000, 700, typeof(Program).Assembly);
         var editor = new Editor(app.Ui);
 
         if (args.Contains("--selftest")) _ = new SelfTest(app);

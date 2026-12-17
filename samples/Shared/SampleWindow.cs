@@ -1,11 +1,19 @@
+using System.Reflection;
+
 namespace Dendron.Samples;
 
 internal static class SampleWindow
 {
-    /// <summary>The native host for this system. `--devtools` lets the page be inspected.</summary>
-    public static IDendronWindow Create(string[] args, string title, int width, int height, FileInfo page)
+    /// <summary>
+    /// The native host for this system, showing the page embedded in <paramref name="assembly"/>.
+    /// `--devtools` lets the page be inspected. DENDRON_UI=folder serves the page from that folder
+    /// instead, so edits show after a restart without a rebuild.
+    /// </summary>
+    public static IDendronWindow Create(string[] args, string title, int width, int height, Assembly assembly)
     {
         var (devTools, remember) = Options(args);
+        var folder = Environment.GetEnvironmentVariable("DENDRON_UI");
+        var page = string.IsNullOrEmpty(folder) ? PageContent.FromEmbedded(assembly) : PageContent.FromFolder(folder);
         if (OperatingSystem.IsMacOS()) return new Dendron.WkWebView.DendronWindow(title, width, height, page, devTools, remember);
         if (OperatingSystem.IsWindows()) return new Dendron.WebView2.DendronWindow(title, width, height, page, devTools, remember);
         throw Unsupported();

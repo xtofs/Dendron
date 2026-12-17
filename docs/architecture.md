@@ -41,6 +41,25 @@ element matched through `DomEvent.Id` and `DomEvent.Data`.
 All matches are reported, one message per selector. `stopPropagation` in page markup does not
 block them, and Dendron cannot call `preventDefault` (the page has moved on before C# runs).
 
+## Serving the page
+
+A page is a `PageContent`: the files embedded under `ui/` (or, for development, a folder read on
+every request), found by path. `PageContent.cs` in `Dendron.Core` holds the path to bytes and
+content type mapping once; the hosts only adapt it to their API and load `dendron://app/index.html`:
+
+- macOS registers a `WKURLSchemeHandler` for `dendron` on the configuration, answering with an
+  `NSHTTPURLResponse`. A plain `NSURLResponse` is enough for the page and for `<use>`, but
+  `fetch` and `XMLHttpRequest` then see status 0 and no headers.
+- Windows registers the scheme in the environment options (`HasAuthorityComponent`,
+  `TreatAsSecure`) and answers `WebResourceRequested` for `dendron://app/*`. The registrations
+  can only be given to the `CoreWebView2EnvironmentOptions` constructor; the property is null on a
+  default-constructed object.
+- Nothing is written to disk, so there is no temp folder to clean up, and relative links, `fetch`
+  and an external `<use href="pieces.svg#...">` work the same on both systems. A page given as a
+  string still has no such origin.
+- Injected scripts (`dendron.js` and the host shim) are not served through the scheme: they have
+  to run before the page's own scripts, whatever the page contains.
+
 ## Window state
 
 `DendronWindow(..., rememberBounds: true)` is on by default. The line of text is whatever the host

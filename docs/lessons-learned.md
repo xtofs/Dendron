@@ -69,3 +69,16 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
   test also hit-tests one square).
 - WebView2 host: sharpness on a scaled display, minimizing and restoring, and closing.
 - WKWebView: keyboard shortcuts and the menu, typing by hand, and Intel Macs.
+
+## Serving the page (2026-12-17)
+
+- A page loaded from `file://` can link a stylesheet but cannot `<use href="pieces.svg#id">`: an
+  external `<use>` must be same-origin and `file://` pages are not. The chess demo first worked
+  around it by injecting the sprite sheet into the page; a custom scheme made the plain reference
+  work, as a web developer would write it first.
+- One custom scheme on both hosts is better than a virtual host name on one and a scheme on the
+  other: pages with absolute URLs would differ per system.
+- `getBBox()` of a `<use>` tells whether its reference resolved: 73 by 88 when it did, 0 by 0 when
+  not. The self-test uses it, since a script cannot see pixels.
+- Serving from memory removed the extract-and-clean-up code and its questions, and the dev loop
+  moved to `PageContent.FromFolder`.

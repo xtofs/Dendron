@@ -7,7 +7,7 @@ namespace Dendron.Hosting;
 /// </summary>
 internal static class WindowState
 {
-    // One window per process, so one file per application, next to the files PageFiles writes.
+    // One window per process, so one file per application, under the application's folder in the local application data.
     private static string Path => System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
         System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name ?? "Dendron",

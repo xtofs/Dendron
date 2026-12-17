@@ -83,12 +83,6 @@ internal sealed class WebView2Host : IWebViewHost
 
     public void Load(string html) => _webView!.NavigateToString(html); // limited to 2 MB
 
-    public void Load(FileInfo page)
-    {
-        if (!page.Exists) throw new FileNotFoundException("The page was not found.", page.FullName);
-        _webView!.Navigate(new Uri(page.FullName).AbsoluteUri);
-    }
-
     public void Load(PageContent page) => _webView!.Navigate(page.Url());
 
     public void Run()

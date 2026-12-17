@@ -82,15 +82,6 @@ internal sealed class WkHost : IWebViewHost
     public void Load(string html) =>
         Send(_webView, Sel("loadHTMLString:baseURL:"), ObjC.String(html), 0);
 
-    public void Load(FileInfo page)
-    {
-        if (!page.Exists) throw new FileNotFoundException("The page was not found.", page.FullName);
-
-        static nint FileUrl(string path) => Send(Class("NSURL"), Sel("fileURLWithPath:"), ObjC.String(path));
-        Send(_webView, Sel("loadFileURL:allowingReadAccessToURL:"),
-            FileUrl(page.FullName), FileUrl(page.DirectoryName!));
-    }
-
     public void Load(PageContent page) =>
         Send(_webView, Sel("loadRequest:"), Send(Class("NSURLRequest"), Sel("requestWithURL:"),
             Send(Class("NSURL"), Sel("URLWithString:"), ObjC.String(page.Url()))));

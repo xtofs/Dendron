@@ -106,12 +106,9 @@ settings and the items of a simulated right-click:
 
 ## Loading a page from files
 
-Each `DendronWindow` also takes a `FileInfo`, so `IWebViewHost` did not change.
+*Superseded 2026-12-17: see "Serving the page" in [architecture.md](architecture.md).* The hosts
+first loaded the page from a `file://` URL (`loadFileURL:allowingReadAccessToURL:` on WKWebView,
+`Navigate` on WebView2). That works for a stylesheet but not for an external `<use href>`, which
+must be same-origin; WKWebView drew no pieces. A virtual host name on WebView2 alone would have
+given the two systems different URLs, so both now use one custom scheme.
 
-| Host | Loaded with |
-| --- | --- |
-| WKWebView | `loadFileURL:allowingReadAccessToURL:`, limited to the page's folder |
-| WebView2 | `Navigate` to the `file:` URL (both self-tests pass, 2026-12-16) |
-
-A virtual host name on WebView2 would give the page a normal web origin. It was not used, so
-that pages behave the same on both systems.

@@ -76,12 +76,19 @@ Put `index.html`, stylesheets and images in a `ui` folder and embed them:
 ```
 
 ```csharp
-var app = new DendronWindow("Hello", 500, 300, PageFiles.Extract(typeof(Program).Assembly));
+var app = new DendronWindow("Hello", 500, 300, PageContent.FromEmbedded(typeof(Program).Assembly));
 ```
 
-`PageFiles.Extract` writes them to a folder in the user's local application data, so relative
-links work. Edit the files in the project and `dotnet run` picks them up. Keep
-`<meta charset="utf-8">` in the page. A page that fits in a string can still be passed as one.
+The window answers the page's requests itself, from memory, as `dendron://app/index.html`. Nothing
+is written to disk, and relative links (`app.css`, `pieces.svg#white-king`, `fetch("data.json")`)
+work the same on macOS and Windows, because they share one origin. A page that was loaded from a
+`file://` URL could not do the last two. Keep `<meta charset="utf-8">` in the page.
+A page that fits in a string can still be passed as one.
+
+To edit the files without rebuilding, `PageContent.FromFolder("ui")` reads them from disk on every
+request. The samples do this when `DENDRON_UI` names a folder, for example
+`DENDRON_UI=samples/Dendron.CounterDemo/ui dotnet run --project samples/Dendron.CounterDemo`,
+and a restart shows the change.
 
 ## Testing on Windows
 

@@ -6,4 +6,3 @@ button { font: inherit; padding: 6px 12px; }
 .square.selected { fill: #f6f669; fill-opacity: .6; }
 .piece { pointer-events: none; transition: transform 150ms; user-select: none; }
 .piece.selected { filter: drop-shadow(0 0 6px #2b6cd4); }
-#sprites { position: absolute; width: 0; height: 0; overflow: hidden; }

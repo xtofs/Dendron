@@ -8,7 +8,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        var app = SampleWindow.Create(args, "Dendron Counter", 520, 520, PageFiles.Extract(typeof(Program).Assembly));
+        var app = SampleWindow.Create(args, "Dendron Counter", 520, 520, typeof(Program).Assembly);
         var ui = app.Ui;
         var page = ui.Page(); // generated from index.html
         var count = 0;

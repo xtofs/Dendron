@@ -9,7 +9,7 @@ internal static class Program
     private static void Main(string[] args)
     {
         SampleWindow.CheckOptions(args, "--selftest");
-        var app = SampleWindow.Create(args, "Dendron Counter", 520, 520, PageFiles.Extract(typeof(Program).Assembly));
+        var app = SampleWindow.Create(args, "Dendron Counter", 520, 520, typeof(Program).Assembly);
         var ui = app.Ui;
         var count = 0;
 
