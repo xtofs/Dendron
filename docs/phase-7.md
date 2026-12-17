@@ -153,7 +153,14 @@ above are from the earlier Debug run without batching.
 
 No frame was half updated. The timings are slower, at 1000 shapes markedly so: dragging there no
 longer has room to spare within a 16 ms frame, and adding a shape takes about six frames. The
-cause is unknown, and one run cannot separate batching, the build and other load on the machine.
+cause was not known at the time, and one run cannot separate batching, the build and other load on
+the machine.
+
+**Probably the power state** (added 2026-12-16): after the next Windows runs, with the laptop now
+on its charger, 1000 shapes took a median of 33 ms, against 91 to 97 ms before. Windows limits the
+processor on battery. This is not confirmed, because the earlier runs did not record it; since then
+`scripts/test-windows.ps1` writes the power state at the top of `test-results/windows.txt`, so a
+slow run can be told apart. The conclusions below do not depend on it.
 This does not change the answers for drawings of a size a person makes.
 
 ### Not checked

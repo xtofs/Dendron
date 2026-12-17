@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   Builds the solution (Release), runs the unit tests, each demo's self-test and the diagram editor's timings,
-  writes everything to test-results/windows.txt, then commits that one file and pushes it.
+  writes everything to test-results/windows.txt, including whether the machine is on battery, then commits that one file and pushes it.
   Keep the windows that open visible, and leave the mouse and keyboard alone while it runs.
 
 .PARAMETER SkipMeasure
@@ -66,6 +66,19 @@ function Invoke-Demo($name, $option, $seconds) {
     Remove-Item $out, $err
 }
 
+# Timings depend on it: on battery Windows limits the processor.
+function Get-PowerState {
+    try {
+        $battery = @(Get-CimInstance Win32_Battery -ErrorAction Stop)
+        $plan = (powercfg /getactivescheme 2>$null) -replace '^.*\(([^)]*)\).*$', '$1'
+        if ($battery.Count -eq 0) { $source = 'no battery' }
+        elseif ($battery[0].BatteryStatus -eq 1) { $source = "on battery ($($battery[0].EstimatedChargeRemaining)%), timings will be slower" }
+        else { $source = "on power ($($battery[0].EstimatedChargeRemaining)%)" }
+        return "power: $source, plan $plan"
+    }
+    catch { return 'power: unknown' }
+}
+
 $commit = git rev-parse --short HEAD
 $branch = git rev-parse --abbrev-ref HEAD
 $changed = @(git status --porcelain | Where-Object { $_ -notlike "*$relative" -and $_ -notlike '*test-results/' })
@@ -73,7 +86,8 @@ $changed = @(git status --porcelain | Where-Object { $_ -notlike "*$relative" -a
 Add-Lines @(
     "# Windows test run, $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
     "commit $commit on $branch, $($changed.Count) uncommitted change(s)",
-    "$([Environment]::OSVersion.VersionString), $env:PROCESSOR_ARCHITECTURE, .NET SDK $(dotnet --version)"
+    "$([Environment]::OSVersion.VersionString), $env:PROCESSOR_ARCHITECTURE, .NET SDK $(dotnet --version)",
+    (Get-PowerState)
 )
 
 Add-Lines @('', '## build')

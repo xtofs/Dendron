@@ -89,7 +89,7 @@ links work. Edit the files in the project and `dotnet run` picks them up. Keep
 powershell -ExecutionPolicy Bypass -File scripts\test-windows.ps1
 ```
 
-Builds, runs the three self-tests and the timings, writes `test-results/windows.txt`, then
+Builds, runs the three self-tests and the timings, writes `test-results/windows.txt` (with whether the machine is on battery, which slows the timings), then
 commits that file alone and pushes it. `-NoPush` keeps it local; `-SkipMeasure` leaves out the
 timings. Leave the mouse and keyboard alone while the windows are open.
 
