@@ -1,5 +1,5 @@
-﻿# Windows test run, 2026-12-16 18:52
-commit 2aa7db1 on main, 0 uncommitted change(s)
+﻿# Windows test run, 2026-12-16 20:03
+commit 3ca2572 on main, 0 uncommitted change(s)
 Microsoft Windows NT 10.0.26300.0, AMD64, .NET SDK 11.0.100
 
 ## build
@@ -7,10 +7,10 @@ Microsoft Windows NT 10.0.26300.0, AMD64, .NET SDK 11.0.100
 0 Error(s)
 
 ## unit tests
-Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 473 ms
+Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 581 ms
 
 ## CounterDemo --selftest
-host Arbor.WebView2.ArborWindow
+host Dendron.WebView2.DendronWindow
 ok   ready: initial text
 ok   stylesheet loaded from app.css
 ok   enabled=false
@@ -37,7 +37,7 @@ PASS
 exit code 0
 
 ## SvgChessDemo --selftest
-host Arbor.WebView2.ArborWindow
+host Dendron.WebView2.DendronWindow
 ok   svg elements are in the SVG namespace
 ok   64 squares, 32 pieces
 ok   status
@@ -58,7 +58,7 @@ PASS
 exit code 0
 
 ## DiagramDemo --selftest
-host Arbor.WebView2.ArborWindow
+host Dendron.WebView2.DendronWindow
 ok   stylesheet loaded from app.css
 ok   nothing selected
 ok   two shapes, the new one selected
@@ -89,17 +89,17 @@ PASS
 exit code 0
 
 ## DiagramDemo --measure
-host Arbor.WebView2.ArborWindow
-drag, 1 link(s): median 2 ms, p95 4 ms, max 5 ms (n=100)
-drag, 1 link(s), a move every 8 ms: median 3 ms, p95 4 ms, max 6 ms (n=200); 0 of 179 frames with canvas, links and panel out of step
-drag, 20 link(s): median 2 ms, p95 4 ms, max 10 ms (n=100)
-drag, 20 link(s), a move every 8 ms: median 3 ms, p95 6 ms, max 32 ms (n=200); 0 of 180 frames with canvas, links and panel out of step
-add a shape to 50: median 8 ms, p95 12 ms, max 12 ms (n=20)
-drag among 50: median 1 ms, p95 3 ms, max 5 ms (n=100)
-add a shape to 200: median 20 ms, p95 25 ms, max 25 ms (n=20)
-drag among 200: median 2 ms, p95 5 ms, max 6 ms (n=100)
-add a shape to 1000: median 91 ms, p95 112 ms, max 112 ms (n=20)
-drag among 1000: median 2 ms, p95 12 ms, max 15 ms (n=100)
+host Dendron.WebView2.DendronWindow
+drag, 1 link(s): median 0 ms, p95 2 ms, max 4 ms (n=100)
+drag, 1 link(s), a move every 8 ms: median 1 ms, p95 1 ms, max 2 ms (n=200); 0 of 139 frames with canvas, links and panel out of step
+drag, 20 link(s): median 0 ms, p95 1 ms, max 11 ms (n=100)
+drag, 20 link(s), a move every 8 ms: median 1 ms, p95 2 ms, max 3 ms (n=200); 0 of 141 frames with canvas, links and panel out of step
+add a shape to 50: median 5 ms, p95 8 ms, max 8 ms (n=20)
+drag among 50: median 0 ms, p95 1 ms, max 2 ms (n=100)
+add a shape to 200: median 11 ms, p95 15 ms, max 15 ms (n=20)
+drag among 200: median 0 ms, p95 1 ms, max 1 ms (n=100)
+add a shape to 1000: median 33 ms, p95 50 ms, max 50 ms (n=20)
+drag among 1000: median 0 ms, p95 4 ms, max 4 ms (n=100)
 exit code 0
 
 RESULT: passed
