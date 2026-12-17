@@ -5,9 +5,9 @@ A small, command-oriented C# ↔ DOM framework for desktop WebView applications.
 *Called Arbor until 2026-12-16. Commit messages, and the commit hashes that the docs cite, use the old name.*
 
 ```csharp
-using Dendron.WkWebView; // or Dendron.WebView2 on Windows
+using Dendron;
 
-var app = new DendronWindow("Hello", 500, 300, """<button id="go">Go</button><div id="status"></div>""");
+var app = DendronWindow.Create("Hello", 500, 300, """<button id="go">Go</button><div id="status"></div>""");
 
 app.Ui["#go"].OnClick += _ => app.Ui["#status"].Text = "Clicked";
 
@@ -19,7 +19,7 @@ app.Run(); // call from an [STAThread] Main
 Roadmap phases 0–5 (see [PLAN.md](PLAN.md)) are done. Phase 5 measured batching and deferred it;
 it was added in Phase 7 ([details](docs/batching.md)).
 
-Phase 6 (native hosts): `Dendron.WkWebView` works on macOS and `Dendron.WebView2` on Windows,
+Phase 6 (native hosts): a WKWebView host works on macOS and a WebView2 host on Windows,
 where both demos' self-tests pass and the basics have been checked by hand
 ([details](docs/host-investigation.md)).
 
@@ -45,7 +45,7 @@ dotnet run --project samples/Dendron.SvgChessDemo
 dotnet run --project samples/Dendron.DiagramDemo
 ```
 
-The samples use `Dendron.WkWebView` on macOS and `Dendron.WebView2` on Windows. WebView2 needs the
+The samples use the WKWebView host on macOS and the WebView2 host on Windows. WebView2 needs the
 WebView2 Runtime, which Windows 11 includes. There is no Linux host at present (see
 [TODO.md](TODO.md)).
 
@@ -57,13 +57,11 @@ also takes `-- --measure`, which times drags and re-renders.
 
 | Path | Contents |
 | --- | --- |
-| `src/Dendron.Core` | `Dom`, `DomElement`, `IWebViewHost`, the JavaScript runtime (`dendron.js`) |
-| `src/Dendron.WkWebView` | `DendronWindow` on the native macOS WebView, no third-party packages |
-| `src/Dendron.WebView2` | `DendronWindow` on WebView2 in a plain Win32 window |
-| `src/Shared` | script execution over string messages, compiled into each host |
+| `src/Dendron` | the one assembly, `Dendron.dll`: `Core` (`Dom`, `DomElement`, `IWebViewHost`, the JavaScript runtime `dendron.js`), `Shared` (script execution over string messages, window state) and one host: `MacOS` (the native macOS WebView, no third-party packages) or `Windows` (WebView2 in a plain Win32 window). `DendronHost` picks the host and defaults to the system building. |
+| `packaging`, `scripts/pack.ps1` | the NuGet package: one `Dendron.dll` per system under `runtimes/`, and a reference assembly ([details](docs/packaging-spike.md)) |
 | `samples` | Counter/theme demo, SVG chessboard and diagram editor; their HTML and CSS are in each `ui` folder |
 | `samples/Dendron.BatchBenchmark` | Phase 5 measurements |
-| `tests` | Unit tests: `dotnet test tests/Dendron.Core.Tests` |
+| `tests` | Unit tests: `dotnet test tests/Dendron.Core.Tests`. `tests/Packaging` is an app that uses the package; `scripts/check-package.ps1` packs and runs it. |
 | `experiments` | Prototypes behind [typed APIs](docs/phase-8.md) and the [HTML handler](docs/html-handler.md), not part of the solution |
 | `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [batching](docs/batching.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
 

@@ -3,9 +3,10 @@
 Status 2026-12-17: macOS and Windows done (Windows run of 3a77059, `test-results/windows.txt`). Layout A chosen.
 
 The question: one NuGet package that an application references once, with no `.csproj`
-conditions, and that brings the host for the operating system it runs on. Code is in
-`experiments/packaging/` (outside the solution): `pack.ps1` builds two packages into `feed/`,
-`ConsumerA` and `ConsumerB` are small applications written as an outside developer would, with one
+conditions, and that brings the host for the operating system it runs on. The spike code was in
+`experiments/packaging/` (removed once layout A was built for real; see the history before
+the commit that added `packaging/`): `pack.ps1` built two packages into `feed/`,
+`ConsumerA` and `ConsumerB` were small applications written as an outside developer would, with one
 `PackageReference` and `DendronWindow.Create(...)`, sharing `Consumer/Program.cs`.
 
 ## The two layouts
@@ -71,3 +72,30 @@ assembly. B is viable but only with duplicated assemblies or a second package.
 Open: the WebView2 dependency choice (finding 2), whether the hosts' source
 stays in separate folders and is compiled in by property (as the spike does) or moves, and the
 package id (Phase 9.5 step 4).
+
+## As built (2026-12-17)
+
+- `src/Dendron/Dendron.csproj` is the one project. `Core/`, `Shared/`, `MacOS/` and `Windows/` are
+  folders in it; `DendronHost` (`macos`, `windows`, or `none`; default: the system building)
+  removes the other host's files, defines `DENDRON_MACOS` or `DENDRON_WINDOWS` and, for Windows,
+  adds the WebView2 package reference. The old `Dendron.Core`, `Dendron.WkWebView` and
+  `Dendron.WebView2` projects are gone.
+- The host classes are internal. `Dendron.DendronWindow.Create(...)` (in `src/Dendron/DendronWindow.cs`) is the
+  only public way to make a window, with an overload for a `PageContent` and one for a string.
+- `scripts/pack.ps1` builds the project once per host (separate `obj` folders), takes the
+  reference assembly from the macOS build (both hosts have the same public API) and packs
+  `packaging/Dendron.Package.csproj`: `ref/`, `runtimes/osx/lib`, `runtimes/win/lib`, and
+  `buildTransitive/Dendron.targets`. `scripts/check-package.ps1` then builds `tests/Packaging/Consumer`
+  against it from `artifacts/feed`, runs its self-test, and lists the assemblies of a plain build and
+  of `publish -r osx-arm64` and `-r win-x64`.
+- **WebView2 dependency (finding 2):** the package depends on `Microsoft.Web.WebView2`, and
+  `buildTransitive/Dendron.targets` removes its files (the managed assembly, and the `WebView2Loader.dll`
+  copies, which the package adds as `Content`) unless the target is Windows. The target is the
+  `RuntimeIdentifier` if set, otherwise the system building. On macOS a plain build and a publish
+  now hold `Dendron.dll` only; the Windows result is pending.
+- Pitfalls met: the long-lived MSBuild server kept using an earlier copy of the targets file, so
+  changes seemed to do nothing (`dotnet build-server shutdown`, or `--disable-build-servers`); a `publish-*` folder
+  inside a project folder is picked up as content unless excluded; a restored package is cached by
+  id and version, so the check script deletes `~/.nuget/packages/dendron/<version>` first.
+- Not done: the Windows run of this build, the package id and metadata beyond a placeholder
+  (`Dendron` 0.1.0, no licence yet), publishing, a README section for users, Linux.

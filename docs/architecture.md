@@ -63,8 +63,8 @@ content type mapping once; the hosts only adapt it to their API and load `dendro
 ## Window state
 
 `DendronWindow(..., rememberBounds: true)` is on by default. The line of text is whatever the host
-needs, and `src/Shared/WindowState.cs` only reads and writes it (best effort, compiled into each
-host like `ScriptChannel`):
+needs, and `src/Dendron/Shared/WindowState.cs` only reads and writes it (best effort, part of the one assembly
+like `ScriptChannel`):
 
 - macOS keeps AppKit's own frame string (`stringWithSavedFrame`): `x y width height` in global
   screen coordinates, then the screen it was on. Only the frame is restored, with `setFrame:display:`.

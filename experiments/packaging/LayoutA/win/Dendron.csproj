@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../Common.props" />
-  <ItemGroup>
-    <Compile Include="$(Src)Dendron.WebView2/*.cs" Link="Host/%(Filename)%(Extension)" />
-    <Compile Include="../Create.Win.cs" Link="Create.Win.cs" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
-  </ItemGroup>
-</Project>

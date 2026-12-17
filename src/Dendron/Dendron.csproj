@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The one assembly, Dendron.dll: Core plus the host for one operating system. DendronHost picks
+    the host; it defaults to the system building. scripts/pack.ps1 builds it once per host and
+    bundles the results (see docs/packaging-spike.md).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DendronHost Condition="'$(DendronHost)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">macos</DendronHost>
+    <DendronHost Condition="'$(DendronHost)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">windows</DendronHost>
+    <DendronHost Condition="'$(DendronHost)' == ''">none</DendronHost>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(DendronHost)' == 'macos'"><DefineConstants>$(DefineConstants);DENDRON_MACOS</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="'$(DendronHost)' == 'windows'"><DefineConstants>$(DefineConstants);DENDRON_WINDOWS</DefineConstants></PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="MacOS/**" Condition="'$(DendronHost)' != 'macos'" />
+    <Compile Remove="Windows/**" Condition="'$(DendronHost)' != 'windows'" />
+    <Compile Remove="obj/**;bin/**;out/**" />
+    <EmbeddedResource Include="Core/dendron.js" LogicalName="dendron.js" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(DendronHost)' == 'windows'">
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+</Project>

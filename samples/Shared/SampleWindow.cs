@@ -14,17 +14,13 @@ internal static class SampleWindow
         var (devTools, remember) = Options(args);
         var folder = Environment.GetEnvironmentVariable("DENDRON_UI");
         var page = string.IsNullOrEmpty(folder) ? PageContent.FromEmbedded(assembly) : PageContent.FromFolder(folder);
-        if (OperatingSystem.IsMacOS()) return new Dendron.WkWebView.DendronWindow(title, width, height, page, devTools, remember);
-        if (OperatingSystem.IsWindows()) return new Dendron.WebView2.DendronWindow(title, width, height, page, devTools, remember);
-        throw Unsupported();
+        return DendronWindow.Create(title, width, height, page, devTools, remember);
     }
 
     public static IDendronWindow Create(string[] args, string title, int width, int height, string html)
     {
         var (devTools, remember) = Options(args);
-        if (OperatingSystem.IsMacOS()) return new Dendron.WkWebView.DendronWindow(title, width, height, html, devTools, remember);
-        if (OperatingSystem.IsWindows()) return new Dendron.WebView2.DendronWindow(title, width, height, html, devTools, remember);
-        throw Unsupported();
+        return DendronWindow.Create(title, width, height, html, devTools, remember);
     }
 
     /// <summary>
@@ -67,7 +63,4 @@ internal static class SampleWindow
     // Self-tests and measurements neither read nor write where the window was.
     private static (bool DevTools, bool Remember) Options(string[] args) =>
         (args.Contains("--devtools"), args.All(a => a == "--devtools"));
-
-    private static PlatformNotSupportedException Unsupported() =>
-        new("Dendron has hosts for macOS and Windows only.");
 }

@@ -8,8 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Dendron.WkWebView\Dendron.WkWebView.csproj" />
-    <ProjectReference Include="..\..\src\Dendron.WebView2\Dendron.WebView2.csproj" />
+    <ProjectReference Include="..\..\src\Dendron\Dendron.csproj" />
     <Compile Include="..\..\samples\Shared\SampleWindow.cs" Link="SampleWindow.cs" />
     <Compile Include="..\..\samples\Dendron.SvgChessDemo\Game.cs" Link="Chess\Game.cs" />
     <Compile Include="..\..\samples\Dendron.SvgChessDemo\Render.cs" Link="Chess\Render.cs" />

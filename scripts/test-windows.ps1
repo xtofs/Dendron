@@ -104,27 +104,13 @@ if ($LASTEXITCODE -eq 0) {
         Invoke-Demo $demo '--selftest' 90
     }
 
-    # Packaging spike (experiments/packaging): one small app through each package layout.
-    Add-Lines @('', '## packaging spike: build the packages')
-    $pack = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'experiments/packaging/pack.ps1') 2>&1 | ForEach-Object { "$_" }
-    if ($LASTEXITCODE -ne 0) { $failed.Add('packaging spike: pack'); Add-Lines ($pack | Select-Object -Last 20) }
+    # The package, used the way an outside developer would: see scripts/check-package.ps1.
+    Add-Lines @('', '## package check')
+    $package = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'scripts/check-package.ps1') 2>&1 | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) { $failed.Add('package check'); Add-Lines ($package | Select-Object -Last 25) }
     else {
-        Add-Lines @('packed: Dendron.SpikeA, Dendron.SpikeB')
-        foreach ($layout in 'A', 'B') {
-            $project = Join-Path $root "experiments/packaging/Consumer$layout"
-            $built = dotnet build $project -c Release --nologo 2>&1 | ForEach-Object { "$_" }
-            if ($LASTEXITCODE -ne 0) { $failed.Add("packaging spike: build $layout"); Add-Lines ($built | Select-Object -Last 10); continue }
-
-            $out = Join-Path $project 'bin/Release/net10.0'
-            Add-Lines @("layout $layout, plain build, files under runtimes/:") 
-            Add-Lines (Get-ChildItem (Join-Path $out 'runtimes') -Recurse -Filter *.dll | ForEach-Object { '  ' + $_.FullName.Substring($out.Length + 1) })
-            Invoke-Demo "Consumer$layout" '--selftest' 60 (Join-Path $out "Consumer$layout.dll")
-
-            $published = Join-Path $project 'publish-win-x64'
-            dotnet publish $project -c Release -r win-x64 --self-contained false -o $published --nologo 2>&1 | Out-Null
-            Add-Lines @("layout $layout, publish -r win-x64:")
-            Add-Lines (Get-ChildItem $published -Recurse -Filter *.dll | ForEach-Object { '  ' + $_.FullName.Substring($published.Length + 1) })
-        }
+        $start = ($package | Select-String -Pattern '^plain build' | Select-Object -First 1).LineNumber
+        Add-Lines ($package | Select-Object -Skip ([Math]::Max(0, $start - 1)) | Where-Object { $_ -notmatch '^>' })
     }
 
     if (-not $SkipMeasure) { Invoke-Demo 'DiagramDemo' '--measure' 240 }

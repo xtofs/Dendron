@@ -94,3 +94,13 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
 - Only a Mac with two displays shows this. The Windows restore has the same shape of risk (work-area
   coordinates, different scaling per monitor) and is still unchecked on a second monitor.
 
+
+## Packaging (2026-12-17)
+
+- A package with `runtimes/<rid>/lib` assets loses its `lib/` assets for that runtime, so
+  "Core in `lib/` and hosts in `runtimes/`" does not work; one assembly per system does.
+- A NuGet dependency cannot be conditional on the operating system. A `buildTransitive` targets
+  file that removes the files (`ReferenceCopyLocalPaths`, `RuntimeTargetsCopyLocalItems`,
+  `_ResolvedCopyLocalBuildAssets`, `Content`) keeps macOS builds free of WebView2.
+- When an MSBuild change seems to have no effect, shut the build server down before debugging
+  the change: it kept an old copy of an imported targets file.

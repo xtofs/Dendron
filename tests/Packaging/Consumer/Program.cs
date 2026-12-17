@@ -5,7 +5,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        var app = DendronWindow.Create("Dendron package spike", 400, 300, PageContent.FromEmbedded(typeof(Program).Assembly));
+        var app = DendronWindow.Create("Dendron package check", 400, 300, PageContent.FromEmbedded(typeof(Program).Assembly));
         app.Ui.Ready += () =>
         {
             app.Ui["#h"].Text = "hello";

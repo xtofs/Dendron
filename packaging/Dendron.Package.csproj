@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Bundles what scripts/pack.ps1 built into artifacts/: the reference assembly and one Dendron.dll
+    per operating system. Nothing is compiled here. Run scripts/pack.ps1 rather than packing directly.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>Dendron</PackageId>
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
+    <Description>A small command-oriented bridge between C# and the DOM of a desktop web view.</Description>
+    <Authors>xtofs</Authors>
+    <PackageProjectUrl>https://github.com/xtofs/Dendron</PackageProjectUrl>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- NU5128/NU5100: a package without lib/ files; the assemblies are in ref/ and runtimes/. -->
+    <NoWarn>$(NoWarn);NU5128;NU5100;NU5131</NoWarn>
+    <Artifacts>$(MSBuildThisFileDirectory)../artifacts/</Artifacts>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(Artifacts)ref/Dendron.dll" Pack="true" PackagePath="ref/net10.0/" />
+    <None Include="$(Artifacts)macos/Dendron.dll" Pack="true" PackagePath="runtimes/osx/lib/net10.0/" />
+    <None Include="$(Artifacts)windows/Dendron.dll" Pack="true" PackagePath="runtimes/win/lib/net10.0/" />
+    <None Include="buildTransitive/Dendron.targets" Pack="true" PackagePath="buildTransitive/" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+</Project>

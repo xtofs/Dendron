@@ -5,7 +5,7 @@ namespace Dendron.WebView2;
 /// Create and run it on an [STAThread] Main. One window per process is supported.
 /// Needs the WebView2 Runtime, which Windows 11 includes.
 /// </remarks>
-public sealed class DendronWindow : IDendronWindow
+internal sealed class DendronWindow : IDendronWindow
 {
     private readonly WebView2Host _host;
 

@@ -6,7 +6,7 @@ namespace Dendron.WkWebView;
 
 /// <summary>A macOS window showing one HTML page in a WKWebView, driven through <see cref="Ui"/>.</summary>
 /// <remarks>Create and run it on the main thread. One window per process is supported.</remarks>
-public sealed class DendronWindow : IDendronWindow
+internal sealed class DendronWindow : IDendronWindow
 {
     private readonly WkHost _host;
     private readonly nint _application;

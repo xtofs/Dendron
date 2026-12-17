@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Dendron.Core\Dendron.Core.csproj" />
+    <ProjectReference Include="..\..\src\Dendron\Dendron.csproj" />
   </ItemGroup>
 
 </Project>
