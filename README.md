@@ -62,7 +62,7 @@ also takes `-- --measure`, which times drags and re-renders.
 | `samples` | Counter/theme demo, SVG chessboard and diagram editor; their HTML and CSS are in each `ui` folder |
 | `samples/Dendron.BatchBenchmark` | Phase 5 measurements |
 | `tests` | Unit tests: `dotnet test tests/Dendron.Core.Tests`. `tests/Packaging` is an app that uses the package; `scripts/check-package.ps1` packs and runs it. |
-| `experiments` | Prototypes behind [typed APIs](docs/phase-8.md) and the [HTML handler](docs/html-handler.md), not part of the solution |
+| `experiments` | `web-practices` probes which web features work ([results](docs/web-practices.md)); prototypes behind [typed APIs](docs/phase-8.md) and the [HTML handler](docs/html-handler.md), not part of the solution |
 | `docs` | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [errors](docs/error-handling.md), [batching](docs/batching.md), [hosts](docs/host-investigation.md), [tradeoffs](docs/design-tradeoffs.md), [lessons](docs/lessons-learned.md) |
 
 ## Pages in files

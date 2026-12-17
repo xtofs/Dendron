@@ -1,0 +1,8 @@
+:root { --accent: rgb(10, 20, 30); color-scheme: light dark; }
+.box { color: var(--accent); container-type: inline-size; width: 200px;
+  & .inner { color: color-mix(in srgb, red 50%, blue); }
+  &:has(.inner) { outline: 1px solid; }
+}
+@layer base { #h { font-size: 20px; } }
+@container (min-width: 100px) { .inner { font-weight: 700; } }
+[data-state="on"] { background: rgb(0, 128, 0); }
