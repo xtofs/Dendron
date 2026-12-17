@@ -92,10 +92,10 @@ package id (Phase 9.5 step 4).
   `buildTransitive/Dendron.targets` removes its files (the managed assembly, and the `WebView2Loader.dll`
   copies, which the package adds as `Content`) unless the target is Windows. The target is the
   `RuntimeIdentifier` if set, otherwise the system building. On macOS a plain build and a publish
-  now hold `Dendron.dll` only; the Windows result is pending.
+  now hold `Dendron.dll` only. Windows run of 77494a6: the consumer passes on WebView2 (`host Dendron.WebView2.DendronWindow`); a `publish -r win-x64` keeps `Dendron.dll`, WebView2 and its loader, and `-r osx-arm64` leaves `Dendron.dll` only. A plain build on Windows still lists the macOS `Dendron.dll` (harmless) and the WebView2 files.
 - Pitfalls met: the long-lived MSBuild server kept using an earlier copy of the targets file, so
   changes seemed to do nothing (`dotnet build-server shutdown`, or `--disable-build-servers`); a `publish-*` folder
   inside a project folder is picked up as content unless excluded; a restored package is cached by
   id and version, so the check script deletes `~/.nuget/packages/dendron/<version>` first.
-- Not done: the Windows run of this build, the package id and metadata beyond a placeholder
+- Not done: the package id and metadata beyond a placeholder
   (`Dendron` 0.1.0, no licence yet), publishing, a README section for users, Linux.

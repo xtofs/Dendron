@@ -3,3 +3,5 @@ obj/
 .DS_Store
 artifacts/
 tests/Packaging/Consumer/publish-*/
+# Left over on machines that ran the packaging spike (the folder itself is gone from the repository)
+experiments/packaging/

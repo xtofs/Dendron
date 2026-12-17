@@ -999,7 +999,7 @@ Two ways to produce the implementations, which the spike decides between:
    Record what a plain build and a publish contain. Decide between the two layouts above.
 2. **Linux host.** `Dendron.WebKitGtk` as in [docs/linux-investigation.md](docs/linux-investigation.md),
    tested in a container, then added to the package as a third implementation.
-3. **Make it the way the samples work.** *(2026-12-17: done on macOS; Windows run pending. `src/Dendron` is the one project, `packaging/` and `scripts/pack.ps1` build the package, `tests/Packaging` uses it. The samples reference the project, not the package, and `DendronWindow.Create` is the only host switch; see [docs/packaging-spike.md](docs/packaging-spike.md).)* The samples reference the package layout and use
+3. **Make it the way the samples work.** *(2026-12-17: done on macOS and Windows. `src/Dendron` is the one project, `packaging/` and `scripts/pack.ps1` build the package, `tests/Packaging` uses it. The samples reference the project, not the package, and `DendronWindow.Create` is the only host switch; see [docs/packaging-spike.md](docs/packaging-spike.md).)* The samples reference the package layout and use
    `DendronWindow.Create`; `SampleWindow` keeps only the option checks.
 4. **Name and publish.** Choose the id, reserve it, add versioning and package metadata, and
    write the README section for people who use Dendron.
