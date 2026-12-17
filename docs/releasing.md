@@ -1,0 +1,37 @@
+# Releasing to nuget.org
+
+## With GitHub Actions (`.github/workflows`)
+
+- `ci.yml` runs on every push to `main` and every pull request: build and unit tests on macOS and
+  Windows, and the package check on Linux (`check-package.ps1 -NoRun`, since a runner has no window
+  system). The window self-tests stay with `scripts/test-windows.ps1` and a Mac.
+- `release.yml` runs when a tag `vX.Y.Z` is pushed: it runs the tests, packs version `X.Y.Z`, shows the
+  package contents, and then waits for you to approve the `nuget` environment before it pushes.
+- One-time setup: in the repository settings create the environment `nuget`, add yourself as a required
+  reviewer, and add the secret `NUGET_API_KEY` (a key from nuget.org limited to the id `Dendron`, push only).
+- To release: read `test-results/windows.txt` for the commit, then `git tag v0.1.0 && git push origin v0.1.0`.
+
+## By hand
+
+The package is `Dendron` (`packaging/Dendron.Package.csproj`), MIT licensed. It is built from the
+current checkout by `scripts/pack.ps1` and published by hand, because the API key stays with its owner.
+
+1. On a clean `main` that passed `scripts/test-windows.ps1` (read `test-results/windows.txt`):
+   `pwsh scripts/check-package.ps1` packs `artifacts/feed/Dendron.<version>.nupkg` and runs an app against it.
+   For another version, `pwsh scripts/pack.ps1 -Version 0.1.1` (and the same version in the check script).
+2. Look inside: `unzip -l artifacts/feed/Dendron.0.1.0.nupkg` should show `ref/`, `runtimes/osx`,
+   `runtimes/win`, `buildTransitive`, `README.md` and `LICENSE`.
+3. Push, with an API key from nuget.org limited to this package id:
+
+   ```bash
+   dotnet nuget push artifacts/feed/Dendron.0.1.0.nupkg --source https://api.nuget.org/v3/index.json --api-key <key>
+   ```
+
+   A pushed version cannot be changed, only unlisted.
+4. Tag the commit (`git tag v0.1.0 && git push origin v0.1.0`).
+5. Check it from outside, on every supported system: a new console project, `dotnet add package Dendron`,
+   the README's example, a run, and a `dotnet publish -r <rid>`.
+
+Notes: the repository is private, so the package's project and repository links lead nowhere for
+other people until it is public. The package depends on `Microsoft.Web.WebView2`; its files are removed from
+builds that are not for Windows (see [packaging.md](packaging.md)).
