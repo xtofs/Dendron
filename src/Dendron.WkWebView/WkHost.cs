@@ -11,6 +11,8 @@ namespace Dendron.WkWebView;
 /// </summary>
 internal sealed class WkHost : IWebViewHost
 {
+    private const string Scheme = "dendron", Authority = "app";
+
     private static readonly string Shim = ScriptChannel.Shim(
         send: "text => window.webkit.messageHandlers.dendron.postMessage(text)",
         receive: "run => window.dendronHostRun = run");
@@ -23,13 +25,15 @@ internal sealed class WkHost : IWebViewHost
     private readonly nint _window;
     private readonly nint _webView;
     private readonly bool _rememberBounds;
+    private readonly PageContent? _content;
     private bool _closed; // main thread only
 
-    public WkHost(nint application, string title, int width, int height, bool developerTools, bool rememberBounds)
+    public WkHost(nint application, string title, int width, int height, bool developerTools, bool rememberBounds, PageContent? content = null)
     {
         if (_current is not null) throw new InvalidOperationException("Only one window per process is supported.");
 
         _application = application;
+        _content = content;
         _channel = new ScriptChannel(envelope => OnMainThread(() =>
             Send(_webView!, Sel("evaluateJavaScript:completionHandler:"), ObjC.String($"dendronHostRun({envelope})"), 0)));
 
@@ -39,14 +43,16 @@ internal sealed class WkHost : IWebViewHost
         if (developerTools) // adds Inspect Element to the context menu
             Send(Send(configuration, Sel("preferences")), Sel("setValue:forKey:"),
                 Send(Class("NSNumber"), Sel("numberWithBool:"), 1), ObjC.String("developerExtrasEnabled"));
-        var content = Send(configuration, Sel("userContentController"));
-        Send(content, Sel("addScriptMessageHandler:name:"), target, ObjC.String("dendron"));
+        if (_content is not null) // the page's files are answered from memory, as dendron://app/...
+            Send(configuration, Sel("setURLSchemeHandler:forURLScheme:"), Send(Send(CreateSchemeHandlerClass(), Sel("alloc")), Sel("init")), ObjC.String(Scheme));
+        var contentController = Send(configuration, Sel("userContentController"));
+        Send(contentController, Sel("addScriptMessageHandler:name:"), target, ObjC.String("dendron"));
 
         // Injected at document start into every page this view loads.
         var script = Send(Send(Class("WKUserScript"), Sel("alloc")),
             Sel("initWithSource:injectionTime:forMainFrameOnly:"),
             ObjC.String($"{Shim}\n{DendronRuntime.Script}"), 0, (byte)1);
-        Send(content, Sel("addUserScript:"), script);
+        Send(contentController, Sel("addUserScript:"), script);
 
         var frame = new Rect(0, 0, width, height);
         _webView = Send(Send(CreateWebViewClass(), Sel("alloc")), Sel("initWithFrame:configuration:"), frame, configuration);
@@ -86,6 +92,10 @@ internal sealed class WkHost : IWebViewHost
         Send(_webView, Sel("loadFileURL:allowingReadAccessToURL:"),
             FileUrl(page.FullName), FileUrl(page.DirectoryName!));
     }
+
+    public void Load(PageContent page) =>
+        Send(_webView, Sel("loadRequest:"), Send(Class("NSURLRequest"), Sel("requestWithURL:"),
+            Send(Class("NSURL"), Sel("URLWithString:"), ObjC.String($"{Scheme}://{Authority}/{page.Page}"))));
 
     public void Show()
     {
@@ -166,6 +176,60 @@ internal sealed class WkHost : IWebViewHost
         objc_registerClassPair(cls);
         return cls;
     }
+
+    // Answers requests for dendron://app/... from the page's files in memory.
+    private static unsafe nint CreateSchemeHandlerClass()
+    {
+        var cls = objc_allocateClassPair(Class("NSObject"), "DendronSchemeHandler", 0);
+        class_addProtocol(cls, objc_getProtocol("WKURLSchemeHandler"));
+        class_addMethod(cls, Sel("webView:startURLSchemeTask:"),
+            (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&StartSchemeTask, "v@:@@");
+        class_addMethod(cls, Sel("webView:stopURLSchemeTask:"),
+            (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&StopSchemeTask, "v@:@@");
+        objc_registerClassPair(cls);
+        return cls;
+    }
+
+    // Everything is answered at once, so there is never a task left to stop.
+    [UnmanagedCallersOnly]
+    private static void StopSchemeTask(nint self, nint selector, nint webView, nint task)
+    {
+    }
+
+    [UnmanagedCallersOnly]
+    private static void StartSchemeTask(nint self, nint selector, nint webView, nint task) =>
+        Guard(() =>
+        {
+            var url = Send(Send(task, Sel("request")), Sel("URL"));
+            var found = _current?._content is { } content && content.TryGet(Text(Send(url, Sel("path"))) ?? "", out var bytes, out var type)
+                ? (bytes, type)
+                : default;
+
+            nint response;
+            if (found.type is null)
+            {
+                response = Send(Send(Class("NSHTTPURLResponse"), Sel("alloc")),
+                    Sel("initWithURL:statusCode:HTTPVersion:headerFields:"), url, 404, 0, 0);
+                found = ([], "text/plain");
+            }
+            else
+            {
+                response = Send(Send(Class("NSURLResponse"), Sel("alloc")),
+                    Sel("initWithURL:MIMEType:expectedContentLength:textEncodingName:"),
+                    url, ObjC.String(found.type), found.bytes.Length,
+                    PageContent.IsText(found.type) ? ObjC.String("utf-8") : 0);
+            }
+            Send(response, Sel("autorelease"));
+
+            Send(task, Sel("didReceiveResponse:"), response);
+            unsafe
+            {
+                fixed (byte* data = found.bytes)
+                    Send(task, Sel("didReceiveData:"),
+                        Send(Class("NSData"), Sel("dataWithBytes:length:"), (nint)data, found.bytes.Length));
+            }
+            Send(task, Sel("didFinish"));
+        });
 
     // A WKWebView that can edit its context menu just before it opens.
     private static unsafe nint CreateWebViewClass()

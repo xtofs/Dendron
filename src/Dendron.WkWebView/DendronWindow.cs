@@ -15,7 +15,7 @@ public sealed class DendronWindow : IDendronWindow
     /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
     /// <param name="rememberBounds">Restores the size and position of the last run, and saves them on close.</param>
     public DendronWindow(string title, int width, int height, string html, bool developerTools = false, bool rememberBounds = true)
-        : this(title, width, height, developerTools, rememberBounds, host => host.Load(html))
+        : this(title, width, height, developerTools, rememberBounds, host => host.Load(html), null)
     {
     }
 
@@ -23,11 +23,17 @@ public sealed class DendronWindow : IDendronWindow
     /// <param name="developerTools">Lets the page be inspected; leave off in shipped applications.</param>
     /// <param name="rememberBounds">Restores the size and position of the last run, and saves them on close.</param>
     public DendronWindow(string title, int width, int height, FileInfo page, bool developerTools = false, bool rememberBounds = true)
-        : this(title, width, height, developerTools, rememberBounds, host => host.Load(page))
+        : this(title, width, height, developerTools, rememberBounds, host => host.Load(page), null)
     {
     }
 
-    private DendronWindow(string title, int width, int height, bool developerTools, bool rememberBounds, Action<WkHost> load)
+    /// <summary>Shows a page served from memory as <c>dendron://app/</c>, with relative links to its other files.</summary>
+    public DendronWindow(string title, int width, int height, PageContent page, bool developerTools = false, bool rememberBounds = true)
+        : this(title, width, height, developerTools, rememberBounds, host => host.Load(page), page)
+    {
+    }
+
+    private DendronWindow(string title, int width, int height, bool developerTools, bool rememberBounds, Action<WkHost> load, PageContent? content)
     {
         if (!OperatingSystem.IsMacOS()) { throw new PlatformNotSupportedException("Dendron.WkWebView runs on macOS only."); }
 
@@ -39,7 +45,7 @@ public sealed class DendronWindow : IDendronWindow
         Send(_application, Sel("setActivationPolicy:"), 0); // a regular app, with a Dock icon
         Send(_application, Sel("setMainMenu:"), Menu.Create(title));
 
-        _host = new WkHost(_application, title, width, height, developerTools, rememberBounds);
+        _host = new WkHost(_application, title, width, height, developerTools, rememberBounds, content);
         Ui = new Dom(_host);
         load(_host);
         objc_autoreleasePoolPop(pool);

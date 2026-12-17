@@ -22,20 +22,7 @@ public static class PageFiles
     /// <exception cref="FileNotFoundException">The page is not among the embedded files.</exception>
     public static FileInfo Extract(Assembly assembly, string folder = "ui", string page = "index.html")
     {
-        var files = new Dictionary<string, byte[]>();
-        foreach (var name in assembly.GetManifestResourceNames())
-        {
-            var path = name.Replace('\\', '/'); // MSBuild on Windows names them with backslashes
-            if (!path.StartsWith(folder + "/", StringComparison.Ordinal)) continue;
-
-            using var source = assembly.GetManifestResourceStream(name)!;
-            var content = new MemoryStream();
-            source.CopyTo(content);
-            files[path[(folder.Length + 1)..]] = content.ToArray();
-        }
-
-        if (!files.ContainsKey(page))
-            throw new FileNotFoundException($"'{folder}/{page}' is not embedded in {assembly.GetName().Name}.");
+        var files = PageContent.FromEmbedded(assembly, folder, page).Files.ToDictionary(f => f.Key, f => f.Value);
 
         var root = Mirror(files, assembly.GetName().Name!, folder);
         return new FileInfo(Path.Combine(root, page));
