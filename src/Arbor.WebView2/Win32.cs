@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Arbor.WebView2;
 
 /// <summary>The few user32 calls a single window and its message loop need.</summary>
-internal static class Win32
+internal static partial class Win32
 {
     public const uint WM_NULL = 0x0000, WM_DESTROY = 0x0002, WM_MOVE = 0x0003, WM_SIZE = 0x0005,
         WM_SETFOCUS = 0x0007, WM_CLOSE = 0x0010, WM_DPICHANGED = 0x02E0, WM_APP = 0x8000;
@@ -52,61 +52,61 @@ internal static class Win32
         public int left, top, right, bottom;
     }
 
-    [DllImport("kernel32", CharSet = CharSet.Unicode)]
-    public static extern nint GetModuleHandleW(string? name);
+    [LibraryImport("kernel32", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial nint GetModuleHandleW(string? name);
 
-    [DllImport("user32", SetLastError = true)]
-    public static extern ushort RegisterClassExW(in WNDCLASSEXW windowClass);
+    [LibraryImport("user32", SetLastError = true)]
+    public static partial ushort RegisterClassExW(in WNDCLASSEXW windowClass);
 
-    [DllImport("user32", CharSet = CharSet.Unicode, SetLastError = true)]
-    public static extern nint CreateWindowExW(uint exStyle, string className, string windowName, uint style,
+    [LibraryImport("user32", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    public static partial nint CreateWindowExW(uint exStyle, string className, string windowName, uint style,
         int x, int y, int width, int height, nint parent, nint menu, nint instance, nint param);
 
-    [DllImport("user32")]
-    public static extern nint DefWindowProcW(nint hwnd, uint message, nint wParam, nint lParam);
+    [LibraryImport("user32")]
+    public static partial nint DefWindowProcW(nint hwnd, uint message, nint wParam, nint lParam);
 
-    [DllImport("user32")]
-    public static extern int DestroyWindow(nint hwnd);
+    [LibraryImport("user32")]
+    public static partial int DestroyWindow(nint hwnd);
 
-    [DllImport("user32")]
-    public static extern int ShowWindow(nint hwnd, int command);
+    [LibraryImport("user32")]
+    public static partial int ShowWindow(nint hwnd, int command);
 
-    [DllImport("user32")]
-    public static extern int SetForegroundWindow(nint hwnd);
+    [LibraryImport("user32")]
+    public static partial int SetForegroundWindow(nint hwnd);
 
-    [DllImport("user32")]
-    public static extern int GetMessageW(out MSG message, nint hwnd, uint first, uint last);
+    [LibraryImport("user32")]
+    public static partial int GetMessageW(out MSG message, nint hwnd, uint first, uint last);
 
-    [DllImport("user32")]
-    public static extern int TranslateMessage(in MSG message);
+    [LibraryImport("user32")]
+    public static partial int TranslateMessage(in MSG message);
 
-    [DllImport("user32")]
-    public static extern nint DispatchMessageW(in MSG message);
+    [LibraryImport("user32")]
+    public static partial nint DispatchMessageW(in MSG message);
 
-    [DllImport("user32")]
-    public static extern int PostMessageW(nint hwnd, uint message, nint wParam, nint lParam);
+    [LibraryImport("user32")]
+    public static partial int PostMessageW(nint hwnd, uint message, nint wParam, nint lParam);
 
-    [DllImport("user32")]
-    public static extern void PostQuitMessage(int exitCode);
+    [LibraryImport("user32")]
+    public static partial void PostQuitMessage(int exitCode);
 
-    [DllImport("user32")]
-    public static extern int GetClientRect(nint hwnd, out RECT rect);
+    [LibraryImport("user32")]
+    public static partial int GetClientRect(nint hwnd, out RECT rect);
 
-    [DllImport("user32")]
-    public static extern int SetWindowPos(nint hwnd, nint after, int x, int y, int width, int height, uint flags);
+    [LibraryImport("user32")]
+    public static partial int SetWindowPos(nint hwnd, nint after, int x, int y, int width, int height, uint flags);
 
-    [DllImport("user32")]
-    public static extern nint LoadCursorW(nint instance, nint name);
+    [LibraryImport("user32")]
+    public static partial nint LoadCursorW(nint instance, nint name);
 
-    [DllImport("user32")]
-    public static extern int SetProcessDpiAwarenessContext(nint context);
+    [LibraryImport("user32")]
+    public static partial int SetProcessDpiAwarenessContext(nint context);
 
-    [DllImport("user32")]
-    public static extern uint GetDpiForWindow(nint hwnd);
+    [LibraryImport("user32")]
+    public static partial uint GetDpiForWindow(nint hwnd);
 
-    [DllImport("user32")]
-    public static extern int AdjustWindowRectExForDpi(ref RECT rect, uint style, int menu, uint exStyle, uint dpi);
+    [LibraryImport("user32")]
+    public static partial int AdjustWindowRectExForDpi(ref RECT rect, uint style, int menu, uint exStyle, uint dpi);
 
-    [DllImport("user32")]
-    public static extern int SystemParametersInfoW(uint action, uint param, out RECT value, uint winIni);
+    [LibraryImport("user32")]
+    public static partial int SystemParametersInfoW(uint action, uint param, out RECT value, uint winIni);
 }
