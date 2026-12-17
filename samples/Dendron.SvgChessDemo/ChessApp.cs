@@ -15,7 +15,17 @@ internal sealed class ChessApp
         // Delegated by selector, so these survive every re-render of the board.
         ui[".square"].OnClick += e => SquareClicked(int.Parse(e.Data["square"]));
         ui["#new-game"].OnClick += _ => NewGame();
+        dom.Ready += LoadSprites;
         dom.Ready += NewGame;
+    }
+
+    // The sprite sheet goes into the page once, so the pieces can refer to it as #white-king etc.
+    // (an external pieces.svg#id reference would depend on how the page is loaded).
+    private void LoadSprites()
+    {
+        using var stream = typeof(ChessApp).Assembly.GetManifestResourceStream("ui/pieces.svg")!;
+        var sheet = new StreamReader(stream).ReadToEnd();
+        ui["#sprites"].Html = Html.Raw(sheet[sheet.IndexOf("<svg", StringComparison.Ordinal)..]);
     }
 
     private void NewGame()

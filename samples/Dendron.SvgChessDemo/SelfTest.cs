@@ -28,7 +28,10 @@ internal sealed class SelfTest
             await Expect("a click on a piece reaches its square",
                 "(r => document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).id)($('#e2').getBoundingClientRect())", "e2");
 
-            await Expect("stylesheet loaded from app.css", "getComputedStyle($('#e2')).fill", "rgb(240, 217, 181)");
+            await Expect("pieces are sprite references", "count('.piece use[href^=\"#\"]') + ',' + count('symbol')", "32,12");
+            await Expect("every sprite reference resolves", "[...document.querySelectorAll('.piece use')].filter(u => !document.querySelector(u.getAttribute('href'))).length", "0");
+            await Expect("board drawn by a pattern", "$('#board > svg > rect').getAttribute('fill')", "url(#board-squares)");
+            await Expect("stylesheet loaded from app.css", "getComputedStyle($('#e2')).fill", "rgba(0, 0, 0, 0)");
 
             await Click("e2");
             await Expect("selection class", "$('#e2').classList.contains('selected') + ',' + count('.selected')", "true,2");
