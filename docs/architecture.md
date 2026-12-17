@@ -66,13 +66,16 @@ content type mapping once; the hosts only adapt it to their API and load `dendro
 needs, and `src/Shared/WindowState.cs` only reads and writes it (best effort, compiled into each
 host like `ScriptChannel`):
 
-- macOS keeps AppKit's own frame string (`stringWithSavedFrame`), restored with
-  `setFrameFromString:`. Saved on `windowWillClose:`, but not while zoomed, minimized or full
-  screen, so the file keeps the last normal bounds. If the restored window is on no screen the
-  default is put back.
+- macOS keeps AppKit's own frame string (`stringWithSavedFrame`): `x y width height` in global
+  screen coordinates, then the screen it was on. Only the frame is restored, with `setFrame:display:`.
+  `setFrameFromString:` was tried first and puts a window that is not shown yet on the main
+  screen, whatever screen the string names (found 2026-12-17 with a window closed on a second
+  display). Saved on `windowWillClose:`, but not while zoomed, minimized or full screen, so the file
+  keeps the last normal bounds. If the restored window is on no screen the default is put back.
 - Windows keeps `left top right bottom maximized` from `GetWindowPlacement`, which reports the
   restored bounds of a maximized or minimized window. Saved on `WM_DESTROY`. Restored with
   `SetWindowPlacement` if the rectangle touches a monitor and is at least 200 by 150. These are
   work-area coordinates, which is what both calls use.
 - One window per process, so the file is named for the application, not the window.
-- Tried on macOS only: first run, restore, a round trip, an off-screen seed and a garbage file.
+- Tried on macOS only: first run, restore, a round trip, an off-screen seed, a garbage file, and
+  a window closed on the second of two displays (top-aligned, 1920 wide next to it).

@@ -82,3 +82,15 @@ Happy-path demos do not exercise the protocol. Phase 7 should be expected to fin
   not. The self-test uses it, since a script cannot see pixels.
 - Serving from memory removed the extract-and-clean-up code and its questions, and the dev loop
   moved to `PageContent.FromFolder`.
+
+## Window position on a second display (2026-12-17)
+
+- A frame saved on the second display came back on the main one. The string AppKit saved named the
+  right screen, but `setFrameFromString:` before the window is shown ignores it. The first four
+  numbers are global coordinates, so `setFrame:display:` with them restores it.
+- To get a real string without moving a window by hand, a throwaway hook moved the window with
+  `setFrame:display:` and closed it. A hand-made seed was a guess: the screen rectangle in the
+  string is the screen minus the menu bar (801 high on the second display, not its 828).
+- Only a Mac with two displays shows this. The Windows restore has the same shape of risk (work-area
+  coordinates, different scaling per monitor) and is still unchecked on a second monitor.
+

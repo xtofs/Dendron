@@ -100,13 +100,20 @@ internal sealed class WkHost : IWebViewHost
             MessageReceived?.Invoke(this, new MessageReceivedEventArgs(received));
     }
 
-    // AppKit writes and reads the frame as text, "x y width height" and the screen it was on.
+    // AppKit writes the frame as text: "x y width height" in screen coordinates, then the screen
+    // it was on. Only the frame is used. setFrameFromString: puts a window that is not shown yet
+    // on the main screen, whichever screen was saved.
     private void RestoreBounds()
     {
         if (WindowState.Load() is not { Length: > 0 } saved) return;
 
+        var parts = saved.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var n = new double[4];
+        if (parts.Length < 4 || !n.Select((_, i) => double.TryParse(parts[i], System.Globalization.CultureInfo.InvariantCulture, out n[i])).All(ok => ok)) return;
+        if (n[2] < 100 || n[3] < 100) return;
+
         var centered = Text(Send(_window, Sel("stringWithSavedFrame")));
-        Send(_window, Sel("setFrameFromString:"), ObjC.String(saved));
+        Send(_window, Sel("setFrame:display:"), new Rect(n[0], n[1], n[2], n[3]), 0);
 
         // A window that is on no screen (a monitor was unplugged) goes back to the default.
         if (Send(_window, Sel("screen")) == 0 && centered is not null)
