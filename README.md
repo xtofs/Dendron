@@ -100,14 +100,20 @@ timings. Leave the mouse and keyboard alone while the windows are open.
 
 ## Developer tools
 
-Off by default. Turn them on with the last argument of `DendronWindow`, then right-click the page
-and choose Inspect:
+By default the page can be inspected only when the environment variable `DENDRON_DEVTOOLS` is `1` or `true`;
+then right-click the page and choose Inspect (F12 opens them on Windows, not yet tried). The
+`developerTools` argument of `DendronWindow.Create` changes that: `DeveloperTools.Never` ignores the
+variable, `DeveloperTools.Always` turns the tools on.
 
-```csharp
-var app = new DendronWindow("Hello", 500, 300, page, developerTools: true);
+```bash
+DENDRON_DEVTOOLS=1 dotnet run --project samples/Dendron.CounterDemo
 ```
 
-The demos take `-- --devtools`. On Windows F12 opens them too (not yet tried). Reload, from the
+```csharp
+var app = DendronWindow.Create("Hello", 500, 300, page, developerTools: DeveloperTools.Never);
+```
+
+Reload, from the
 tools or a menu, loses everything C# rendered into the page.
 
 ## Window size and position

@@ -22,6 +22,7 @@
     <Compile Remove="MacOS/**" Condition="'$(DendronHost)' != 'macos'" />
     <Compile Remove="Windows/**" Condition="'$(DendronHost)' != 'windows'" />
     <Compile Remove="obj/**;bin/**;out/**" />
+    <InternalsVisibleTo Include="Dendron.Core.Tests" />
     <EmbeddedResource Include="Core/dendron.js" LogicalName="dendron.js" />
   </ItemGroup>
 

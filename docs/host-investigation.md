@@ -90,7 +90,7 @@ with the close button and Alt+F4.
 
 ## Developer tools
 
-`DendronWindow` takes `developerTools`, off by default. Checked on macOS 26.6 by reading the
+`DendronWindow.Create` takes `developerTools`, a `DeveloperTools` (`Never`, `WhenRequested`, `Always`); the default, `WhenRequested`, follows the environment variable `DENDRON_DEVTOOLS`. (Until 2026-12-17 it was a bool, off by default, and the demos took `--devtools`.) Checked on macOS 26.6 by reading the
 settings and the items of a simulated right-click:
 
 | Host | When on | Context menu off / on |

@@ -6,30 +6,30 @@ internal static class SampleWindow
 {
     /// <summary>
     /// The native host for this system, showing the page embedded in <paramref name="assembly"/>.
-    /// `--devtools` lets the page be inspected. DENDRON_UI=folder serves the page from that folder
+    /// DENDRON_DEVTOOLS=1 lets the page be inspected. DENDRON_UI=folder serves the page from that folder
     /// instead, so edits show after a restart without a rebuild.
     /// </summary>
     public static IDendronWindow Create(string[] args, string title, int width, int height, Assembly assembly)
     {
-        var (devTools, remember) = Options(args);
+        var remember = Remember(args);
         var folder = Environment.GetEnvironmentVariable("DENDRON_UI");
         var page = string.IsNullOrEmpty(folder) ? PageContent.FromEmbedded(assembly) : PageContent.FromFolder(folder);
-        return DendronWindow.Create(title, width, height, page, devTools, remember);
+        return DendronWindow.Create(title, width, height, page, rememberBounds: remember);
     }
 
     public static IDendronWindow Create(string[] args, string title, int width, int height, string html)
     {
-        var (devTools, remember) = Options(args);
-        return DendronWindow.Create(title, width, height, html, devTools, remember);
+        var remember = Remember(args);
+        return DendronWindow.Create(title, width, height, html, rememberBounds: remember);
     }
 
     /// <summary>
     /// Call first in Main. Prints the options and exits with 2 if args holds one that is not
-    /// listed, so a mistyped switch is not ignored. `--devtools` is always known.
+    /// listed, so a mistyped switch is not ignored.
     /// </summary>
     public static void CheckOptions(string[] args, params string[] options)
     {
-        string[] known = [.. options, "--devtools"];
+        string[] known = options;
         var unknown = args.Where(a => !known.Contains(a)).ToList();
         if (unknown.Count == 0) return;
 
@@ -61,6 +61,5 @@ internal static class SampleWindow
     }
 
     // Self-tests and measurements neither read nor write where the window was.
-    private static (bool DevTools, bool Remember) Options(string[] args) =>
-        (args.Contains("--devtools"), args.All(a => a == "--devtools"));
+    private static bool Remember(string[] args) => args.Length == 0;
 }
