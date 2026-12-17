@@ -1,5 +1,5 @@
-﻿# Windows test run, 2026-12-17 00:29
-commit 7885704 on scheme-spike, 0 uncommitted change(s)
+﻿# Windows test run, 2026-12-17 02:13
+commit 85c9a30 on main, 0 uncommitted change(s)
 Microsoft Windows NT 10.0.26300.0, AMD64, .NET SDK 11.0.100
 power: on power (100%), plan Balanced
 
@@ -8,7 +8,7 @@ power: on power (100%), plan Balanced
 0 Error(s)
 
 ## unit tests
-Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 645 ms
+Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 903 ms
 
 ## CounterDemo --selftest
 host Dendron.WebView2.DendronWindow
@@ -43,8 +43,11 @@ ok   svg elements are in the SVG namespace
 ok   64 squares, 32 pieces
 ok   status
 ok   a click on a piece reaches its square
-ok   pieces are sprite references
-ok   every sprite reference resolves
+ok   pieces refer to the sprite sheet
+ok   page served as dendron://app/
+ok   a separate file can be fetched
+ok   a missing file is a 404
+ok   the sprites are drawn
 ok   board drawn by a pattern
 ok   stylesheet loaded from app.css
 ok   selection class
@@ -92,45 +95,18 @@ ok   and is reported
 PASS
 exit code 0
 
-## SvgChessDemo --selftest (page served as dendron://app/)
-host Dendron.WebView2.DendronWindow
-ok   svg elements are in the SVG namespace
-ok   64 squares, 32 pieces
-ok   status
-ok   a click on a piece reaches its square
-ok   pieces are sprite references
-ok   every sprite reference resolves
-ok   board drawn by a pattern
-ok   page served as dendron://app/
-ok   a separate file can be fetched
-ok   a missing file is a 404
-ok   stylesheet loaded from app.css
-ok   selection class
-ok   selected fill
-ok   move via transform
-ok   selection cleared
-ok   turn passes
-ok   captured piece is hidden
-ok   move list
-ok   new game re-renders
-ok   handlers survive re-render
-ok   Html inside <svg>
-ok   no errors
-PASS
-exit code 0
-
 ## DiagramDemo --measure
 host Dendron.WebView2.DendronWindow
-drag, 1 link(s): median 0 ms, p95 1 ms, max 3 ms (n=100)
-drag, 1 link(s), a move every 8 ms: median 1 ms, p95 3 ms, max 4 ms (n=200); 0 of 142 frames with canvas, links and panel out of step
-drag, 20 link(s): median 1 ms, p95 2 ms, max 6 ms (n=100)
-drag, 20 link(s), a move every 8 ms: median 2 ms, p95 3 ms, max 4 ms (n=200); 0 of 143 frames with canvas, links and panel out of step
-add a shape to 50: median 8 ms, p95 12 ms, max 12 ms (n=20)
-drag among 50: median 1 ms, p95 2 ms, max 2 ms (n=100)
-add a shape to 200: median 19 ms, p95 23 ms, max 23 ms (n=20)
-drag among 200: median 0 ms, p95 2 ms, max 3 ms (n=100)
-add a shape to 1000: median 44 ms, p95 67 ms, max 67 ms (n=20)
-drag among 1000: median 1 ms, p95 5 ms, max 7 ms (n=100)
+drag, 1 link(s): median 0 ms, p95 1 ms, max 2 ms (n=100)
+drag, 1 link(s), a move every 8 ms: median 1 ms, p95 2 ms, max 5 ms (n=200); 0 of 142 frames with canvas, links and panel out of step
+drag, 20 link(s): median 1 ms, p95 2 ms, max 5 ms (n=100)
+drag, 20 link(s), a move every 8 ms: median 2 ms, p95 3 ms, max 3 ms (n=200); 0 of 141 frames with canvas, links and panel out of step
+add a shape to 50: median 8 ms, p95 14 ms, max 14 ms (n=20)
+drag among 50: median 1 ms, p95 3 ms, max 4 ms (n=100)
+add a shape to 200: median 17 ms, p95 30 ms, max 30 ms (n=20)
+drag among 200: median 0 ms, p95 1 ms, max 2 ms (n=100)
+add a shape to 1000: median 38 ms, p95 51 ms, max 51 ms (n=20)
+drag among 1000: median 0 ms, p95 4 ms, max 9 ms (n=100)
 exit code 0
 
 RESULT: passed
