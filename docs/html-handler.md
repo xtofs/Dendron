@@ -94,5 +94,7 @@ tens of milliseconds, so none of this would be noticed.
 
 ## Limits
 
-Measured on one machine, and markup written by the framework's author. Not yet tried on
-WebView2; the escaping is done in C#, so the parsing of the result is what could differ.
+Timings are from one machine, and the markup was written by the framework's author. The
+escaping checks also pass on WebView2: the counter and chess self-tests of the Windows run of
+10c29ac (see `test-results/windows.txt`) read hostile values back unchanged. The costs were not
+measured there.
