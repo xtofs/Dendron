@@ -29,9 +29,12 @@ jobs:
   publish:
     needs: pack
     runs-on: ubuntu-latest
-    # Create this environment in the repository settings and add yourself as a required reviewer:
-    # the push to nuget.org then waits for your approval. Put the API key in it as NUGET_API_KEY.
+    # Create this environment in the repository settings (and add yourself as a required reviewer if
+    # your plan allows it): the push to nuget.org then waits for your approval. The trusted publishing
+    # policy on nuget.org names this environment, so the two must match.
     environment: nuget
+    permissions:
+      id-token: write # lets this job get a GitHub OIDC token, which nuget.org exchanges for a one-hour key
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -39,4 +42,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet nuget push "Dendron.${{ needs.pack.outputs.version }}.nupkg" --source https://api.nuget.org/v3/index.json --api-key "${{ secrets.NUGET_API_KEY }}"
+      - name: NuGet login (OIDC to a temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }} # the nuget.org username (profile name), not an email address
+      - run: dotnet nuget push "Dendron.${{ needs.pack.outputs.version }}.nupkg" --source https://api.nuget.org/v3/index.json --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
