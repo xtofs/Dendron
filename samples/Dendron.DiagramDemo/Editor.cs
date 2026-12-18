@@ -105,8 +105,8 @@ internal sealed class Editor
         drag.Shape.X = drag.ShapeX + (e.ClientX ?? 0) - drag.PointerX;
         drag.Shape.Y = drag.ShapeY + (e.ClientY ?? 0) - drag.PointerY;
         Place(drag.Shape);
-        ui["#x"].Value = Render.Number(drag.Shape.X);
-        ui["#y"].Value = Render.Number(drag.Shape.Y);
+        ui["#x"].SetValue($"{drag.Shape.X}");
+        ui["#y"].SetValue($"{drag.Shape.Y}");
     }
 
     private void EndDrag()
@@ -150,10 +150,10 @@ internal sealed class Editor
 
         if (_selected is not { } s) return;
         ui["#label"].Value = s.Label;
-        ui["#x"].Value = Render.Number(s.X);
-        ui["#y"].Value = Render.Number(s.Y);
-        ui["#width"].Value = Render.Number(s.Width);
-        ui["#height"].Value = Render.Number(s.Height);
+        ui["#x"].SetValue($"{s.X}");
+        ui["#y"].SetValue($"{s.Y}");
+        ui["#width"].SetValue($"{s.Width}");
+        ui["#height"].SetValue($"{s.Height}");
         ui["#colour"].Value = s.Colour;
     }
 
@@ -200,18 +200,18 @@ internal sealed class Editor
         var body = ui[$"#body{s.Id}"];
         if (s.Kind == ShapeKind.Rectangle)
         {
-            body.SetAttribute("width", Render.Number(s.Width));
-            body.SetAttribute("height", Render.Number(s.Height));
+            body.SetAttribute("width", $"{s.Width}");
+            body.SetAttribute("height", $"{s.Height}");
         }
         else
         {
-            body.SetAttribute("cx", Render.Number(s.Width / 2));
-            body.SetAttribute("cy", Render.Number(s.Height / 2));
-            body.SetAttribute("rx", Render.Number(s.Width / 2));
-            body.SetAttribute("ry", Render.Number(s.Height / 2));
+            body.SetAttribute("cx", $"{s.Width / 2}");
+            body.SetAttribute("cy", $"{s.Height / 2}");
+            body.SetAttribute("rx", $"{s.Width / 2}");
+            body.SetAttribute("ry", $"{s.Height / 2}");
         }
 
-        ui[$"#text{s.Id}"].SetAttribute("x", Render.Number(s.Width / 2));
-        ui[$"#text{s.Id}"].SetAttribute("y", Render.Number(s.Height / 2));
+        ui[$"#text{s.Id}"].SetAttribute("x", $"{s.Width / 2}");
+        ui[$"#text{s.Id}"].SetAttribute("y", $"{s.Height / 2}");
     }
 }

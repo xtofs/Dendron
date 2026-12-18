@@ -1,4 +1,4 @@
-# Dendron protocol, version 4
+# Dendron protocol, version 5
 
 The messages between the library and `dendron.js`. It is internal: applications use the C# API.
 The C# types are in `src/Dendron/Core/Protocol.cs`.
@@ -13,10 +13,10 @@ A host must provide:
 
 ## Version
 
-`Protocol.Version` in C# and `PROTOCOL` in `dendron.js` are both `4`.
+`Protocol.Version` in C# and `PROTOCOL` in `dendron.js` are both `5`.
 Version 2 added the `value` command, and `clientX` and `clientY` on events. Version 3 let
 `dendron.apply` take an array. Version 4 only renamed the project from Arbor: `arbor.apply`,
-`arbor.getAttribute`, `window.arborHost` and the `arbor` message handler became the `dendron` ones.
+`arbor.getAttribute`, `window.arborHost` and the `arbor` message handler became the `dendron` ones. Version 5 added `appendHtml` and `prependHtml`.
 The page sends its number in
 `ready`. On a mismatch the library reports a `Protocol` error and sends nothing.
 
@@ -32,6 +32,7 @@ is applied in order in one task, so no frame is drawn part way; each command fai
 | --- | --- | --- |
 | `text` | `value` | `textContent = value` |
 | `html` | `value` | `innerHTML = value` |
+| `appendHtml`, `prependHtml` | `value` | `insertAdjacentHTML` at `beforeend` or `afterbegin` |
 | `value` | `value` | the `value` property, what a form control shows |
 | `addClass`, `removeClass`, `toggleClass` | `name` | `classList` |
 | `setAttr` | `name`, `value` (string) | `setAttribute` |

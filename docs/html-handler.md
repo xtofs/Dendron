@@ -1,16 +1,35 @@
-# An interpolated string handler for HTML
+# Markup from interpolated strings
 
-Investigated and **adopted 2026-12-16**. The type is `src/Dendron/Core/Html.cs`, its tests are in
-`tests/Dendron.Core.Tests`, and the counter self-test checks the escaping in the real WebView.
-`experiments/html-handler` compares the demos' markup with what they built from plain strings
-before.
+Investigated and adopted 2026-12-16, and **redesigned 2026-12-17** after the first package
+(0.1.1) was used. The code is in `src/Dendron/Core` (`Html.cs`, `HtmlInterpolationHandler.cs`,
+`InvariantInterpolationHandler.cs`, `HtmlRendering.cs`), the tests are in `tests/Dendron.Core.Tests`,
+and the counter self-test checks the escaping in the real WebView. `experiments/html-handler` compares
+the demos' markup with what they built from plain strings before.
 
-## Recommendation
+## The design
 
-**Adopt it, and make `DomElement.Html` take the handler's type.** It is about 70 lines with no
-dependency, produced the same markup as both demos, escaped correctly in a real WebView and
-costs nothing that matters. The second half is what makes it safe: while the property takes a
-`string`, `ui["#x"].Html = $"<b>{name}</b>"` builds an unescaped string and looks protected.
+Three things, kept apart so that each can have the name it should have:
+
+| Type | Job |
+| --- | --- |
+| `Html` | finished markup that is safe to put into the page; immutable, made by `Html($"...")` or `Html.Raw(...)` |
+| `HtmlInterpolationHandler` | what the compiler builds from `$"..."` where markup is expected; it escapes every value. Applications never write its name |
+| `HtmlRendering` | static functions for `using static Dendron.HtmlRendering;`: `Html($"...")` makes markup, `Invariant($"...")` makes plain text |
+
+Methods that take markup take the handler, so no function is needed there:
+`ui["#x"].SetHtml($"<b>{name}</b>")`, `AppendHtml`, `PrependHtml`. Each also takes an `Html`
+that was made elsewhere. A second handler, `InvariantInterpolationHandler`, serves the methods that take
+plain text, `SetAttribute(name, $"...")`, `SetValue($"...")` and `SetText($"...")`: numbers and dates are
+formatted independently of the culture, and nothing is escaped, because the text does not go through HTML.
+For the compiler, `$"..."` prefers a handler parameter over a `string` one, so a plain `string` overload
+beside it still takes variables and literals.
+
+**Why it replaced "`Html` is its own handler".** The first design made the type the handler, which
+gave `Html x = $"..."` for free. It also meant that the public type had `AppendLiteral` (which would add
+unescaped text), that a conditional needed casts (`c ? (Html)$"a" : (Html)$"b"`), that a `Select`
+needed `(Html)` on every item, and that attribute values, which are not markup, had no way to be
+formatted without `FormattableString.Invariant`. A function named `Html` is easier to find and to read,
+removes all of those, and the name of the type stays free of the compiler's needs.
 
 ## The promise
 
@@ -20,13 +39,21 @@ a value lands. It promises nothing for `<script>`, `<style>`, `style="..."`, `hr
 URLs, event attributes such as `onclick`, or unquoted attributes.
 
 ```csharp
-Html item = $"""<li title="{name}">{price:F2}</li>""";
-Html list = $"<ul>{people.Select(p => (Html)$"<li>{p.Name}</li>")}</ul>";
-ui["#list"].Html = list;                 // only Html fits
-ui["#old"].Html = Html.Raw(markup);      // markup that is already safe
+using static Dendron.HtmlRendering;
+
+var item = Html($"""<li title="{name}">{price:F2}</li>""");
+var list = Html($"<ul>{Html.Each(people, p => $"<li>{p.Name}</li>")}</ul>");
+var mixed = done ? Html($"<s>{text}</s>") : Html($"{text}");   // no casts
+ui["#list"].Html = list;                                      // a property takes Html
+ui["#note"].SetHtml($"<b>{name}</b>");                        // or a method takes the string
+ui["#old"].SetHtml(Html.Raw(markup));                         // markup that is already safe
+ui["#box"].SetAttribute("transform", $"translate({x} {y})");  // plain text, invariant
 ```
 
-A nested `Html`, or a collection of them, goes in as it is, so nothing is escaped twice.
+A nested `Html`, or a sequence of them, goes in as it is, so nothing is escaped twice.
+`Html.Each(items, item => $"...")` makes the sequence from data, and `(item, i) => ...` also gets the
+position. A text that is not markup, such as `Invariant($"M {a} {b}")`, goes into markup as a value
+and is escaped there, which is right for an attribute.
 
 ## What the prototype showed
 
@@ -53,48 +80,22 @@ Median of 300 runs, Release, Apple silicon.
 Up to a quarter more memory, and times within 0.05 ms. Putting 1000 shapes into the page takes
 tens of milliseconds, so none of this would be noticed.
 
-### What gets simpler, and what does not
+### What got simpler
 
-- In the diagram's `Render.cs`, four `FormattableString.Invariant` calls and the
-  `HtmlEncode` call go.
-- **Three culture-independent calls remain.** `Transform`, `Path` and `Number` make plain
-  strings for `SetAttribute` and `Value`. A handler for markup does not reach them; number
-  overloads there would.
+- In the diagram's `Render.cs` the `FormattableString.Invariant` calls and the `HtmlEncode` call
+  went, then the `Number` helper too: `SetValue($"{x}")` and `SetAttribute("width", $"{w}")`
+  format numbers themselves, and `Transform` and `Path` return `Invariant($"...")`.
 - Forgetting to encode is no longer possible in markup, and a plain string cannot reach the
-  page by accident. These are all compile errors: assigning a `string` variable, a literal
-  without `$`, the result of `string.Concat`, or a `var` that holds an interpolated string.
+  page by accident. These are all compile errors: a `string` variable, a literal without `$`, the
+  result of `string.Concat`, or a `var` that holds an interpolated string, passed where markup is expected.
 
 ## Sharp edges
 
-- **A conditional needs casts.** `c ? $"a" : $"b"` is a `string`. A `switch` expression works
-  without them.
-- **A `Select` without its `(Html)` cast** yields strings. Left alone it would print a type name,
-  so the prototype throws when the markup is built.
-- Literal markup needs a `$`: `$"<hr>"`.
-- The compiler needs public `Append` methods. They are hidden from completion, but
-  `AppendLiteral` would add unescaped text if someone called it.
+- **A `Select` whose items are strings** would print a type name. The handler throws when the markup
+  is built. Make the items `Html` (`Html($"...")` in the lambda), or use `Html.Each`.
+- Literal markup needs a `$`: `Html($"<hr>")`.
+- `SetText`, `SetValue` and `SetAttribute` with an interpolated string write plain text, not markup.
 - A format on a value that is not formattable is ignored, and alignment (`{x,5}`) does not
   compile.
-- **Moving old code: remove `WebUtility.HtmlEncode`.** Left in place it still compiles, and the
-  value is encoded twice, so `<` shows as `&lt;`.
-
-## Left out
-
-- **Re-indenting multi-line values.** Raw string literals trim their own indentation. Indenting
-  a value would change what a `textarea` or `pre` shows, for output only read in the developer
-  tools.
-- **Detecting unsafe places.** That is an analyzer's job, if it proves worthwhile.
-
-## What adopting changed
-
-- `DomElement.Html` changed from `string` to `Html`. This breaks existing code, which is cheapest
-  before 1.0.
-- The chess and diagram markup is `Html`, and the counter demo no longer encodes by hand.
-- The protocol and the hosts did not change.
-
-## Limits
-
-Timings are from one machine, and the markup was written by the framework's author. The
-escaping checks also pass on WebView2: the counter and chess self-tests of the Windows run of
-10c29ac (see `test-results/windows.txt`) read hostile values back unchanged. The costs were not
-measured there.
+- The name `Html` is both the type and the function. It works because the function is only ever
+  called, and the type is only ever named; the unit tests cover `Html.Raw` and `Html($"...")` together.

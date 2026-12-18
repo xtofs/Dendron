@@ -9,7 +9,12 @@ using Dendron;
 
 var app = DendronWindow.Create("Hello", 500, 300, PageContent.FromEmbedded(typeof(Program).Assembly));
 
-app.Ui["#go"].OnClick += _ => app.Ui["#status"].Text = "Clicked";
+var clicks = 0;                                        // the state lives in C#
+app.Ui["#go"].OnClick += _ =>
+{
+    clicks++;
+    app.Ui["#status"].Text = $"Clicks: {clicks}";      // and is shown by writing it to the page
+};
 
 app.Run(); // call from an [STAThread] Main
 ```
@@ -23,10 +28,12 @@ Put `index.html` and its files in a `ui` folder and embed them:
 The page is served as `dendron://app/index.html`, so stylesheets, scripts, modules and images
 next to it load as on any web page.
 
-- `ui["#id"].Text`, `.Html`, `.Value`, `.Hidden`, `.Enabled`, `AddClass`, `SetAttribute`,
+- `ui["#id"].Text`, `.Html`, `.Value`, `.Hidden`, `.Enabled`, `SetHtml`, `AppendHtml`, `PrependHtml`, `AddClass`, `SetAttribute`,
   `GetAttributeAsync`; events `OnClick`, `OnInput`, `OnChange`, `OnKeyDown`, `OnKeyUp`, or
   `On("type", ...)`. An event carries the element's `data-*` attributes in `Data`.
-- `Html` is an interpolated string that escapes what you insert; `Html.Raw` marks trusted markup.
+- Markup is an interpolated string that escapes what you insert: `ui["#x"].SetHtml($"<b>{name}</b>")`.
+  `Html($"...")` (`using static Dendron.HtmlRendering;`) makes it for a variable; `Html.Raw` marks trusted markup.
+  Numbers in `SetAttribute($"...")` and `SetValue($"...")` are written the same in every culture.
 - `using (ui.Batch()) { ... }` sends several changes in one step.
 - `DENDRON_DEVTOOLS=1` lets you inspect the page (Inspect Element on macOS, F12 on Windows);
   `developerTools:` on `Create` overrides it.

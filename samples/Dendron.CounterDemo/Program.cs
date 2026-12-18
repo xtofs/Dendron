@@ -33,7 +33,7 @@ internal static class Program
         ui["#details"].OnChange += e =>
         {
             ui["#info"].Hidden = e.Checked != true;
-            ui["#info"].Html = $"Running on <b>{Environment.OSVersion}</b>";
+            ui["#info"].SetHtml($"Running on <b>{Environment.OSVersion}</b>");
         };
 
         ui.Ready += () =>

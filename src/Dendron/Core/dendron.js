@@ -1,7 +1,7 @@
 // Dendron runtime: resolves selectors, executes commands, forwards events.
 // Host-neutral: the host defines window.dendronHost.post(string).
 (() => {
-  const PROTOCOL = 4; // must match Protocol.Version
+  const PROTOCOL = 5; // must match Protocol.Version
   const listeners = new Map(); // event type -> Set of selectors
 
   const post = message => window.dendronHost.post(JSON.stringify(message));
@@ -27,6 +27,8 @@
   const ops = {
     text:        c => find(c.selector).textContent = c.value,
     html:        c => find(c.selector).innerHTML = c.value,
+    appendHtml:  c => find(c.selector).insertAdjacentHTML('beforeend', c.value),
+    prependHtml: c => find(c.selector).insertAdjacentHTML('afterbegin', c.value),
     value:       c => find(c.selector).value = c.value,
     addClass:    c => find(c.selector).classList.add(c.name),
     removeClass: c => find(c.selector).classList.remove(c.name),

@@ -40,6 +40,21 @@ Implement the delegate, or document that the dialogs are not to be used.
 [docs/web-practices.md](docs/web-practices.md). Better before the navigation policy is written,
 so that the policy is checked against both hosts.
 
+## Localized numbers and dates
+
+Everything the two interpolation handlers format is invariant, which is right for SVG, attribute values
+and form values but wrong for text a person reads: a price shows as `1234.50`, not `1.234,50`. Today an
+application formats such a value itself and inserts the resulting string, which is shown as it is.
+A deliberate way to ask for the current culture would be better, for example a `Localized(value)`
+wrapper or a culture on the page. Decide the shape once an application needs it.
+
+## Reload
+
+There is no way to reload the page of a running window. With `PageContent.FromFolder` that would make
+editing HTML and CSS a save-and-look loop. A `Reload()` on the window, perhaps bound to F5 when
+`DeveloperTools` are on, would do it. A reload drops everything C# drew, so it should raise
+`Ready` again for the application to draw its state.
+
 ## Linux support
 
 **Status:** not a priority (2026-12-16), and after the 0.1 release. Investigated 2026-12-16. A probe in a Linux container shows a native host is feasible;

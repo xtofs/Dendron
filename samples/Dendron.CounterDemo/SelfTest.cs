@@ -51,7 +51,7 @@ internal sealed class SelfTest
 
             // Values in Html are escaped: the page reads back what went in, and nothing else gets in.
             const string hostile = "\"'><img src=x> &amp; </p> é 😀";
-            _app.Ui["#greeting"].Html = $"""<b title="{hostile}" data-v='{hostile}'>{hostile}</b>""";
+            _app.Ui["#greeting"].SetHtml($"""<b title="{hostile}" data-v='{hostile}'>{hostile}</b>""");
             await Expect("Html escapes text", "text('#greeting b')", hostile);
             await Expect("Html escapes quoted attributes", "$('#greeting b').title + $('#greeting b').dataset.v", hostile + hostile);
             await Expect("nothing got in", "document.querySelectorAll('img').length", "0");

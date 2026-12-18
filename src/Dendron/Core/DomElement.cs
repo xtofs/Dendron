@@ -34,6 +34,33 @@ public sealed class DomElement
         set => _dom.Send(new SetHtml(Selector, value?.ToString() ?? ""));
     }
 
+    /// <summary>Replaces the element's content, like <see cref="Html"/>, from an interpolated string:
+    /// <c>ui["#x"].SetHtml($"&lt;b&gt;{name}&lt;/b&gt;")</c>. Values are escaped.</summary>
+    public void SetHtml(HtmlInterpolationHandler markup) => _dom.Send(new SetHtml(Selector, markup.ToStringAndClear()));
+
+    /// <inheritdoc cref="SetHtml(HtmlInterpolationHandler)"/>
+    public void SetHtml(Html markup) => _dom.Send(new SetHtml(Selector, markup.ToString()));
+
+    /// <summary>Adds markup after the element's existing content, which stays as it is, so a list
+    /// can grow without being drawn again. Values are escaped.</summary>
+    public void AppendHtml(HtmlInterpolationHandler markup) => _dom.Send(new Dendron.AppendHtml(Selector, markup.ToStringAndClear()));
+
+    /// <inheritdoc cref="AppendHtml(HtmlInterpolationHandler)"/>
+    public void AppendHtml(Html markup) => _dom.Send(new Dendron.AppendHtml(Selector, markup.ToString()));
+
+    /// <summary>Adds markup before the element's existing content.</summary>
+    public void PrependHtml(HtmlInterpolationHandler markup) => _dom.Send(new Dendron.PrependHtml(Selector, markup.ToStringAndClear()));
+
+    /// <inheritdoc cref="PrependHtml(HtmlInterpolationHandler)"/>
+    public void PrependHtml(Html markup) => _dom.Send(new Dendron.PrependHtml(Selector, markup.ToString()));
+
+    /// <summary>Shows text, like <see cref="Text"/>, from an interpolated string whose numbers and
+    /// dates are formatted independently of the culture: <c>ui["#n"].SetText($"{count} open")</c>.</summary>
+    public void SetText(InvariantInterpolationHandler text) => _dom.Send(new SetText(Selector, text.ToStringAndClear()));
+
+    /// <summary>As <see cref="Value"/>, from an interpolated string: <c>ui["#x"].SetValue($"{x}")</c>.</summary>
+    public void SetValue(InvariantInterpolationHandler value) => _dom.Send(new SetValue(Selector, value.ToStringAndClear()));
+
     /// <summary>What a form control currently shows, which the value attribute no longer
     /// changes once the user has typed in it.</summary>
     public string? Value
@@ -62,6 +89,11 @@ public sealed class DomElement
 
     public void SetAttribute(string name, string value) =>
         _dom.Send(new Dendron.SetAttribute(Selector, name, value));
+
+    /// <summary>From an interpolated string, so numbers need no formatting by hand:
+    /// <c>SetAttribute("transform", $"translate({x} {y})")</c> is the same in every culture.</summary>
+    public void SetAttribute(string name, InvariantInterpolationHandler value) =>
+        _dom.Send(new Dendron.SetAttribute(Selector, name, value.ToStringAndClear()));
 
     /// <summary>Returns null if the element has no such attribute.</summary>
     /// <exception cref="DomException">No element matches, or the selector is invalid.</exception>

@@ -1,74 +1,63 @@
-using System.ComponentModel;
-using System.Globalization;
-using System.Net;
-using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Dendron;
 
 /// <summary>
-/// Markup, written as an interpolated string. Every value is escaped so that it is safe as
-/// element text or inside a quoted attribute, and is formatted independently of the culture.
-/// Nothing else is promised: not for script, style, URLs, event attributes or unquoted
-/// attributes.
+/// Markup that is safe to put into the page: finished, and unchangeable. Make it with
+/// <see cref="HtmlRendering.Html"/>, which takes an interpolated string and escapes every value
+/// in it, or with <see cref="Raw"/> for markup you wrote yourself.
 /// </summary>
 /// <remarks>
-/// The type is its own interpolated string handler, so <c>Html x = $"&lt;b&gt;{name}&lt;/b&gt;";</c>
-/// needs no method call. The compiler calls the Append methods. A nested <see cref="Html"/>, or
-/// a collection of them, goes in unchanged. Do not encode values first: that encodes them twice.
-/// A conditional needs casts, <c>c ? (Html)$"a" : (Html)$"b"</c>.
+/// Values are escaped so that they are safe as element text and inside a quoted attribute, and are
+/// formatted independently of the culture. Nothing else is promised: not for script, style, URLs,
+/// event attributes or unquoted attributes. A nested <see cref="Html"/>, or a sequence of them,
+/// goes into another one unchanged. Do not encode values first: that encodes them twice.
 /// </remarks>
-[InterpolatedStringHandler]
 public sealed class Html
 {
-    private readonly StringBuilder _text;
+    private readonly string _markup;
 
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public Html(int literalLength, int formattedCount) =>
-        _text = new StringBuilder(literalLength + formattedCount * 8);
-
-    private Html(string text) => _text = new StringBuilder(text);
+    internal Html(string markup) => _markup = markup;
 
     /// <summary>Markup that is already safe. Nothing is escaped.</summary>
     public static Html Raw(string markup) => new(markup);
 
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public void AppendLiteral(string literal) => _text.Append(literal);
-
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public void AppendFormatted<T>(T value, string? format = null)
+    /// <summary>
+    /// One piece of markup per item, in order: <c>Html.Each(todos, t =&gt; $"&lt;li&gt;{t.Text}&lt;/li&gt;")</c>.
+    /// The lambda is an interpolated string, so what it inserts is escaped, and it needs no cast.
+    /// </summary>
+    public static Html Each<T>(IEnumerable<T> items, Func<T, HtmlInterpolationHandler> template)
     {
-        switch (value)
-        {
-            case null:
-                break;
-            case Html fragment: // already escaped when it was built
-                _text.Append(fragment._text);
-                break;
-            case IEnumerable<Html> fragments:
-                foreach (var each in fragments) _text.Append(each._text);
-                break;
-            case System.Collections.IEnumerable other and not string:
-                // Would print the type's name: typically a Select that lacks its (Html) cast.
-                throw new InvalidOperationException($"Cannot put {other.GetType().Name} into markup; make its items Html.");
-            case ISpanFormattable number and (int or long or double or float or decimal):
-                // Digits, signs and separators need no escaping.
-                Span<char> buffer = stackalloc char[64];
-                if (number.TryFormat(buffer, out var written, format, CultureInfo.InvariantCulture))
-                    _text.Append(buffer[..written]);
-                else
-                    Encode(number.ToString(format, CultureInfo.InvariantCulture));
-                break;
-            case IFormattable formattable:
-                Encode(formattable.ToString(format, CultureInfo.InvariantCulture));
-                break;
-            default:
-                Encode(value.ToString());
-                break;
-        }
+        var all = new StringBuilder();
+        foreach (var item in items) all.Append(template(item).ToStringAndClear());
+        return new Html(all.ToString());
     }
 
-    private void Encode(string? value) => _text.Append(WebUtility.HtmlEncode(value));
+    /// <summary>As above, and the template also gets the item's position, counted from 0.</summary>
+    public static Html Each<T>(IEnumerable<T> items, Func<T, int, HtmlInterpolationHandler> template)
+    {
+        var all = new StringBuilder();
+        var index = 0;
+        foreach (var item in items) all.Append(template(item, index++).ToStringAndClear());
+        return new Html(all.ToString());
+    }
 
-    public override string ToString() => _text.ToString();
+    /// <summary>For a template that returns markup that was made elsewhere.</summary>
+    public static Html Each<T>(IEnumerable<T> items, Func<T, Html> template)
+    {
+        var all = new StringBuilder();
+        foreach (var item in items) all.Append(template(item)._markup);
+        return new Html(all.ToString());
+    }
+
+    /// <inheritdoc cref="Each{T}(IEnumerable{T}, Func{T, Html})"/>
+    public static Html Each<T>(IEnumerable<T> items, Func<T, int, Html> template)
+    {
+        var all = new StringBuilder();
+        var index = 0;
+        foreach (var item in items) all.Append(template(item, index++)._markup);
+        return new Html(all.ToString());
+    }
+
+    public override string ToString() => _markup;
 }
