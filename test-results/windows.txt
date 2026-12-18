@@ -1,5 +1,5 @@
-﻿# Windows test run, 2026-12-17 19:42
-commit 54b9450 on main, 0 uncommitted change(s)
+﻿# Windows test run, 2026-12-17 22:57
+commit 826bf00 on main, 0 uncommitted change(s)
 Microsoft Windows NT 10.0.26300.0, AMD64, .NET SDK 11.0.100
 power: on power (100%), plan Balanced
 
@@ -8,7 +8,7 @@ power: on power (100%), plan Balanced
 0 Error(s)
 
 ## unit tests
-Passed!  - Failed:     0, Passed:    31, Skipped:     0, Total:    31, Duration: 463 ms
+Passed!  - Failed:     0, Passed:    31, Skipped:     0, Total:    31, Duration: 332 ms
 
 ## CounterDemo --selftest
 host Dendron.WebView2.DendronWindow
@@ -17,6 +17,8 @@ ok   stylesheet loaded from app.css
 ok   enabled=false
 ok   click: two increments
 ok   enabled=true
+ok   AppendHtml adds entries after the first
+ok   PrependHtml put its entry first
 ok   toggle class on body
 ok   input: value round trip, quotes and unicode
 ok   keydown
@@ -121,15 +123,15 @@ publish -r win-x64:
 ## DiagramDemo --measure
 host Dendron.WebView2.DendronWindow
 drag, 1 link(s): median 0 ms, p95 1 ms, max 2 ms (n=100)
-drag, 1 link(s), a move every 8 ms: median 1 ms, p95 2 ms, max 4 ms (n=200); 0 of 143 frames with canvas, links and panel out of step
-drag, 20 link(s): median 1 ms, p95 1 ms, max 5 ms (n=100)
-drag, 20 link(s), a move every 8 ms: median 2 ms, p95 3 ms, max 7 ms (n=200); 0 of 144 frames with canvas, links and panel out of step
-add a shape to 50: median 4 ms, p95 9 ms, max 9 ms (n=20)
-drag among 50: median 0 ms, p95 1 ms, max 2 ms (n=100)
-add a shape to 200: median 14 ms, p95 20 ms, max 20 ms (n=20)
-drag among 200: median 1 ms, p95 3 ms, max 3 ms (n=100)
-add a shape to 1000: median 39 ms, p95 53 ms, max 53 ms (n=20)
-drag among 1000: median 0 ms, p95 2 ms, max 10 ms (n=100)
+drag, 1 link(s), a move every 8 ms: median 1 ms, p95 77 ms, max 155 ms (n=200); 0 of 141 frames with canvas, links and panel out of step
+drag, 20 link(s): median 0 ms, p95 2 ms, max 4 ms (n=100)
+drag, 20 link(s), a move every 8 ms: median 2 ms, p95 4 ms, max 12 ms (n=200); 0 of 145 frames with canvas, links and panel out of step
+add a shape to 50: median 8 ms, p95 11 ms, max 11 ms (n=20)
+drag among 50: median 1 ms, p95 1 ms, max 2 ms (n=100)
+add a shape to 200: median 13 ms, p95 17 ms, max 17 ms (n=20)
+drag among 200: median 1 ms, p95 1 ms, max 3 ms (n=100)
+add a shape to 1000: median 47 ms, p95 64 ms, max 64 ms (n=20)
+drag among 1000: median 0 ms, p95 6 ms, max 12 ms (n=100)
 exit code 0
 
 RESULT: passed
