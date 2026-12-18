@@ -19,9 +19,10 @@ internal static class Program
             ui["#reset"].Enabled = count != 0;
         }
 
-        ui["#increment"].OnClick += _ => { count++; UpdateCount(); };
-        ui["#decrement"].OnClick += _ => { count--; UpdateCount(); };
-        ui["#reset"].OnClick += _ => { count = 0; UpdateCount(); };
+        // The log only grows: AppendHtml adds to it and leaves the entries that are there.
+        ui["#increment"].OnClick += _ => { count++; UpdateCount(); ui["#log"].AppendHtml($"<li>+1 = {count}</li>"); };
+        ui["#decrement"].OnClick += _ => { count--; UpdateCount(); ui["#log"].AppendHtml($"<li>-1 = {count}</li>"); };
+        ui["#reset"].OnClick += _ => { count = 0; UpdateCount(); ui["#log"].AppendHtml($"<li>reset</li>"); };
 
         ui["#theme"].OnClick += _ => ui["body"].ToggleClass("dark");
 
@@ -40,6 +41,7 @@ internal static class Program
         {
             UpdateCount();
             ui["#status"].Text = "Connected";
+            ui["#log"].PrependHtml($"<li>Started on {Environment.OSVersion.Platform}</li>"); // the first entry, before any other
         };
 
         if (args.Contains("--selftest")) _ = new SelfTest(app);

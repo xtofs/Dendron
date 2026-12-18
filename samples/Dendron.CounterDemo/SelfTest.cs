@@ -30,6 +30,8 @@ internal sealed class SelfTest
             await Do("$('#increment').click(); $('#increment').click()");
             await Expect("click: two increments", "text('#count')", "2");
             await Expect("enabled=true", "$('#reset').disabled", "false");
+            await Expect("AppendHtml adds entries after the first", "[...document.querySelectorAll('#log li')].map(l => l.textContent).join('|').replace(/^Started on \\w+/, 'Started')", "Started|+1 = 1|+1 = 2");
+            await Expect("PrependHtml put its entry first", "document.querySelector('#log li:first-child').textContent.startsWith('Started on')", "true");
 
             await Do("$('#theme').click()");
             await Expect("toggle class on body", "document.body.className", "dark");
