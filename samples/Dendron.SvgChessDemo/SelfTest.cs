@@ -98,8 +98,16 @@ internal sealed class SelfTest
 
     private async Task Expect(string name, string expression, string expected)
     {
-        await Task.Delay(100);
-        Check(name, await Eval(expression), expected);
+        // Retries for a few seconds: a slow machine (a CI runner) may not have laid out or updated the page yet.
+        string? actual = null;
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            await Task.Delay(50);
+            try { actual = await Eval(expression); }
+            catch (InvalidOperationException ex) { actual = ex.Message; } // the page is not ready for this yet
+            if (actual == expected) break;
+        }
+        Check(name, actual, expected);
     }
 
     private void Check(string name, string? actual, string? expected)
