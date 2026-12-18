@@ -5,6 +5,8 @@ name: Window tests
 # start this workflow by hand (Actions, Window tests, Run workflow, or `gh workflow run window-tests.yml`),
 # and release.yml runs it before it publishes.
 on:
+  push:
+    branches: [window-tests-ci] # temporary, for the experiment
   workflow_dispatch:
   workflow_call:
 
