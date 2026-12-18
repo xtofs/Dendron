@@ -1,0 +1,46 @@
+name: Window tests
+
+# The checks that open a real window (the self-tests of the three demos, and the package run as an app).
+# They run on GitHub's hosted runners only when asked for, because those minutes are billed:
+# start this workflow by hand (Actions, Window tests, Run workflow, or `gh workflow run window-tests.yml`),
+# and release.yml runs it before it publishes.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # The same script as on a developer machine, without the commit and without the timings.
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-windows.ps1 -NoPush -SkipMeasure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-test-run
+          path: test-results/windows.txt
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build Dendron.sln -c Release -warnaserror
+      - run: dotnet test tests/Dendron.Core.Tests -c Release --no-build
+      - name: Self-tests
+        shell: bash
+        run: |
+          set -o pipefail
+          failed=0
+          for demo in CounterDemo SvgChessDemo DiagramDemo; do
+            echo "## $demo --selftest"
+            perl -e 'alarm 90; exec @ARGV' dotnet "samples/Dendron.$demo/bin/Release/net10.0/Dendron.$demo.dll" --selftest || { echo "FAILED: $demo"; failed=1; }
+          done
+          exit $failed
+      - run: pwsh scripts/check-package.ps1
