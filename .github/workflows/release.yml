@@ -26,8 +26,12 @@ jobs:
           name: package
           path: artifacts/feed/Dendron.${{ steps.version.outputs.version }}.nupkg
 
+  # The self-tests of the demos in real windows, on Windows and macOS, and the package run as an app.
+  window-tests:
+    uses: ./.github/workflows/window-tests.yml
+
   publish:
-    needs: pack
+    needs: [pack, window-tests]
     runs-on: ubuntu-latest
     # Create this environment in the repository settings (and add yourself as a required reviewer if
     # your plan allows it): the push to nuget.org then waits for your approval. The trusted publishing

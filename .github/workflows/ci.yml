@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    # The window self-tests need a real desktop, so they stay with scripts/test-windows.ps1 and a Mac.
+    # The window self-tests are in window-tests.yml: by hand, and before a release is published (billed minutes).
     strategy:
       fail-fast: false
       matrix:
