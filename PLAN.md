@@ -968,7 +968,7 @@ nuget.org on 2026-12-17; whether the `Dendron.` prefix can be reserved is open).
    tested in a container, then added to the package as a third implementation.
 3. **Make it the way the samples work.** *(2026-12-17: done on macOS and Windows. `src/Dendron` is the one project, `packaging/` and `scripts/pack.ps1` build the package, `tests/Packaging` uses it. The samples reference the project, not the package, and `DendronWindow.Create` is the only host switch; see [docs/packaging.md](docs/packaging.md).)* The samples reference the package layout and use
    `DendronWindow.Create`; `SampleWindow` keeps only the option checks.
-4. **Name and publish.** *(2026-12-17: package `Dendron` 0.1.0, MIT, metadata and README are in; publishing by hand, see [docs/releasing.md](docs/releasing.md).)* Choose the id, reserve it, add versioning and package metadata, and
+4. **Name and publish.** *(2026-12-17: package `Dendron` (0.1.1 published 2026-12-18), MIT, metadata and README are in; publishing by hand, see [docs/releasing.md](docs/releasing.md).)* Choose the id, reserve it, add versioning and package metadata, and
    write the README section for people who use Dendron.
 5. **Check it from outside**, on every supported OS, from the published package.
 

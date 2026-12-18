@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v0.1.0 to build the package and, after you approve the "nuget" environment, publish it.
+# Push a tag such as v0.1.2 to build the package and, after you approve the "nuget" environment, publish it.
 on:
   push:
     tags: ['v*']

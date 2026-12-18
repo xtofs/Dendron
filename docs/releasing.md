@@ -17,7 +17,10 @@
   3. For a private repository the policy starts as "pending full activation" and stays active for 7
      days; the first successful publish makes it permanent. If the week passes first, restart the
      window on the Trusted Publishing page.
-- To release: read `test-results/windows.txt` for the commit, then `git tag v0.1.0 && git push origin v0.1.0`.
+- To release: read `test-results/windows.txt` for the commit, then `git tag v0.1.2 && git push origin v0.1.2`. The version in the tag becomes the package version, so the
+  defaults in `pack.ps1`, `check-package.ps1`, `Dendron.Package.csproj` and `tests/Packaging/Consumer` only matter for
+  local runs: set them to the version being released. Versions so far: 0.1.1 was published (a tag `v0.1.0` exists but its
+  run failed before the first publish). A version, once published, is gone for good, so the next one is always a new number.
 
 ## By hand
 
@@ -26,17 +29,17 @@ current checkout by `scripts/pack.ps1` and published by hand, because the API ke
 
 1. On a clean `main` that passed `scripts/test-windows.ps1` (read `test-results/windows.txt`):
    `pwsh scripts/check-package.ps1` packs `artifacts/feed/Dendron.<version>.nupkg` and runs an app against it.
-   For another version, `pwsh scripts/pack.ps1 -Version 0.1.1` (and the same version in the check script).
-2. Look inside: `unzip -l artifacts/feed/Dendron.0.1.0.nupkg` should show `ref/`, `runtimes/osx`,
+   For another version, `pwsh scripts/check-package.ps1 -Version <version>`.
+2. Look inside: `unzip -l artifacts/feed/Dendron.<version>.nupkg` should show `ref/`, `runtimes/osx`,
    `runtimes/win`, `buildTransitive`, `README.md` and `LICENSE`.
 3. Push, with an API key from nuget.org limited to this package id (by hand an API key still works; the workflow uses trusted publishing instead):
 
    ```bash
-   dotnet nuget push artifacts/feed/Dendron.0.1.0.nupkg --source https://api.nuget.org/v3/index.json --api-key <key>
+   dotnet nuget push artifacts/feed/Dendron.<version>.nupkg --source https://api.nuget.org/v3/index.json --api-key <key>
    ```
 
    A pushed version cannot be changed, only unlisted.
-4. Tag the commit (`git tag v0.1.0 && git push origin v0.1.0`).
+4. Tag the commit (`git tag v<version> && git push origin v<version>`).
 5. Check it from outside, on every supported system: a new console project, `dotnet add package Dendron`,
    the README's example, a run, and a `dotnet publish -r <rid>`.
 

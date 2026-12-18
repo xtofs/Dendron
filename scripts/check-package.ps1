@@ -3,7 +3,7 @@
 # publish contain. pwsh scripts/check-package.ps1 [-Publish osx-arm64, win-x64]
 param(
     [string[]]$Publish = @('osx-arm64', 'win-x64'),
-    [string]$Version = '0.1.0',
+    [string]$Version = '0.1.2',
     [switch]$NoRun # build and publish only; for a machine with no window system, such as a Linux runner
 )
 $ErrorActionPreference = 'Stop'

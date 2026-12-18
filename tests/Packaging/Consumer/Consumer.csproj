@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <DefaultItemExcludes>$(DefaultItemExcludes);publish-*/**</DefaultItemExcludes>
-    <DendronVersion Condition="'$(DendronVersion)' == ''">0.1.0</DendronVersion>
+    <DendronVersion Condition="'$(DendronVersion)' == ''">0.1.2</DendronVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Dendron" Version="$(DendronVersion)" />
