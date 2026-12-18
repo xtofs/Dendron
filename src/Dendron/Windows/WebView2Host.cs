@@ -154,6 +154,10 @@ internal sealed class WebView2Host : IWebViewHost
         _controller = await environment.CreateCoreWebView2ControllerAsync(_window);
         _webView = _controller.CoreWebView2;
 
+        // A page that sets no background would otherwise show the system theme's colour (black in dark
+        // mode) behind the browser's default black text. White matches WKWebView on macOS.
+        _controller.DefaultBackgroundColor = System.Drawing.Color.White;
+
         // F5 and Ctrl+R would reload the page and lose what C# rendered into it.
         _webView.Settings.AreBrowserAcceleratorKeysEnabled = false;
 
