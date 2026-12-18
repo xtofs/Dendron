@@ -28,7 +28,7 @@ internal sealed class DendronWindow : IDendronWindow
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Dendron.WebView2 runs on Windows only.");
         if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
-            throw new InvalidOperationException("Create the window on an [STAThread] thread.");
+            throw new InvalidOperationException("Create the window on an [STAThread] thread: mark Main with [STAThread] (top-level statements cannot, so write an explicit Main).");
 
         _host = new WebView2Host(title, width, height, developerTools, rememberBounds, content);
         Ui = new Dom(_host); // before loading, so the page's first message is not missed

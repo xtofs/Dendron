@@ -1,6 +1,6 @@
 # Builds the Dendron package into artifacts/feed: one Dendron.dll per host, then the package.
-# Runs on any system with the .NET SDK: pwsh scripts/pack.ps1 [-Version 0.1.2]
-param([string]$Version = '0.1.2')
+# Runs on any system with the .NET SDK: pwsh scripts/pack.ps1 [-Version 0.1.3]
+param([string]$Version = '0.1.3')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root

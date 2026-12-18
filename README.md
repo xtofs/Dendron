@@ -8,16 +8,23 @@ keep in sync. macOS (WKWebView) and Windows (WebView2) from one package referenc
 ```csharp
 using Dendron;
 
-var app = DendronWindow.Create("Hello", 500, 300, """<button id="go">Go</button><div id="status"></div>""");
-
-var clicks = 0;                                        // the state lives in C#
-app.Ui["#go"].OnClick += _ =>
+class Program
 {
-    clicks++;
-    app.Ui["#status"].Text = $"Clicks: {clicks}";      // and is shown by writing it to the page
-};
+    [STAThread]                                        // Windows requires it; top-level statements cannot carry it
+    static void Main()
+    {
+        var app = DendronWindow.Create("Hello", 500, 300, """<button id="go">Go</button><div id="status"></div>""");
 
-app.Run(); // call from an [STAThread] Main
+        var clicks = 0;                                // the state lives in C#
+        app.Ui["#go"].OnClick += _ =>
+        {
+            clicks++;
+            app.Ui["#status"].Text = $"Clicks: {clicks}";   // and is shown by writing it to the page
+        };
+
+        app.Run();
+    }
+}
 ```
 
 ## Install
@@ -26,7 +33,8 @@ app.Run(); // call from an [STAThread] Main
 dotnet add package Dendron
 ```
 
-Needs the .NET 10 SDK. On Windows it needs the WebView2 Runtime, which Windows 11 includes. A
+Needs the .NET 10 SDK. A console project's `Program.cs` needs an explicit `[STAThread] static void Main` on
+Windows (the example above); top-level statements run on the wrong kind of thread there. On Windows it needs the WebView2 Runtime, which Windows 11 includes. A
 publish for one system (`dotnet publish -r osx-arm64`, `-r win-x64`) contains only that system's
 host. There is no Linux host yet. This is version 0.1, so the API may still change.
 
@@ -199,6 +207,8 @@ the page and choose Inspect (F12 on Windows, not yet tried).
 ```bash
 DENDRON_DEVTOOLS=1 dotnet run
 ```
+
+In PowerShell the variable is set first: `$env:DENDRON_DEVTOOLS = "1"; dotnet run`.
 
 The `developerTools` argument of `DendronWindow.Create` changes that: `DeveloperTools.Never` ignores
 the variable, `DeveloperTools.Always` turns the tools on. Reload, from the tools or a menu, loses

@@ -11,6 +11,16 @@
     <_DendronForWindows Condition="'$(RuntimeIdentifier)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</_DendronForWindows>
   </PropertyGroup>
 
+  <!--
+    The WebView2 package adds compile references to its WPF and WinForms assemblies. Dendron uses
+    neither, and the WPF one makes a project on a newer SDK warn (MSB3277, WindowsBase).
+  -->
+  <Target Name="DendronDropWebView2UiReferences" BeforeTargets="ResolveAssemblyReferences;FindReferenceAssembliesForReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf' Or '%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="DendronDropWebView2OffWindows"
           BeforeTargets="AssignTargetPaths;_CopyFilesMarkedCopyLocal;ComputeResolvedFilesToPublishList"
           Condition="'$(_DendronForWindows)' != 'True'">

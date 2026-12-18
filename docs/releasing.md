@@ -17,9 +17,9 @@
   3. For a private repository the policy starts as "pending full activation" and stays active for 7
      days; the first successful publish makes it permanent. If the week passes first, restart the
      window on the Trusted Publishing page.
-- To release: read `test-results/windows.txt` for the commit, then `git tag v0.1.2 && git push origin v0.1.2`. The version in the tag becomes the package version, so the
+- To release: read `test-results/windows.txt` for the commit, then `git tag v0.1.3 && git push origin v0.1.3`. The version in the tag becomes the package version, so the
   defaults in `pack.ps1`, `check-package.ps1`, `Dendron.Package.csproj` and `tests/Packaging/Consumer` only matter for
-  local runs: set them to the version being released. Versions so far: 0.1.1 was published (a tag `v0.1.0` exists but its
+  local runs: set them to the version being released. Versions so far: 0.1.1 and 0.1.2 were published (a tag `v0.1.0` exists but its
   run failed before the first publish). A version, once published, is gone for good, so the next one is always a new number.
 
 ## By hand

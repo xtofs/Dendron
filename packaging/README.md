@@ -7,16 +7,23 @@ reference, no conditions: macOS (WKWebView) and Windows (WebView2).
 ```csharp
 using Dendron;
 
-var app = DendronWindow.Create("Hello", 500, 300, PageContent.FromEmbedded(typeof(Program).Assembly));
-
-var clicks = 0;                                        // the state lives in C#
-app.Ui["#go"].OnClick += _ =>
+class Program
 {
-    clicks++;
-    app.Ui["#status"].Text = $"Clicks: {clicks}";      // and is shown by writing it to the page
-};
+    [STAThread]                                        // required on Windows
+    static void Main()
+    {
+        var app = DendronWindow.Create("Hello", 500, 300, PageContent.FromEmbedded(typeof(Program).Assembly));
 
-app.Run(); // call from an [STAThread] Main
+        var clicks = 0;                                // the state lives in C#
+        app.Ui["#go"].OnClick += _ =>
+        {
+            clicks++;
+            app.Ui["#status"].Text = $"Clicks: {clicks}";   // and is shown by writing it to the page
+        };
+
+        app.Run();
+    }
+}
 ```
 
 Put `index.html` and its files in a `ui` folder and embed them:
@@ -35,7 +42,7 @@ next to it load as on any web page.
   `Html($"...")` (`using static Dendron.HtmlRendering;`) makes it for a variable; `Html.Raw` marks trusted markup.
   Numbers in `SetAttribute($"...")` and `SetValue($"...")` are written the same in every culture.
 - `using (ui.Batch()) { ... }` sends several changes in one step.
-- `DENDRON_DEVTOOLS=1` lets you inspect the page (Inspect Element on macOS, F12 on Windows);
+- `DENDRON_DEVTOOLS=1` lets you inspect the page (Inspect Element on macOS, F12 on Windows; PowerShell: `$env:DENDRON_DEVTOOLS = "1"`);
   `developerTools:` on `Create` overrides it.
 
 Needs .NET 10. On Windows it needs the WebView2 Runtime, which Windows 11 includes. A publish
