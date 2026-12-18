@@ -94,7 +94,12 @@ internal sealed class SelfTest
                 _app.Ui["#hint"].AddClass("after");
             }
             await Expect("a failing command spares the rest of its batch", "[$('#hint').textContent, $('#hint').className]", "before,after");
-            lock (_errors) errors = string.Join("; ", _errors);
+            for (var attempt = 0; attempt < 100; attempt++) // the report arrives a moment after the commands
+            {
+                lock (_errors) errors = string.Join("; ", _errors);
+                if (errors.Length > 0) break;
+                await Task.Delay(50);
+            }
             Check("and is reported", errors, "NoMatch [text '#no-such-element']: No element matches '#no-such-element'");
 
             Console.WriteLine(_failures == 0 ? "PASS" : $"FAIL ({_failures})");
@@ -145,8 +150,15 @@ internal sealed class SelfTest
 
     private async Task Expect(string name, string expression, string expected)
     {
-        await Task.Delay(50);
-        Check(name, await Eval(expression), expected);
+        // Retries for a few seconds: a slow machine (a CI runner) may not have applied the change yet.
+        string? actual = null;
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            await Task.Delay(50);
+            actual = await Eval(expression);
+            if (actual == expected) break;
+        }
+        Check(name, actual, expected);
     }
 
     private void Check(string name, string? actual, string? expected)
